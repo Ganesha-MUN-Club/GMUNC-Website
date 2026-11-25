@@ -1,5 +1,5 @@
 import { FileText, Mail } from 'lucide-react';
-import { getSiteSettings } from '../../lib/contentRepo';
+import { useSiteContent } from '../../context/SiteContentContext';
 
 const LETTER_TEMPLATES = [
   {
@@ -29,7 +29,7 @@ const LETTER_TEMPLATES = [
 ];
 
 export function LettersPage() {
-  const settings = getSiteSettings();
+  const { settings } = useSiteContent();
 
   return (
     <section className="bg-surface py-14">

@@ -22,9 +22,6 @@
       "head_sampling_rate": 0.01
     }
   }
-  // Phase 2 Two-Bucket Cloudflare R2 bindings (enable once R2 buckets are provisioned):
-  // "r2_buckets": [
-  //   { "binding": "GMUNC_PUBLIC_MEDIA", "bucket_name": "gmunc-public-media" },
-  //   { "binding": "GMUNC_PRIVATE_LETTERS", "bucket_name": "gmunc-private-letters" }
-  // ]
+  // Phase 2 uses 100% Firebase Spark Free Tier (Auth + Cloud Firestore) — zero R2 billing/card required.
+  // Phase 4 can optionally add Cloudflare R2 when automated PDF storage or large media libraries are needed.
 }

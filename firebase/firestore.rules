@@ -1,0 +1,413 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following Cloud Firestore
+// (Native Mode) data structures for the GMUNC ITB website:
+//
+// Collection: site_settings
+// Document ID: 'general' (singleton)
+// Fields:
+//   - heroTitle: string (required, <= 200 chars)
+//   - heroSubtitle: string (required, <= 200 chars)
+//   - locationName: string (required, <= 200 chars)
+//   - universityFullName: string (required, <= 200 chars)
+//   - locationAddress: string (required, <= 1500 chars)
+//   - locationCoordinates: string (required, <= 200 chars)
+//   - locationMapUrl: string (required, <= 1000 chars)
+//   - secretariatLabel: string (required, <= 200 chars)
+//   - contactEmail: string (required, <= 200 chars)
+//   - b2oSummary: string (required, <= 1500 chars)
+//   - socialLinks: map { instagram: string (<= 500), linkedin: string (<= 500) } (required)
+//   - memberGatewayLinks: list of maps { id, label, url, description } (required, <= 12 items)
+//   - updatedAt: number (optional, epoch ms)
+//
+// Collection: administration
+// Document ID: 'current' (singleton)
+// Fields:
+//   - tenureLabel: string (required, 1..100 chars)
+//   - headline: string (required, 1..200 chars)
+//   - summary: string (required, <= 1500 chars)
+//   - groupPhotoUrl: string (required, 1..2048 chars)
+//   - pillars: list of maps { number, title, description } (required, <= 6 items)
+//   - updatedAt: number (optional, epoch ms)
+//
+// Collection: site_media
+// Document ID: ^[a-z0-9_-]{3,40}$
+// Fields:
+//   - dataUrl: string (required, <= 680000 chars, data:image/(webp|jpeg|png);base64,...)
+//   - mimeType: string (required, 'image/webp' | 'image/jpeg' | 'image/png')
+//   - width: int (required, 1..4000)
+//   - height: int (required, 1..4000)
+//   - byteSize: int (required, 1..680000)
+//   - updatedAt: number (optional, epoch ms)
+//
+// Collection: awards
+// Document ID: ^[a-zA-Z0-9_-]{2,80}$
+// Fields:
+//   - fullName: string (required, 1..160 chars)
+//   - delegates: list of strings (required, <= 10 items, each <= 160 chars)
+//   - awardTitle: string (required, 1..100 chars)
+//   - countryOrRole: string (required, <= 120 chars)
+//   - conference: string (required, 1..160 chars)
+//   - year: int (required, 2000..2100)
+//   - eventDate: string (required, <= 20 chars)
+//   - council: string (required, <= 160 chars)
+//   - scope: string (required, 'National' | 'International')
+//   - featured: bool (required)
+//   - orderWeight: number (required)
+//   - createdAt: number (optional, epoch ms)
+//   - updatedAt: number (optional, epoch ms)
+//
+// Collection: faqs
+// Document ID: ^[a-zA-Z0-9_-]{2,80}$
+// Fields:
+//   - question: string (required, 1..300 chars)
+//   - answer: string (required, 1..2000 chars)
+//   - orderWeight: number (optional)
+//   - updatedAt: number (optional, epoch ms)
+//
+// Private Collections (Phase 4 — Server/Worker REST API only):
+//   - letter_requests/{requestId}: All client reads/writes denied.
+//   - letter_counters/{year}: All client reads/writes denied.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request carries a valid Firebase Auth token
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Sole authorized GMUNC ITB Google Workspace admin account
+    function isGmuncAdmin() {
+      return isAuthenticated()
+        && 'email' in request.auth.token
+        && 'email_verified' in request.auth.token
+        && request.auth.token.email == 'gmunc_itb@km.itb.ac.id'
+        && request.auth.token.email_verified == true;
+    }
+
+    // Validate that the payload contains only allowed keys
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // Validate that the payload contains all required keys
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // Validate a string's type and inclusive length bounds
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validate an optional numeric field
+    function isOptionalNumber(data, field) {
+      return !(field in data) || (data[field] is number);
+    }
+
+    // Validate an individual MemberGatewayLink map inside site_settings.memberGatewayLinks
+    function isValidGatewayLink(item) {
+      return item is map
+        && hasOnlyAllowedFields(item, ['id', 'label', 'url', 'description'])
+        && hasRequiredFields(item, ['id', 'label', 'url', 'description'])
+        && isBoundedString(item.id, 0, 80)
+        && isBoundedString(item.label, 0, 120)
+        && isBoundedString(item.url, 0, 1000)
+        && isBoundedString(item.description, 0, 500);
+    }
+
+    // Deep inspection of site_settings.memberGatewayLinks (max 12 entries)
+    function isValidGatewayLinksList(links) {
+      return links is list
+        && links.size() <= 12
+        && (links.size() < 1 || isValidGatewayLink(links[0]))
+        && (links.size() < 2 || isValidGatewayLink(links[1]))
+        && (links.size() < 3 || isValidGatewayLink(links[2]))
+        && (links.size() < 4 || isValidGatewayLink(links[3]))
+        && (links.size() < 5 || isValidGatewayLink(links[4]))
+        && (links.size() < 6 || isValidGatewayLink(links[5]))
+        && (links.size() < 7 || isValidGatewayLink(links[6]))
+        && (links.size() < 8 || isValidGatewayLink(links[7]))
+        && (links.size() < 9 || isValidGatewayLink(links[8]))
+        && (links.size() < 10 || isValidGatewayLink(links[9]))
+        && (links.size() < 11 || isValidGatewayLink(links[10]))
+        && (links.size() < 12 || isValidGatewayLink(links[11]));
+    }
+
+    // Validate an individual PillarItem map inside administration.pillars
+    function isValidPillarItem(item) {
+      return item is map
+        && hasOnlyAllowedFields(item, ['number', 'title', 'description'])
+        && hasRequiredFields(item, ['number', 'title', 'description'])
+        && isBoundedString(item.number, 0, 20)
+        && isBoundedString(item.title, 0, 120)
+        && isBoundedString(item.description, 0, 600);
+    }
+
+    // Deep inspection of administration.pillars (max 6 entries)
+    function isValidPillarsList(pillars) {
+      return pillars is list
+        && pillars.size() <= 6
+        && (pillars.size() < 1 || isValidPillarItem(pillars[0]))
+        && (pillars.size() < 2 || isValidPillarItem(pillars[1]))
+        && (pillars.size() < 3 || isValidPillarItem(pillars[2]))
+        && (pillars.size() < 4 || isValidPillarItem(pillars[3]))
+        && (pillars.size() < 5 || isValidPillarItem(pillars[4]))
+        && (pillars.size() < 6 || isValidPillarItem(pillars[5]));
+    }
+
+    // Deep inspection of awards.delegates (max 10 entries)
+    function isValidDelegatesList(delegates) {
+      return delegates is list
+        && delegates.size() <= 10
+        && (delegates.size() < 1 || isBoundedString(delegates[0], 0, 160))
+        && (delegates.size() < 2 || isBoundedString(delegates[1], 0, 160))
+        && (delegates.size() < 3 || isBoundedString(delegates[2], 0, 160))
+        && (delegates.size() < 4 || isBoundedString(delegates[3], 0, 160))
+        && (delegates.size() < 5 || isBoundedString(delegates[4], 0, 160))
+        && (delegates.size() < 6 || isBoundedString(delegates[5], 0, 160))
+        && (delegates.size() < 7 || isBoundedString(delegates[6], 0, 160))
+        && (delegates.size() < 8 || isBoundedString(delegates[7], 0, 160))
+        && (delegates.size() < 9 || isBoundedString(delegates[8], 0, 160))
+        && (delegates.size() < 10 || isBoundedString(delegates[9], 0, 160));
+    }
+
+    // ===============================================================
+    // Domain Validators (Called on both create and update)
+    // ===============================================================
+
+    function isValidSiteSettings(data) {
+      return hasOnlyAllowedFields(data, [
+          'heroTitle',
+          'heroSubtitle',
+          'locationName',
+          'universityFullName',
+          'locationAddress',
+          'locationCoordinates',
+          'locationMapUrl',
+          'secretariatLabel',
+          'contactEmail',
+          'b2oSummary',
+          'socialLinks',
+          'memberGatewayLinks',
+          'updatedAt'
+        ])
+        && hasRequiredFields(data, [
+          'heroTitle',
+          'heroSubtitle',
+          'locationName',
+          'universityFullName',
+          'locationAddress',
+          'locationCoordinates',
+          'locationMapUrl',
+          'secretariatLabel',
+          'contactEmail',
+          'b2oSummary',
+          'socialLinks',
+          'memberGatewayLinks'
+        ])
+        && isBoundedString(data.heroTitle, 0, 200)
+        && isBoundedString(data.heroSubtitle, 0, 200)
+        && isBoundedString(data.locationName, 0, 200)
+        && isBoundedString(data.universityFullName, 0, 200)
+        && isBoundedString(data.locationAddress, 0, 1500)
+        && isBoundedString(data.locationCoordinates, 0, 200)
+        && isBoundedString(data.locationMapUrl, 0, 1000)
+        && isBoundedString(data.secretariatLabel, 0, 200)
+        && isBoundedString(data.contactEmail, 0, 200)
+        && isBoundedString(data.b2oSummary, 0, 1500)
+        && data.socialLinks is map
+        && hasOnlyAllowedFields(data.socialLinks, ['instagram', 'linkedin'])
+        && hasRequiredFields(data.socialLinks, ['instagram', 'linkedin'])
+        && isBoundedString(data.socialLinks.instagram, 0, 500)
+        && isBoundedString(data.socialLinks.linkedin, 0, 500)
+        && isValidGatewayLinksList(data.memberGatewayLinks)
+        && isOptionalNumber(data, 'updatedAt');
+    }
+
+    function isValidAdministration(data) {
+      return hasOnlyAllowedFields(data, [
+          'tenureLabel',
+          'headline',
+          'summary',
+          'groupPhotoUrl',
+          'pillars',
+          'updatedAt'
+        ])
+        && hasRequiredFields(data, [
+          'tenureLabel',
+          'headline',
+          'summary',
+          'groupPhotoUrl',
+          'pillars'
+        ])
+        && isBoundedString(data.tenureLabel, 1, 100)
+        && isBoundedString(data.headline, 1, 200)
+        && isBoundedString(data.summary, 0, 1500)
+        && isBoundedString(data.groupPhotoUrl, 1, 2048)
+        && isValidPillarsList(data.pillars)
+        && isOptionalNumber(data, 'updatedAt');
+    }
+
+    function isValidSiteMedia(data) {
+      return hasOnlyAllowedFields(data, [
+          'dataUrl',
+          'mimeType',
+          'width',
+          'height',
+          'byteSize',
+          'updatedAt'
+        ])
+        && hasRequiredFields(data, [
+          'dataUrl',
+          'mimeType',
+          'width',
+          'height',
+          'byteSize'
+        ])
+        && isBoundedString(data.dataUrl, 1, 680000)
+        && data.dataUrl.matches('^data:image/(webp|jpeg|png);base64,.*')
+        && data.mimeType in ['image/webp', 'image/jpeg', 'image/png']
+        && data.byteSize is int && data.byteSize > 0 && data.byteSize <= 680000
+        && data.width is int && data.width > 0 && data.width <= 4000
+        && data.height is int && data.height > 0 && data.height <= 4000
+        && isOptionalNumber(data, 'updatedAt');
+    }
+
+    function isValidAward(data) {
+      return hasOnlyAllowedFields(data, [
+          'fullName',
+          'delegates',
+          'awardTitle',
+          'countryOrRole',
+          'conference',
+          'year',
+          'eventDate',
+          'council',
+          'scope',
+          'featured',
+          'orderWeight',
+          'createdAt',
+          'updatedAt'
+        ])
+        && hasRequiredFields(data, [
+          'fullName',
+          'delegates',
+          'awardTitle',
+          'countryOrRole',
+          'conference',
+          'year',
+          'eventDate',
+          'council',
+          'scope',
+          'featured',
+          'orderWeight'
+        ])
+        && isBoundedString(data.fullName, 1, 160)
+        && isValidDelegatesList(data.delegates)
+        && isBoundedString(data.awardTitle, 1, 100)
+        && isBoundedString(data.countryOrRole, 0, 120)
+        && isBoundedString(data.conference, 1, 160)
+        && data.year is int && data.year >= 2000 && data.year <= 2100
+        && isBoundedString(data.eventDate, 0, 20)
+        && isBoundedString(data.council, 0, 160)
+        && data.scope in ['National', 'International']
+        && data.featured is bool
+        && data.orderWeight is number
+        && isOptionalNumber(data, 'createdAt')
+        && isOptionalNumber(data, 'updatedAt');
+    }
+
+    function isValidFaq(data) {
+      return hasOnlyAllowedFields(data, [
+          'question',
+          'answer',
+          'orderWeight',
+          'updatedAt'
+        ])
+        && hasRequiredFields(data, [
+          'question',
+          'answer'
+        ])
+        && isBoundedString(data.question, 1, 300)
+        && isBoundedString(data.answer, 1, 2000)
+        && isOptionalNumber(data, 'orderWeight')
+        && isOptionalNumber(data, 'updatedAt');
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Public site settings singleton ('general')
+    match /site_settings/{docId} {
+      allow read: if docId == 'general';
+      allow create, update: if docId == 'general'
+        && isGmuncAdmin()
+        && isValidSiteSettings(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Public current administration singleton ('current')
+    match /administration/{docId} {
+      allow read: if docId == 'current';
+      allow create, update: if docId == 'current'
+        && isGmuncAdmin()
+        && isValidAdministration(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Public inline image media slots (admin-managed, bounded base64 data URLs)
+    match /site_media/{mediaId} {
+      allow read: if mediaId.matches('^[a-z0-9_-]{3,40}$');
+      allow create, update: if mediaId.matches('^[a-z0-9_-]{3,40}$')
+        && isGmuncAdmin()
+        && isValidSiteMedia(request.resource.data);
+      allow delete: if mediaId.matches('^[a-z0-9_-]{3,40}$')
+        && isGmuncAdmin();
+    }
+
+    // Public MUN delegation awards & boilerplate certificates
+    match /awards/{awardId} {
+      allow read: if true;
+      allow create, update: if awardId.matches('^[a-zA-Z0-9_-]{2,80}$')
+        && isGmuncAdmin()
+        && isValidAward(request.resource.data);
+      allow delete: if isGmuncAdmin();
+    }
+
+    // Public beginner MUN & Bridging FAQs
+    match /faqs/{faqId} {
+      allow read: if true;
+      allow create, update: if faqId.matches('^[a-zA-Z0-9_-]{2,80}$')
+        && isGmuncAdmin()
+        && isValidFaq(request.resource.data);
+      allow delete: if isGmuncAdmin();
+    }
+
+    // Phase 4 private collections (accessed exclusively via server-side Service Account)
+    match /letter_requests/{requestId} {
+      allow read, write: if false;
+    }
+
+    match /letter_counters/{year} {
+      allow read, write: if false;
+    }
+
+    // Catch-all default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

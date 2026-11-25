@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
-import { filterAwards, getAwards } from '../../lib/contentRepo';
+import { useSiteContent } from '../../context/SiteContentContext';
+import { filterAwards } from '../../lib/contentRepo';
 import type { AwardScope } from '../../types/domain';
 import { AwardCertificateCard } from './AwardCertificateCard';
 
@@ -15,7 +16,7 @@ const RANKS = [
 ];
 
 export function AwardsPage() {
-  const allAwards = useMemo(() => getAwards(), []);
+  const { awards: allAwards } = useSiteContent();
   const years = useMemo(
     () => Array.from(new Set(allAwards.map((a) => a.year))).sort((a, b) => b - a),
     [allAwards]

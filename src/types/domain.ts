@@ -13,6 +13,7 @@ export interface Award {
   scope: AwardScope;
   featured: boolean;
   orderWeight: number;
+  createdAt?: number;
 }
 
 export interface AwardFilterCriteria {
@@ -34,6 +35,15 @@ export interface CabinetProfile {
   summary: string;
   groupPhotoUrl: string;
   pillars: PillarItem[];
+}
+
+export interface CabinetMediaAsset {
+  dataUrl: string;
+  mimeType: 'image/webp' | 'image/jpeg' | 'image/png';
+  width: number;
+  height: number;
+  byteSize: number;
+  updatedAt?: number;
 }
 
 export interface MemberGatewayLink {
@@ -65,4 +75,14 @@ export interface FaqItem {
   id: string;
   question: string;
   answer: string;
+  orderWeight?: number;
+}
+
+export interface SiteContentSnapshot {
+  settings: SiteSettings;
+  administration: CabinetProfile;
+  awards: Award[];
+  faqs: FaqItem[];
+  source: 'firestore' | 'defaults';
+  hasFirestoreDocs: boolean;
 }

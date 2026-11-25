@@ -92,3 +92,43 @@
   filter: drop-shadow(0 0 8px rgba(255, 255, 255, 1))
     drop-shadow(0 0 20px rgba(59, 130, 246, 0.68));
 }
+
+/* Continuous left-shifting carousel strip for home page awards (newest start at left) */
+@keyframes awards-marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.awards-marquee-viewport {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 3.5%, #000 96.5%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 3.5%, #000 96.5%, transparent);
+}
+
+.awards-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: awards-marquee-left var(--marquee-duration, 38s) linear infinite;
+  will-change: transform;
+}
+
+.awards-marquee-viewport:hover .awards-marquee-track,
+.awards-marquee-viewport:focus-within .awards-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .awards-marquee-viewport {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .awards-marquee-track {
+    animation: none;
+  }
+}

@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Lock, Menu, X } from 'lucide-react';
+import { LayoutDashboard, Lock, LogOut, Menu, X } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
 export function SiteHeader() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { pathname } = useLocation();
+  const { isAdmin, signOutAdmin } = useAuth();
 
   const linkClass = (target: string) =>
     `whitespace-nowrap px-0.5 py-1.5 text-sm font-medium transition-colors ${
@@ -46,7 +48,7 @@ export function SiteHeader() {
           />
         </Link>
 
-        <div className="flex items-center justify-end gap-6">
+        <div className="flex items-center justify-end gap-4 md:gap-6">
           <nav className="hidden items-center gap-7 md:flex" aria-label="Primary Right">
             <Link className={linkClass('/letters')} to="/letters">
               Letter Request
@@ -55,14 +57,40 @@ export function SiteHeader() {
               Contact Us
             </Link>
           </nav>
-          <Link
-            to="/admin"
-            aria-label="Admin Login"
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-border bg-white px-3.5 text-[13px] font-semibold whitespace-nowrap text-ink transition hover:border-navy hover:bg-surface hover:text-navy"
-          >
-            <Lock className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">Admin Login</span>
-          </Link>
+
+          {isAdmin ? (
+            <div className="flex items-center gap-2">
+              <Link
+                to="/admin"
+                aria-label="Admin Dashboard"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-navy px-3.5 text-[13px] font-semibold whitespace-nowrap text-cream transition hover:bg-navy-hover"
+              >
+                <LayoutDashboard className="h-3.5 w-3.5" />
+                <span className="hidden md:inline">Dashboard</span>
+              </Link>
+              <button
+                type="button"
+                aria-label="Sign Out"
+                onClick={() => void signOutAdmin()}
+                className="inline-flex h-[40px] w-[40px] items-center justify-center rounded-full border border-border bg-white text-ink-muted transition hover:border-navy hover:text-navy md:w-auto md:px-3"
+                title="Sign out of Admin Dashboard"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="sr-only md:not-sr-only md:ml-1.5 md:text-xs md:font-semibold">
+                  Sign Out
+                </span>
+              </button>
+            </div>
+          ) : (
+            <Link
+              to="/admin"
+              aria-label="Admin Login"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-border bg-white px-3.5 text-[13px] font-semibold whitespace-nowrap text-ink transition hover:border-navy hover:bg-surface hover:text-navy"
+            >
+              <Lock className="h-3.5 w-3.5" />
+              <span className="hidden md:inline">Admin Login</span>
+            </Link>
+          )}
         </div>
       </div>
 
@@ -102,9 +130,16 @@ export function SiteHeader() {
           <Link
             to="/contact"
             onClick={() => setDrawerOpen(false)}
-            className="block py-3 text-[15px] font-medium"
+            className="block border-b border-surface-alt py-3 text-[15px] font-medium"
           >
             Contact Us
+          </Link>
+          <Link
+            to="/admin"
+            onClick={() => setDrawerOpen(false)}
+            className="block py-3 text-[15px] font-semibold text-navy"
+          >
+            {isAdmin ? 'Admin Dashboard' : 'Admin Login'}
           </Link>
         </nav>
       )}

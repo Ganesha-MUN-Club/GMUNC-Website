@@ -8,11 +8,11 @@
 | :--- | :--- |
 | **Project Name** | Ganesha Model United Nations Club ITB Official Website (2026/2027 Tenure) |
 | **Official Naming** | **Ganesha Model United Nations Club ITB** (approved short forms: **GMUNC**, **Ganesha MUN**) |
-| **Document Status** | **v1.4 — Official `diorama` Skill Chair's-POV Chamber & Area-Wave Reactivity Locked** |
+| **Document Status** | **v1.5 — Option A (100% Firebase Spark Free Tier) & Compact Shifting Awards Carousel Locked** |
 | **Sole Admin & Review Email** | `gmunc_itb@km.itb.ac.id` |
 | **Application Stack** | **React + TypeScript + Vite + Tailwind CSS** (Frontend) + **Hono** (Cloudflare Worker API) |
 | **Hosting & Domain** | Cloudflare Workers (Static Assets + API Routes) & Cloudflare DNS Custom Domain |
-| **Media & Letter Storage** | **Cloudflare R2** — Two-Bucket Architecture (`gmunc-public-media` + `gmunc-private-letters`) |
+| **Media & Storage (Option A)** | **Cloud Firestore Spark Documents** (`site_media/cabinet_current` WebP `<= 480 KB` — zero credit card / no R2 / no Blaze) |
 | **Database & Auth** | **Firebase** (Authentication + Cloud Firestore on Spark Free Tier) |
 | **Platform Tooling** | Cloudflare & Firebase platform plugins active for Workers, R2, Auth, and Firestore Rules |
 | **Delivery Model** | Phased rollout — Public Institutional Hub & Admin CMS first (v1); Automated Letter Engine in Phase 4; *GMUNC Status Quo* in Phase 5 |
@@ -103,8 +103,9 @@ To ensure the expanding feature set remains true to the original institutional b
    - Floating opening title (`Ganesha Model United Nations Club` with `ITB` directly underneath) turns translucent on cursor hover (`pointer-events: none` so the cursor passes through to trigger the adjacent-area placard wave).
 2. **Section 2 — Current Administration (`2026/2027` — Variant B Side-by-Side Split):**
    - High-resolution cabinet group photograph (`gmunc-public-media`) alongside dynamic tenure label (`2026 / 2027 ADMINISTRATION`), mission summary, and the three pillars (Sanctuary, Substance, Agility). Uses `ITB` abbreviated.
-3. **Section 3 — Awards & Boilerplate Certificates (Preview):**
-   - Curated showcase of featured **Boilerplate MUN Award Certificates** (Full Name, centered prominent Award Rank, Country/Role in Council, MUN Conference, `GMUNC ITB` footer), plus CTA (`View All Awards ->`) to `/awards`.
+3. **Section 3 — Compact Shifting Awards Carousel (All Database Records):**
+   - Vertically compact band showcasing **all awards** stored in Cloud Firestore as slimmer **Boilerplate MUN Award Certificates** (Full Name, centered prominent Award Rank, Country/Role in Council, MUN Conference, `GMUNC ITB` + Year footer).
+   - Continuously shifts slowly left starting from the **newest award at the left** to reveal older records (pauses smoothly on hover/focus; falls back to accessible horizontal scroll under `prefers-reduced-motion`), with a compact `View All Certificates ->` header action to `/awards`.
 4. **Section 4 — Location & ITB Campus Presence:**
    - Official secretariat/campus address at **Institut Teknologi Bandung (Ganesha Campus)** *(the only section spelling out the full university name)*, stylized monochrome map embed + `Open in Google Maps` CTA.
 5. **Global Footer (Directly Following Location):**

@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
-import { getSiteSettings } from '../../lib/contentRepo';
+import { useSiteContent } from '../../context/SiteContentContext';
 
 export function SiteFooter() {
-  const settings = getSiteSettings();
+  const { settings } = useSiteContent();
 
   return (
     <footer className="bg-[#111114] pt-14 pb-10 text-[#e4e4e7]">

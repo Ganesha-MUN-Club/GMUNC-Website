@@ -1,30 +1,24 @@
+import { useSiteContent } from '../context/SiteContentContext';
 import { AdministrationSection } from '../features/administration/AdministrationSection';
 import { AwardsPreviewSection } from '../features/awards/AwardsPreviewSection';
 import { CouncilChamberHero } from '../features/hero/CouncilChamberHero';
 import { LocationSection } from '../features/location/LocationSection';
-import {
-  getCurrentAdministration,
-  getFeaturedAwards,
-  getSiteSettings
-} from '../lib/contentRepo';
 
 /**
  * Primary Landing Page following the locked Variant B 4-section scroll order:
  * 1. Compact Chair's-POV Council Diorama Hero
  * 2. 2026/2027 Administration Portrait & Pillars
- * 3. Featured Boilerplate Award Certificates
+ * 3. Compact Left-Shifting Carousel of All Award Certificates (newest at left)
  * 4. ITB Campus Location
  */
 export function HomePage() {
-  const settings = getSiteSettings();
-  const administration = getCurrentAdministration();
-  const featuredAwards = getFeaturedAwards(3);
+  const { settings, administration, awards } = useSiteContent();
 
   return (
     <>
       <CouncilChamberHero title={settings.heroTitle} subtitle={settings.heroSubtitle} />
       <AdministrationSection profile={administration} />
-      <AwardsPreviewSection awards={featuredAwards} />
+      <AwardsPreviewSection awards={awards} />
       <LocationSection settings={settings} />
     </>
   );

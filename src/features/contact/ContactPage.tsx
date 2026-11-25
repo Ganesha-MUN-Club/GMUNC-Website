@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { ChevronDown, ExternalLink, Mail } from 'lucide-react';
-import { getFaqItems, getSiteSettings } from '../../lib/contentRepo';
+import { useSiteContent } from '../../context/SiteContentContext';
 
 export function ContactPage() {
-  const settings = getSiteSettings();
-  const faqs = getFaqItems();
+  const { settings, faqs } = useSiteContent();
   const [openFaq, setOpenFaq] = useState<string | null>(faqs[0]?.id ?? null);
 
   return (
