@@ -1,0 +1,424 @@
+# Product Requirements Document (PRD): GMUNC ITB Official Website (2026/2027 Tenure)
+
+---
+
+## 1. Document Control & Project Overview
+
+| Attribute | Specification |
+| :--- | :--- |
+| **Project Name** | Ganesha Model United Nations Club ITB Official Website (2026/2027 Tenure) |
+| **Official Naming** | **Ganesha Model United Nations Club ITB** (approved short forms: **GMUNC**, **Ganesha MUN**) |
+| **Document Status** | **v1.4 — Official `diorama` Skill Chair's-POV Chamber & Area-Wave Reactivity Locked** |
+| **Sole Admin & Review Email** | `gmunc_itb@km.itb.ac.id` |
+| **Application Stack** | **React + TypeScript + Vite + Tailwind CSS** (Frontend) + **Hono** (Cloudflare Worker API) |
+| **Hosting & Domain** | Cloudflare Workers (Static Assets + API Routes) & Cloudflare DNS Custom Domain |
+| **Media & Letter Storage** | **Cloudflare R2** — Two-Bucket Architecture (`gmunc-public-media` + `gmunc-private-letters`) |
+| **Database & Auth** | **Firebase** (Authentication + Cloud Firestore on Spark Free Tier) |
+| **Platform Tooling** | Cloudflare & Firebase platform plugins active for Workers, R2, Auth, and Firestore Rules |
+| **Delivery Model** | Phased rollout — Public Institutional Hub & Admin CMS first (v1); Automated Letter Engine in Phase 4; *GMUNC Status Quo* in Phase 5 |
+
+### 1.1 Purpose & Vision
+The **Ganesha Model United Nations Club ITB (GMUNC / Ganesha MUN)** official website serves as the club's **institutional credibility engine and public information hub**. Designed to outlast single-year visual shifts, the site provides an evergreen, authoritative home for external sponsors, incoming ITB freshmen, the national and international MUN circuit, and active members.
+
+### 1.2 Core Pillars (2026/2027 Administration)
+1. **Sanctuary (Community & Accessibility):** Welcoming to ITB students with zero prior MUN experience; frames diplomacy as an approachable, psychologically safe growth environment away from academic pressure.
+2. **Substance (Geopolitical Depth):** Showcases GMUNC's verified track record of national and international conference awards and establishes the future home for *GMUNC Status Quo* publications.
+3. **Agility (Frictionless Operations):** Lightweight, fast, low-cost, and maintainable by non-technical cabinet officers across annual leadership transitions without coding overhead.
+
+---
+
+## 2. Baseline Alignment & Scope Trade-Off Log
+
+To ensure the expanding feature set remains true to the original institutional brief, the table below tracks every structural tension between the baseline strategy and the locked v1.3 requirements.
+
+| # | Original Baseline Principle | Locked Requirement | Clash / Tension Risk | PRD Resolution |
+| :--- | :--- | :--- | :--- | :--- |
+| **1** | **Agility & Scope Guardrail:** *"Institutional credibility engine and public information hub, not an internal management tool."* | **Admin CMS (`/admin`)** + **Automated Letter Request, Secretary Email Approval & Private R2 PDF Archive**. | **High (on Letter System).** While an Admin CMS *supports* Agility (letting non-technical officers update photos and awards without code changes), the Letter Request system introduces internal administrative workflow logic (template substitution, email relays, approval tokens, sequential numbering, PDF archiving). | **Isolate Letter System into Phase 4** so public launch is never delayed. Keep CMS scoped strictly to public content (Administration photo/details, Awards, Site Settings). Limit letter automation to 3–4 fixed templates stored in a private R2 archive. |
+| **2** | **Evergreen Editorial Aesthetic & Fast Load Times:** Clean, typography-first, monochrome institutional credibility. | **Variant B Compact Chair's-POV Diorama** + **Enlarged Shining Header Logo**. | **Low-to-Moderate.** Oversized or noisy hero scenes delay scrolling to club content; murky dark logo shadows dull the brand mark. | Build the Hero using the lightweight **`diorama` skill (`diorama.js`)** orthographic engine (pushed back slightly into a compact `~63vh` stage so Section 2 peeks cleanly at the fold to invite scrolling). Delegates are uniform 3D miniatures in navy half-zips + cream collars; cursor movement raises placards across the **adjacent cluster**. Style the enlarged centered logo (`58px`) with a crisp **sapphire-white luminous shine**. |
+| **3** | **4 Audiences & Legacy Features:** *GMUNC Status Quo* archive, B2O Sponsor/CSR pitch, Beginner FAQs + toggleable Bridging banner, Active Member directory gateway. | **Streamlined Variant B Landing Page** + **Removal of Bridging Top Banner** + **Deferral of *Status Quo* to Phase 5**. | **Moderate.** Removing the Bridging registration strip and deferring *Status Quo* removes two baseline items from v1 launch. | Document both explicitly: Bridging banner is removed per user decision to keep the header clean; *Status Quo* moves to Phase 5 with a reserved left-nav slot (`About` -> `Status Quo`). House **B2O Partnerships, Beginner FAQs, and Active Member Gateway** cleanly in `/contact` and the footer for v1. |
+| **4** | **Evergreen Identity:** Visual system must not clash with changing annual Visual Identity (GDV) themes of future cabinets. | Prominent showcase of the **2026/2027 Administration** group photo and tenure details on the home page. | **Low.** Hardcoding `2026/2027` copy or tenure colors creates annual maintenance debt. | All tenure-specific data (year label, cabinet photo in R2, executive summary) lives in Firestore and updates via `/admin`, keeping code and monochrome + navy design 100% tenure-agnostic. |
+| **5** | **Standard Google Login for Club Admin:** Simple single-account SSO without multi-user role complexity. | Sole authorized admin account is **`gmunc_itb@km.itb.ac.id`**. | **Resolved.** Confirmed `gmunc_itb@km.itb.ac.id` uses **Google Workspace**. | Wire standard Firebase `GoogleAuthProvider` locked strictly to `gmunc_itb@km.itb.ac.id` across frontend, Firestore rules, and Cloudflare Worker JWKS checks. |
+
+---
+
+## 3. Target Audiences & Key User Journeys
+
+| Audience | Primary Goals on the Site | Primary Touchpoints |
+| :--- | :--- | :--- |
+| **Corporate Sponsors, NGOs & External Partners (B2O)** | Verify institutional legitimacy, review conference achievements, understand CSR/partnership value, and initiate contact quickly. | Hero Section, Current Admin Overview, Awards Archive (`/awards`), B2O Partner Pitch & Inquiry (`/contact`). |
+| **Prospective Members (ITB Freshmen)** | Discover what Ganesha MUN is, see that beginners are welcome (Sanctuary), and learn how to get involved. | Hero Section, Current Admin Overview, Beginner FAQ (`/contact#faq`), ITB Location Section. |
+| **ITB Ecosystem & MUN Circuit** | Browse GMUNC's delegation track record, verify active leadership, and *(in Phase 5)* read *GMUNC Status Quo* publications. | Awards Highlights & `/awards`, Current Administration Section, *Status Quo* (Phase 5). |
+| **Active GMUNC Members** | Quickly jump to external club workspaces (Notion Executive Hub, Google Forms, asset folders) and *(in Phase 4)* request official club letters. | Member Gateway (Footer & `/contact#members`), Letter Request Portal (`/letters`, Phase 4). |
+| **Club Admins & Secretary (`gmunc_itb@km.itb.ac.id`)** | Update cabinet photos, text snippets, and awards without writing code; review, approve, and retrieve archived letters. | Top-right `Admin Login` -> `/admin`, Email Review Link -> `/letters/review`. |
+
+---
+
+## 4. Visual Design System & Responsive Guidelines
+
+### 4.1 Evergreen Color Palette
+- **Primary Canvas:** Pure White (`#FFFFFF`)
+- **Elevated / Subtle Surface:** Neutral Cool Gray (`#F7F7F8` / `#F1F2F4`)
+- **Primary Ink (Headings & Body):** Deep Charcoal / Near-Black (`#111114`)
+- **Secondary Ink (Metadata & Captions):** Muted Slate Gray (`#52525B`)
+- **Hairline Borders & Dividers:** Neutral Light Gray (`#E4E4E7`)
+- **Brand Accent (GMUNC Midnight Navy Half-Zip):** Primary `#14234A` for primary CTAs, active navigation states, focus rings, and award badges; Hover `#1E356B`; Deep Press `#0C1733`.
+- **Collar Cream Highlight:** Warm Cream `#F4F1EA` (matching the updated GMUNC half-zip interior collar) used subtly in the Concept A council diorama and inner certificate framing.
+- **Logo Shining Backlight Treatment:** Enlarged centered navbar emblem (`54px–60px` inside a `76px–86px` header) backed by a **luminous sapphire-white radial shine** (`#ffffff` core + soft sky-sapphire ring `rgba(96, 165, 250, 0.42)` + clean light-emitting drop glow)—engineered to look genuinely radiant rather than like a dark shadow.
+
+### 4.2 Typography, Naming & Layout Hierarchy
+- **Display / Editorial Headlines:** High-clarity editorial serif (e.g., *Newsreader* or *Instrument Serif*) or crisp institutional grotesque (e.g., *Plus Jakarta Sans* / *Inter Tight*), maintaining strong contrast against body copy.
+- **Body & UI Copy:** Clean geometric/humanist sans-serif (*Inter* or *Plus Jakarta Sans*) at `16px` base size with `1.6` line-height and `tabular-nums` for award years, delegation counts, and letter reference numbers.
+- **Strict Abbreviation Rule:** Always abbreviate `Institut Teknologi Bandung` to **`ITB`** across headers, Hero subtitle, certificates, administration copy, and footers. Spell out **`Institut Teknologi Bandung`** exclusively inside the Location section.
+- **Editorial Grid:** Max content width `1200px–1280px` with generous vertical breathing room (`64px–112px` section spacing on desktop, `40px–64px` on mobile).
+
+### 4.3 Mobile-First Responsive Design
+- **Breakpoints:** Mobile (`360px–767px`), Tablet (`768px–1023px`), Desktop (`1024px–1279px`), Wide (`1280px+`).
+- **Touch Accessibility:** All interactive buttons, nav links, accordion headers, and table/card actions maintain a minimum `44px x 44px` tap target.
+- **Responsive Reflow Rules:**
+  - Full-backdrop Hero diorama fills the viewport smoothly while the floating opening title scales cleanly and lets visitors hover (desktop) or tap (mobile) delegates behind it.
+  - Multi-column award grids collapse from 3 columns (desktop) -> 2 columns (tablet) -> 1 column (mobile).
+  - Admin Dashboard tables switch to compact stacked cards on screens under `768px`, allowing officers to manage content from a phone if needed.
+
+---
+
+## 5. Information Architecture & Navigation
+
+### 5.1 Global Chrome: Sticky Horizontal Navigation (No Top Announcement Strip)
+- **Sticky Horizontal Navigation Bar (`74px–86px` height, translucent monochrome blur backdrop):**
+  - **Desktop Layout (Symmetric Left – Center – Right + Far-Right Utility):**
+    - **Left Group:** `About` *(scrolls to Administration/About in v1; transitions to `Status Quo` in Phase 5)* | `Awards` (`/awards`)
+    - **Center Anchor:** **Enlarged GMUNC Logo (`54px–60px`)** (links to `/` Home, featuring a bright luminous sapphire-white backlit shine)
+    - **Right Group:** `Letter Request` (`/letters` — *launches Phase 4; slot can link to `Partners` `/contact#partners` during v1*) | `Contact Us` (`/contact`)
+    - **Far Top-Right Corner:** `Admin Login` button (compact pill/outline button with lock icon clarifying officer-only access). When signed in as `gmunc_itb@km.itb.ac.id`, switches to `Dashboard` + `Sign Out`.
+  - **Mobile Layout (`< 768px`):**
+    - Left: Hamburger drawer toggle (`Menu`).
+    - Center: **Enlarged GMUNC Logo (`48px`)** with luminous backlit shine, linking to `/`.
+    - Top-Right Corner: Compact `Admin` icon/button linking to `/admin` login flow.
+    - Slide-out Drawer: Full vertical list of active navigation links plus quick Member Gateway links.
+
+### 5.2 Primary Landing Page (`/`) — Locked Variant B Scroll Order
+1. **Section 1 — Hero Section (Compact Scroll-Guiding Chair's-POV Diorama + Floating Title):**
+   - Built with the official **`diorama` skill (`diorama.js`)** engine in Chair's-POV (`az: 16`, `el: 27`, pushed back cleanly) looking out over three ascending curved tiers of 21 simple, uniform miniature GMUNC delegates wearing midnight-navy half-zips (`#14234A`) with cream collars (`#F4F1EA`) and left-chest crests.
+   - Compact desktop height (`~63vh`, max `565px`) so **Section 2 (`2026/2027 Administration`) peeks cleanly above the bottom fold**, naturally guiding visitors to scroll toward useful content.
+   - Floating opening title (`Ganesha Model United Nations Club` with `ITB` directly underneath) turns translucent on cursor hover (`pointer-events: none` so the cursor passes through to trigger the adjacent-area placard wave).
+2. **Section 2 — Current Administration (`2026/2027` — Variant B Side-by-Side Split):**
+   - High-resolution cabinet group photograph (`gmunc-public-media`) alongside dynamic tenure label (`2026 / 2027 ADMINISTRATION`), mission summary, and the three pillars (Sanctuary, Substance, Agility). Uses `ITB` abbreviated.
+3. **Section 3 — Awards & Boilerplate Certificates (Preview):**
+   - Curated showcase of featured **Boilerplate MUN Award Certificates** (Full Name, centered prominent Award Rank, Country/Role in Council, MUN Conference, `GMUNC ITB` footer), plus CTA (`View All Awards ->`) to `/awards`.
+4. **Section 4 — Location & ITB Campus Presence:**
+   - Official secretariat/campus address at **Institut Teknologi Bandung (Ganesha Campus)** *(the only section spelling out the full university name)*, stylized monochrome map embed + `Open in Google Maps` CTA.
+5. **Global Footer (Directly Following Location):**
+   - Institutional copyright (`Ganesha Model United Nations Club ITB`), quick navigation links, **Active Member External Gateway** (Notion Executive Hub, Google Forms, Asset Repositories), B2O partnership email, and official social links.
+
+### 5.3 Dedicated Secondary Pages
+- **`/awards` — Awards Archive (v1):** Complete filterable directory of GMUNC delegation achievements (filter by Year, Conference, Award Category/Tier; keyword search).
+- **`/contact` — Contact, Partnerships, FAQ & Member Hub (v1):**
+  - Direct contact channels & B2O Sponsorship/CSR alignment summary + inquiry section.
+  - Beginner-friendly **MUN & Bridging FAQ** accordion (serving Pillar 1: Sanctuary).
+  - **Active Member Directory Gateway** routing members to Notion, Google Forms, and asset repositories.
+- **`/admin` — Protected Admin Dashboard (v1 + Phase 4 Queue):** Single-account authenticated CMS console (`gmunc_itb@km.itb.ac.id`).
+- **`/letters` — Letter Request Portal (Phase 4):** Step-based template selector, dynamic input form, live summary preview, Cloudflare Turnstile verification, and confirmation receipt.
+- **`/letters/review` — Secretary Approval Screen (Phase 4):** Signed token verification view allowing the Secretary to inspect the request and explicitly click **Approve & Send PDF** or **Reject with Reason**.
+- **`/status-quo` — GMUNC Status Quo Archive (Phase 5 — Final Phase):** Editorial publication index and reader view, integrated once content structure and publication workflow are finalized.
+
+---
+
+## 6. Functional Requirements
+
+### FR-1: Public Landing Page & Responsive Rendering
+- **FR-1.1:** Landing page must render sections in the exact order: `Hero` -> `Current Administration (2026/2027)` -> `Awards` -> `Location` -> `Footer`.
+- **FR-1.2:** Administration photo, tenure label, bio details, featured awards, and location metadata must hydrate dynamically from Firestore (with images served from Cloudflare R2) using graceful skeleton loading states and static defaults if Firestore is momentarily unreachable.
+- **FR-1.3:** All pages must adapt cleanly across mobile (`360px`), tablet (`768px`), and desktop (`1280px+`) without horizontal overflow (`scrollWidth <= innerWidth`).
+
+### FR-2: Interactive Chair's-POV `diorama` Chamber & Area-Wave Reactivity
+- **FR-2.1:** Build the Hero backdrop using the dependency-free **`diorama` skill (`diorama.js`)** orthographic engine (`gmunc-chamber-pov`) viewed from the Chair's Dais looking outward across three ascending curved tiers of simple, uniform miniature GMUNC delegates wearing midnight-navy (`#14234A`) half-zips with cream collars (`#F4F1EA`) and left-chest crests. Retain **Concepts B & C** as documented fallback options.
+- **FR-2.2 (Adjacent-Area Proximity Wave):** Keep delegates **calm and lowered at rest**. Moving the pointer across any area of the chamber smoothly raises placards across the **entire adjacent cluster of delegates** within the cursor's proximity radius and lowers them smoothly when the cursor moves away (tap any tier on mobile for a clean tier wave).
+- **FR-2.3:** Frame the Hero at a compact scroll-guiding height (`~63vh`, max `565px` desktop) so Section 2 peeks cleanly into view at the bottom of the screen. Float the opening title (`Ganesha Model United Nations Club` / `ITB`) over the backdrop at rest and fade it cleanly to translucent when the cursor explores the chamber. Respect `prefers-reduced-motion: reduce`.
+
+### FR-3: Dedicated Awards Archive & Auto-Filled Boilerplate Certificates (`/awards`)
+- **FR-3.1:** Display all awards stored in Firestore `awards` collection, ordered newest-first by year and conference date.
+- **FR-3.2:** Provide client-side filtering by Year, Award Type (e.g., Best Delegate, Outstanding Delegate, Honorable Mention, Verbal Commendation, Best Position Paper, Best Delegation), and free-text search across conference/council/delegate names.
+- **FR-3.3:** Support marking specific awards as `featured: true` so curated highlights appear on Landing Page Section 3 while all entries appear on `/awards`.
+- **FR-3.4 (Boilerplate MUN Award Certificate Rendering):** Every award entry automatically populates an institutional **Boilerplate MUN Award Certificate** layout using structured Firestore fields—**Full Name** (`fullName` / `delegates`), **Award Rank** (`awardTitle`, displayed prominently in the **center of the certificate directly under the recipient's Full Name**), **Country or Role in Council** (`countryOrRole`), and **MUN Conference** (`conference`, plus optional `council` and `year`). Renders in monochrome paper (`#FFFFFF`), Collar Cream (`#F4F1EA`) inner mat, Midnight Navy (`#14234A`) borders/central rank plaque, official GMUNC crest seal (`pictures/logo transparent gmunc.png`), and `GMUNC ITB` footer.
+
+### FR-4: Contact, B2O, Beginner FAQ & Active Member Gateway (`/contact`)
+- **FR-4.1:** Display official GMUNC contact channels (club email, Instagram, LinkedIn, campus address) editable from `/admin`.
+- **FR-4.2:** Provide dedicated B2O Corporate Sponsorship & NGO/Partner alignment info with a clear partnership contact action.
+- **FR-4.3:** Provide an expandable Beginner FAQ accordion explaining how newcomers with zero experience can join via Bridging.
+- **FR-4.4:** Provide structured quick-link cards for Active Members routing to Notion Executive Hub, Google Forms, and club asset repositories (URLs editable via `/admin`).
+
+### FR-5: Single-Account Google Workspace Admin Authentication (`gmunc_itb@km.itb.ac.id`)
+- **FR-5.1:** Clicking the top-right `Admin Login` button opens `/admin` and initiates standard Firebase Google Sign-In (`GoogleAuthProvider` with `prompt: 'select_account'`), backed by the confirmed Google Workspace account `gmunc_itb@km.itb.ac.id`.
+- **FR-5.2:** **Strict Single-Account Enforcement:** Only `gmunc_itb@km.itb.ac.id` is permitted access.
+  - **Client Check:** If a user authenticates with any other account, immediately call `signOut(auth)` and show: *"Access denied. Please sign in using the official GMUNC club account (`gmunc_itb@km.itb.ac.id`)."*
+  - **Firestore Security Rules:** Verify `request.auth != null && request.auth.token.email == 'gmunc_itb@km.itb.ac.id' && request.auth.token.email_verified == true`.
+  - **Cloudflare Worker API Verification:** Every `/api/admin/*` endpoint verifies the Firebase ID Token signature against Google's public JWKS and confirms `email === env.ADMIN_EMAIL && email_verified === true`.
+- **FR-5.3:** Admin session persists across reloads via Firebase Auth until the user clicks `Sign Out`.
+
+### FR-6: Admin Dashboard CMS (`/admin`)
+Built for non-technical cabinet officers with zero coding experience:
+- **FR-6.1 (Administration Tab):**
+  - Edit tenure title (e.g., `2026/2027`), section headline, and cabinet description/summary.
+  - Upload/replace the administration group photograph via authenticated Worker API (`POST /api/admin/upload`) into Cloudflare R2 `gmunc-public-media` (validates `.jpg/.png/.webp`, enforces max upload size e.g. `5 MB`, previews aspect ratio, and updates `groupPhotoUrl` in Firestore).
+- **FR-6.2 (Awards Manager Tab):**
+  - Add new award entries via simple form fields—**Full Name** (`fullName` / `delegates`), **Award Rank** (`awardTitle`), **Country / Role in Council** (`countryOrRole`), and **MUN Conference** (`conference`), plus optional `year`, `eventDate`, `council`, `scope` (`National` / `International`), and `Feature on Home Page` toggle. Zero graphic design is required: the system previews and auto-renders the **Boilerplate MUN Award Certificate** directly from these fields.
+  - Edit or delete existing award records with a confirmation modal before deletion.
+- **FR-6.3 (Site Details Tab):**
+  - Edit Hero subtitle/tagline, ITB Location description & Google Maps URL, Contact email/social links, and Active Member Gateway URLs (Notion, Forms, Assets).
+- **FR-6.4 (Letter Requests & Archive Tab — Added in Phase 4):**
+  - View table of letter requests filtered by status (`Pending`, `Approved`, `Rejected`), inspect submitted field values, approve/reject directly in-dashboard, and click **Download Archived PDF** to retrieve any approved letter from private R2 (`GET /api/admin/letters/:id/pdf`).
+
+### FR-7: Letter Request Portal — Template Selection & Form (`/letters`, Phase 4)
+- **FR-7.1:** Present 3–4 clearly named official GMUNC letter types as selectable cards (exact templates supplied by the Club Secretary; e.g., *Surat Tugas / Delegation Assignment Letter*, *Surat Keterangan Aktif / Active Membership Certificate*, *Academic/Class Dispensation Letter*, *Official Endorsement / Partnership Intro Letter*).
+- **FR-7.2:** Selecting a template dynamically renders only the fields required for that letter type (e.g., Full Name, NIM, Faculty/Major, Requester Email, Conference/Event Name, Event Dates, Recipient/Institution Name, Purpose), with inline schema validation.
+- **FR-7.3:** Display a live non-binding preview of how the auto-filled text will read before submission.
+- **FR-7.4:** Require passing a **Cloudflare Turnstile** challenge before submission is enabled.
+
+### FR-8: Automated Template Population & Pending Persistence (Phase 4)
+- **FR-8.1:** On valid form submission, client calls `POST /api/letters/request` on the Cloudflare Worker.
+- **FR-8.2:** Worker re-verifies the Turnstile token with Cloudflare's `siteverify` API, sanitizes inputs, maps form values into the selected template definition, and writes a new `letter_requests` document in Firestore (`status: 'pending'`).
+- **FR-8.3:** Worker generates a cryptographically random 32-byte approval token, stores only its SHA-256 hash (`tokenHash`) and expiration timestamp (`+7 days`) in Firestore, and never exposes the raw token publicly.
+
+### FR-9: Secretary Email Notification & Safe Approval Mechanism (Phase 4)
+- **FR-9.1:** Worker sends a formatted review email to `gmunc_itb@km.itb.ac.id` containing:
+  - Letter type, timestamp, and requester identity (Name, NIM, Email).
+  - Complete table of submitted parameters and rendered letter body preview.
+  - A prominent **`Review & Decide Request`** CTA link routing to `https://<domain>/letters/review?id=<reqId>&token=<rawToken>`.
+- **FR-9.2 (Anti-Scanner Security Safeguard):** Visiting the email link via `GET` **must never** auto-approve or mutate state (email security scanners prefetch `GET` URLs automatically). `/letters/review` displays the full preview and requires clicking an explicit **`Approve & Send Official Letter`** or **`Reject Request`** button (`POST /api/letters/decision`).
+- **FR-9.3:** Tokens are strictly **single-use**; reusing an expired or already-processed token displays the finalized status cleanly without duplicate actions.
+
+### FR-10: Final Letter Generation, Private R2 Archival & Dispatch (Phase 4)
+- **FR-10.1:** Upon Secretary approval (`decision: 'approve'`):
+  - Atomically increment the annual letter sequence counter in Firestore (`letter_counters/{year}`) to generate an official formatted reference number (e.g., `014/GMUNC-ITB/EXT/XI/2026`).
+  - Render the official formatted **PDF document** inside the Cloudflare Worker using `pdf-lib` (embedding official GMUNC letterhead graphics, body copy, reference number, issue date, and Secretary/President signature block & stamp loaded from `gmunc-private-letters`).
+  - Store the generated PDF permanently in private Cloudflare R2 (`gmunc-private-letters`, key `letters/{year}/{refNumberSlug}.pdf`) and save `r2ObjectKey` on the Firestore `letter_requests` document.
+  - Email the final PDF as an attachment to the requester's email address and send an archival copy to `gmunc_itb@km.itb.ac.id`.
+  - Update the Firestore document to `status: 'approved'`, record `refNumber` and `reviewedAt`, and invalidate `tokenHash`.
+- **FR-10.2:** Upon Secretary rejection (`decision: 'reject'`):
+  - Record an optional/recommended short rejection note from the Secretary.
+  - Email a clear status notification to the requester including the feedback so they can correct and resubmit.
+  - Update Firestore document to `status: 'rejected'` and invalidate `tokenHash`.
+
+---
+
+## 7. Technical Architecture & Stack Specification
+
+### 7.1 Hosting, Edge Routing & Domain
+- **Platform:** **Cloudflare Workers with Static Assets** (`wrangler.jsonc` serving built Vite static assets and handling `/api/*` Worker routes).
+- **Domain & DNS:** Custom domain purchased and managed in Cloudflare DNS, providing automatic SSL/TLS, HTTP/3, edge caching, and native Cloudflare Turnstile protection.
+
+### 7.2 Locked Application Stack
+- **Frontend:** **React + TypeScript + Vite + Tailwind CSS**.
+  - *Why this fits GMUNC:* Fast SPA builds, zero framework adapter fragility on Cloudflare Workers, widely familiar to ITB student developers, and lightweight maintenance across cabinet transitions.
+- **Backend Edge API:** **Hono** running inside the same Cloudflare Worker project (`/api/*`) to handle R2 media uploads/serving, Firebase JWT checks, and Phase 4 letter workflows.
+- **Hero Visual Stack:** Lightweight dependency-free **`diorama` skill SVG projection engine (`diorama.js`)** (`~30–35 KB` gzipped, zero WebGL, sleeps offscreen, honours `prefers-reduced-motion`).
+
+### 7.3 Database & Authentication (Firebase — Spark Free Tier)
+- **Authentication:** Firebase Authentication (`gmunc_itb@km.itb.ac.id` single-account lock).
+- **Database:** Cloud Firestore (Native Mode).
+
+#### Proposed Firestore Data Model
+```text
+site_settings/
+  └── general (doc)
+        ├── heroTitle: string
+        ├── heroSubtitle: string
+        ├── locationName: string
+        ├── locationAddress: string
+        ├── locationMapUrl: string
+        ├── contactEmail: string
+        ├── socialLinks: { instagram: string, linkedin: string }
+        └── memberGatewayLinks: Array<{ label: string, url: string, description: string }>
+
+administration/
+  └── current (doc)
+        ├── tenureLabel: string            // e.g., "2026/2027"
+        ├── headline: string
+        ├── summary: string
+        ├── groupPhotoUrl: string          // Public R2 URL (gmunc-public-media)
+        └── updatedAt: timestamp
+
+awards/ (collection)
+  └── {awardId} (doc)
+        ├── fullName: string               // Primary recipient display name on boilerplate certificate
+        ├── delegates: Array<string>       // Optional co-delegate list for double-del awards
+        ├── awardTitle: string             // Award Rank (centered directly below fullName)
+        ├── countryOrRole: string          // Country or Role in Council (e.g., "Delegate of Japan")
+        ├── conference: string             // MUN Conference name (e.g., "Harvard WorldMUN 2026")
+        ├── year: number
+        ├── eventDate: string              // YYYY-MM
+        ├── council: string
+        ├── scope: "National" | "International"
+        ├── featured: boolean              // true => displayed on Home Page
+        ├── orderWeight: number
+        └── createdAt: timestamp
+
+letter_requests/ (collection — Phase 4, Private)
+  └── {requestId} (doc)
+        ├── templateId: string
+        ├── requesterName: string
+        ├── requesterEmail: string
+        ├── formData: map<string, string>
+        ├── status: "pending" | "approved" | "rejected"
+        ├── tokenHash: string | null       // SHA-256 of approval token
+        ├── tokenExpiresAt: timestamp
+        ├── refNumber: string | null
+        ├── r2ObjectKey: string | null     // Private R2 key (gmunc-private-letters)
+        ├── rejectionReason: string | null
+        ├── reviewedAt: timestamp | null
+        └── createdAt: timestamp
+
+letter_counters/ (collection — Phase 4, Private)
+  └── {year} (doc)
+        └── lastSequence: number
+
+publications/ (collection — Phase 5: Status Quo)
+  └── {slug} (doc)
+        ├── title: string
+        ├── issueNumber: string
+        ├── publishedDate: string
+        ├── summary: string
+        ├── bodyMarkdown: string
+        ├── coverImageUrl: string
+        └── published: boolean
+```
+
+### 7.4 Integration Pattern: Cloudflare Workers + Firebase + R2
+Because Cloudflare Workers execute in V8 Isolates (not full Node.js), the architecture avoids Node-heavy `firebase-admin` gRPC packages:
+1. **Browser <-> Firebase (v1 Public Reads & CMS Writes):**
+   - React client uses modular **Firebase Web SDK (`v11+`)** for Google Workspace Auth and Firestore reads/writes locked down by Firestore Security Rules.
+2. **Browser <-> Cloudflare Worker <-> R2 `gmunc-public-media` (v1 Admin Image Uploads):**
+   - Admin uploads an image in `/admin` -> sends multipart file + Firebase ID Token (`Authorization: Bearer <idToken>`) to `POST /api/admin/upload` -> Hono verifies the ID token against Google's JWKS and checks `email === "gmunc_itb@km.itb.ac.id"` -> writes to R2 `gmunc-public-media` and returns the public image URL to save in Firestore.
+3. **Cloudflare Worker <-> Firestore REST + R2 `gmunc-private-letters` (Phase 4 Letter Engine):**
+   - Worker communicates with the **Firestore REST API** using a Google Service Account JWT signed via Web Crypto (`crypto.subtle` / `jose`).
+   - Approved PDFs rendered via `pdf-lib` are stored in `gmunc-private-letters` via native Wrangler R2 bindings (`env.PRIVATE_LETTERS_BUCKET.put(...)`) and retrieved in `/admin` via authenticated proxy (`GET /api/admin/letters/:id/pdf`).
+
+### 7.5 Media & Letter Storage: Two-Bucket Cloudflare R2 Architecture
+Using **Cloudflare R2** instead of Firebase Storage eliminates Firebase billing upgrades (keeping Firebase on the **Spark Free Tier**) and provides `10 GB/month` free storage with **zero egress fees** inside the same Cloudflare dashboard *(note: Cloudflare requires a payment method on file to activate R2 even while staying at zero cost inside the free tier)*.
+
+| Bucket Name | Access Model | Contents Stored | Read / Write Path |
+| :--- | :--- | :--- | :--- |
+| **`gmunc-public-media`** | **Public Read** (Custom CDN subdomain or `/media/*` Worker route) | 2026/2027 administration group photos, award/event images, public site assets. | Public read via CDN; Admin upload/delete exclusively via `/api/admin/upload` & `/api/admin/media` after JWKS token check. |
+| **`gmunc-private-letters`** | **Strictly Private** (Zero public bucket URLs) | Official letterhead/signature/stamp assets (`templates/*`) and archived generated letter PDFs (`letters/{year}/{refNumberSlug}.pdf`). | Worker reads/writes via internal R2 binding; Admin downloads archived PDFs exclusively via authenticated `/api/admin/letters/:id/pdf` proxy. |
+
+### 7.6 Transactional Email Service (Phase 4)
+- Cloudflare Workers cannot open raw outbound TCP/SMTP connections (`port 465/587`).
+- **Selected Solution:** **Resend** (HTTP REST API, `3,000 emails/month` & `100 emails/day` free tier) authenticated via **SPF, DKIM, and DMARC** DNS records on the Cloudflare custom domain, with `Reply-To` pointed to `gmunc_itb@km.itb.ac.id`.
+
+---
+
+## 8. Security, Privacy & Operational Guardrails
+
+### 8.1 Single-Account Access Control Matrix
+
+| Resource / Bucket | Public Visitor | Authenticated (Other Account) | Authenticated (`gmunc_itb@km.itb.ac.id`) | Cloudflare Worker (Service Account / Binding) |
+| :--- | :--- | :--- | :--- | :--- |
+| Firestore `site_settings/*` | Read | Read | Read & Write | Read |
+| Firestore `administration/*` | Read | Read | Read & Write | Read |
+| Firestore `awards/*` | Read | Read | Read & Write | Read |
+| Firestore `letter_requests/*` | **Deny All** | **Deny All** | Read (via Worker API) | Read & Write |
+| Firestore `letter_counters/*` | **Deny All** | **Deny All** | **Deny All** | Read & Write (Atomic) |
+| **R2 `gmunc-public-media`** | Public Read | Public Read | Read & Write (via Worker) | Read & Write |
+| **R2 `gmunc-private-letters`** | **Deny All** | **Deny All** | Read (via Worker Proxy) | Read & Write |
+
+### 8.2 Privacy, Token & Abuse Controls
+1. **PII Protection:** Letter request data (NIM, student emails, event details) and generated PDFs in `gmunc-private-letters` are never accessible via public Firestore queries or public R2 URLs.
+2. **Token Safety:** Approval tokens are hashed with SHA-256 before storage, expire after 7 days, are invalidated immediately upon use, and require explicit `POST` confirmation on `/letters/review` so automated email scanners cannot trigger approvals.
+3. **Abuse Prevention:** Public letter submissions are guarded by **Cloudflare Turnstile** and basic Cloudflare rate limiting rules.
+4. **Secrets Hygiene:** `ADMIN_EMAIL`, `FIREBASE_SERVICE_ACCOUNT_JSON`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, and `LETTER_SIGNING_SECRET` are stored exclusively in Cloudflare Worker Secrets (`wrangler secret put`) and local `.dev.vars` (gitignored). R2 bucket bindings live in `wrangler.jsonc`. Public Firebase web config keys (`apiKey`, `projectId`) are safe to embed client-side when backed by strict Firestore Rules.
+
+---
+
+## 9. Non-Functional Requirements & Quality Targets
+
+| Category | Target Specification |
+| :--- | :--- |
+| **Performance (Desktop)** | Lighthouse Performance `>= 92`, First Contentful Paint `< 1.2s`, Largest Contentful Paint `< 2.0s`, Cumulative Layout Shift `< 0.05`. |
+| **Performance (Mobile)** | Lighthouse Performance `>= 85`, Largest Contentful Paint `< 2.5s` on 4G throttling (enforced via lazy-loaded diorama/3D chunk and compressed WebP images). |
+| **Accessibility** | Lighthouse Accessibility `>= 95`; WCAG 2.1 AA color contrast (`>= 4.5:1` body text); semantic landmarks, keyboard navigation, and `prefers-reduced-motion` support. |
+| **SEO & Social Sharing** | Proper OpenGraph & Twitter meta tags, semantic headings (`h1`–`h3`), `sitemap.xml`, and `robots.txt` (`/admin` and `/letters/review` marked `noindex`). |
+| **Browser Support** | Latest 2 major releases of Chrome, Safari (macOS & iOS), Firefox, and Edge; graceful fallback on low-power mobile devices. |
+| **Tenure Handover Agility** | Include a plain-English `ADMIN_GUIDE.md` & `HANDOVER.md` explaining how incoming cabinets update photos, site details, and awards without touching code or Cloudflare settings. |
+
+---
+
+## 10. Phased Delivery Roadmap
+
+### Phase 0: Asset Intake, Variant B Lock & Chair's-POV `diorama` Prototype *(Current Stage)*
+- Confirmed `gmunc_itb@km.itb.ac.id` uses Google Workspace for standard Google Sign-In.
+- Brand and cabinet assets received in `pictures/` (`logo transparent gmunc.png`, `Half Zip Revisi.png`, `cabinet photo.JPG`), establishing `#14234A` midnight navy and `#F4F1EA` collar cream tokens.
+- Built and verified the Chair's-POV tiered council diorama (`prototypes/gmunc-chamber-pov.js`) using the `diorama` skill with adjacent-area proximity placard waves, compact scroll-guiding Variant B framing (`prototypes/phase0-variant-b-v3.html`), enlarged shining logo, removed Bridging banner, and updated Boilerplate MUN Award Certificate (centered Award Rank + Country/Role).
+
+### Phase 1: Repository Scaffolding & Public Landing Page
+- Initialize repository with **React + TypeScript + Vite + Tailwind CSS + Hono + Wrangler (`wrangler.jsonc`)**.
+- Implement monochrome + GMUNC jacket navy design system and strict `ITB` abbreviation rules.
+- Build global Header (enlarged centered logo with luminous sapphire-white shine, symmetric left/right links, top-right `Admin Login` button, mobile drawer) and Footer (including CMS-driven Member Gateway section).
+- Build the Variant B 4-section Landing Page (`Hero [Chair's-POV Reactive Diorama Backdrop]` -> `2026/2027 Administration` -> `Awards Certificates Preview` -> `ITB Location`).
+
+### Phase 2: Firebase Auth, R2 Public Media CMS & Core Secondary Pages
+- Provision Firebase project (Spark Free Tier: Auth + Firestore) and Cloudflare R2 (`gmunc-public-media` + `gmunc-private-letters` bindings).
+- Deploy strict Firestore Security Rules and Worker JWKS token validation locked to `gmunc_itb@km.itb.ac.id`.
+- Build `/admin` CMS dashboard (Administration text + R2 photo upload, Awards CRUD with Country/Role + Boilerplate Certificate preview + featured toggle, Site Details editor).
+- Build `/awards` searchable/filterable archive and `/contact` (Contact info, B2O Sponsor/Partner pitch, Beginner FAQ accordion, Active Member Gateway).
+
+### Phase 3: Quality Assurance, Mobile Testing & v1 Custom Domain Launch
+- Cross-device mobile verification (iOS Safari, Android Chrome), Lighthouse performance & accessibility audit, and Security Rules verification (confirming unauthorized accounts are blocked).
+- Connect purchased Cloudflare custom domain and deploy v1 production site.
+- Deliver `HANDOVER.md` documentation for future cabinet administrations.
+
+### Phase 4 (Later Phase): Automated Letter Request, Secretary Approval & Private R2 Archive
+- Finalize the 3–4 exact letter templates, official numbering convention, letterhead PNG/PDF template, and signature/stamp assets (uploaded to `gmunc-private-letters`).
+- Build `/letters` dynamic form + live preview + Cloudflare Turnstile verification.
+- Build Worker endpoints (`POST /api/letters/request`, `GET /api/letters/review-info`, `POST /api/letters/decision`, `GET /api/admin/letters`, `GET /api/admin/letters/:id/pdf`).
+- Integrate Resend transactional emails for `gmunc_itb@km.itb.ac.id` review notices, `pdf-lib` PDF generation, permanent storage in private R2 (`gmunc-private-letters`), and automated requester PDF delivery.
+- Enable Letter Request Queue & PDF Archive tab inside `/admin`.
+
+### Phase 5 (Final Phase): *GMUNC Status Quo* Publication Integration
+- Define final content format and reader UX for *GMUNC Status Quo* once integration approach is decided.
+- Build `/status-quo` publication index & article reader, promote left-nav slot from `About` to `Status Quo`, and add publication management to `/admin`.
+
+---
+
+## 11. Appendix A: Hero Section Creative Brainstorm
+
+### Selected Primary Direction: Chair's-POV `diorama` Chamber Backdrop (Variant B)
+- **Concept:** Built with the **`diorama` skill (`diorama.js`)** orthographic 3D projection engine from the Chair's Dais POV looking out across three ascending curved tiers of 21 simple, uniform miniature GMUNC delegates wearing the **midnight-navy (`#14234A`) half-zip jacket with warm cream (`#F4F1EA`) interior collar and left-chest crest**, pushed slightly back for clean spatial breathing room.
+- **Adjacent-Area Reactivity & Scroll Guidance:** Delegates remain calmly lowered at rest; moving the cursor over any part of the chamber smoothly raises placards across the **entire adjacent area of delegates** and lowers them when the cursor leaves. The Hero height (`~63vh`, max `565px`) intentionally reveals Section 2 at the bottom fold to guide scrolling toward club content.
+- **Phase 0 Deliverable:** Verified in `prototypes/gmunc-chamber-pov.js` and integrated into `prototypes/phase0-variant-b-v3.html`.
+
+### Documented Backup Directions *(If Concept A Needs Replacement)*
+
+| Option | Visual Concept | Pillars Highlighted | Mobile Profile | When to Switch to Backup |
+| :--- | :--- | :--- | :--- | :--- |
+| **B. 3D Diplomatic Globe & Circuit Arcs** *(Backup 1)* | Monochrome frosted/architectural 3D globe rotating slowly with faint meridians and **navy-blue glowing beacons/arcs** linking Bandung (ITB) to conference cities. | **Substance + Reach** (Executive B2O credibility) | Ultra-lightweight (`~45 KB`), effortless 60fps on low-end mobile. | If the isometric council room feels visually busy on compact mobile viewports. |
+| **C. Kinetic 3D Sculpted GMUNC Emblem** *(Backup 2)* | The official GMUNC emblem rendered as a tactile brushed-silver and **matte navy-blue** 3D medallion in studio lighting, reacting subtly to cursor/tilt. | **Timelessness + Prestige** (Evergreen brand authority) | Low-to-medium complexity; uses official vector `.svg`. | If ultra-minimal editorial restraint is preferred over illustrative storytelling. |
+
+---
+
+## 12. Appendix B: Locked Decisions & Remaining Checklist
+
+### Locked Project Decisions (v1.4)
+
+| Area | Locked Decision |
+| :--- | :--- |
+| **Official Naming** | **Ganesha Model United Nations Club ITB** (short forms: **GMUNC**, **Ganesha MUN**; `ITB` always abbreviated outside Location) |
+| **Layout & Hero Direction** | **Variant B (`Monumental Gallery`)** with compact (`~63vh`) **Chair's-POV `diorama` Skill Chamber** (uniform miniature delegates, adjacent-area placard waves, hover-translucent floating title); Concepts B & C kept as backups |
+| **Header & Bridging** | **Enlarged luminous shining logo** (`58px` with sapphire-white backlight); **Bridging top banner removed** |
+| **Tech Stack** | **React + TypeScript + Vite + Tailwind CSS** + **Hono** on Cloudflare Workers |
+| **Admin Auth & Email** | **`gmunc_itb@km.itb.ac.id`** (confirmed **Google Workspace** -> standard Firebase `GoogleAuthProvider`) |
+| **File & PDF Storage** | **Cloudflare R2** (`gmunc-public-media` for site images; `gmunc-private-letters` for archived PDFs & templates) |
+| **Awards Format** | **Auto-filled Boilerplate MUN Award Certificate** (Full Name + centered prominent Award Rank + Country/Role in Council + MUN Conference + GMUNC crest seal) |
+| ***Status Quo* Timing** | Deferred to **Phase 5 (Final Phase)** until integration structure is decided |
+
+### Received Assets & Remaining Items Before Scaffolding Begins
+1. **Received Brand & Cabinet Assets (`pictures/`):**
+   - `pictures/logo transparent gmunc.png` — Official monochrome GMUNC crest on transparent background.
+   - `pictures/Half Zip Revisi.png` — Midnight-navy (`#14234A`) half-zip jacket reference.
+   - `pictures/cabinet photo.JPG` — 2026/2027 18-member cabinet portrait showing the updated white/cream interior collar (`#F4F1EA`). *(Note: includes a bottom-right `© Jonas Photo 2026 Unedited File` watermark; can be replaced anytime via `/admin` once the final edited export is available.)*
+2. **Review Phase 0 v3 Prototype:** Inspect `prototypes/phase0-variant-b-v3.html` and `prototypes/diorama-gmunc-chamber-pov.html` and confirm the compact scroll-guiding Hero, uniform `diorama` delegates, adjacent-area placard wave, and Boilerplate Award Certificate (or share any further polish inputs).
+3. **Remaining Content Inputs (For Phase 1–2 Production Population):**
+   - Initial list of historical awards (Full Name, Award Rank, Country/Role in Council, MUN Conference, Council, Year)
+   - Exact ITB secretariat address / Google Maps link
+   - Active Member Gateway URLs (Notion Executive Hub, Google Forms, Asset Repository)
+4. *(Later — Before Phase 4)* Supply the 3–4 exact letter templates, reference numbering rules, letterhead file, and authorized signature/stamp assets.
+5. *(Final — Before Phase 5)* Decide the editorial format and integration approach for *GMUNC Status Quo*.

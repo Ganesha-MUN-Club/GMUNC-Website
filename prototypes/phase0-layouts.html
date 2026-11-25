@@ -1,0 +1,1315 @@
+<!-- THROWAWAY PHASE 0 UI PROTOTYPE: Three structurally distinct landing & hero layouts (?variant=A|B|C) + interactive boilerplate MUN Award Certificate preview. -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GMUNC ITB — Phase 0 Layout &amp; Certificate Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f7f8;
+      --surface-alt: #f1f2f4;
+      --ink: #111114;
+      --ink-muted: #52525b;
+      --border: #e4e4e7;
+      --navy: #14234a;
+      --navy-hover: #1e356b;
+      --navy-deep: #0c1733;
+      --cream: #f4f1ea;
+      --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      padding-bottom: 84px;
+    }
+
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+
+    /* Top Bridging Banner (CMS-toggleable preview) */
+    .bridging-bar {
+      background: var(--navy);
+      color: #ffffff;
+      font-size: 13px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+    }
+    .bridging-bar strong { color: var(--cream); font-weight: 600; }
+    .bridging-bar a {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--cream);
+      color: var(--navy);
+      font-weight: 600;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .bridging-close {
+      background: transparent;
+      border: 0;
+      color: rgba(255,255,255,0.72);
+      cursor: pointer;
+      padding: 2px 6px;
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    /* Sticky Horizontal Nav with Centered Logo + Subtle Navy Underglow */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      height: 70px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+    .nav-left { display: flex; align-items: center; gap: 28px; }
+    .nav-right-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 24px;
+    }
+    .nav-links-right { display: flex; align-items: center; gap: 28px; }
+    .nav-link {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      transition: color 0.15s ease;
+      padding: 6px 2px;
+      white-space: nowrap;
+    }
+    .nav-link:hover, .nav-link.active { color: var(--navy); }
+
+    /* Centered Logo + Subtle Navy Radial Underglow */
+    .brand-anchor {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      isolation: isolate;
+    }
+    .brand-anchor::before {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(20, 35, 74, 0.30) 0%, rgba(20, 35, 74, 0.10) 50%, rgba(20, 35, 74, 0) 74%);
+      filter: blur(5px);
+      z-index: -1;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      opacity: 0.9;
+    }
+    .brand-anchor:hover::before {
+      transform: scale(1.14);
+      opacity: 1;
+      background: radial-gradient(circle, rgba(20, 35, 74, 0.45) 0%, rgba(20, 35, 74, 0.16) 52%, rgba(20, 35, 74, 0) 76%);
+    }
+    .brand-anchor img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+    }
+
+    .btn-admin {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .btn-admin:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+      background: var(--surface);
+    }
+    .mobile-menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      cursor: pointer;
+    }
+
+    /* Mobile Drawer */
+    .mobile-drawer {
+      display: none;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      padding: 16px 24px 20px;
+    }
+    .mobile-drawer.open { display: block; }
+    .mobile-drawer a {
+      display: block;
+      padding: 10px 0;
+      font-size: 15px;
+      font-weight: 500;
+      border-bottom: 1px solid var(--surface-alt);
+    }
+
+    /* Shared Buttons & Typography Helpers */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--navy);
+    }
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--navy);
+    }
+    .serif { font-family: var(--font-serif); }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 0 22px;
+      border-radius: 10px;
+      background: var(--navy);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--navy);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-primary:hover { background: var(--navy-hover); }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 0 22px;
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-secondary:hover { border-color: var(--navy); color: var(--navy); }
+
+    .container { max-width: 1220px; margin: 0 auto; padding: 0 24px; }
+    .section { padding: 80px 0; border-bottom: 1px solid var(--border); }
+    .section-muted { background: var(--surface); }
+
+    /* Diorama Stage Container */
+    .diorama-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 18px 14px;
+    }
+    .diorama-stage {
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+    .diorama-meta {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .diorama-readout {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--navy);
+    }
+
+    /* Boilerplate MUN Award Certificate Component */
+    .cert-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .cert-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px -18px rgba(17, 17, 20, 0.18);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .cert-card:hover { transform: translateY(-2px); border-color: var(--navy); }
+    .cert-inner {
+      background: linear-gradient(180deg, #ffffff 0%, var(--cream) 100%);
+      border: 2px solid var(--navy);
+      padding: 20px 18px 18px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 280px;
+      text-align: center;
+    }
+    .cert-inner::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(20, 35, 74, 0.24);
+      pointer-events: none;
+    }
+    .cert-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .cert-seal {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+      opacity: 0.92;
+    }
+    .cert-rank-badge {
+      display: inline-block;
+      background: var(--navy);
+      color: var(--cream);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+    .cert-label {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+    .cert-name {
+      font-family: var(--font-serif);
+      font-size: 25px;
+      line-height: 1.15;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 4px 0 10px;
+      word-break: break-word;
+    }
+    .cert-rule {
+      width: 48px;
+      height: 1px;
+      background: var(--navy);
+      margin: 0 auto 10px;
+      opacity: 0.45;
+    }
+    .cert-mun {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.35;
+    }
+    .cert-council {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+    .cert-foot {
+      margin-top: 16px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(20, 35, 74, 0.16);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Interactive Boilerplate Auto-Fill Sandbox */
+    .autofill-panel {
+      margin-top: 28px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .autofill-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field-full { grid-column: 1 / -1; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+    .field input, .field select {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+    }
+    .field input:focus, .field select:focus {
+      outline: 2px solid rgba(20, 35, 74, 0.25);
+      border-color: var(--navy);
+      background: #ffffff;
+    }
+
+    /* Cabinet Photo Frame */
+    .cabinet-frame {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      position: relative;
+    }
+    .cabinet-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+    }
+    .tenure-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--navy);
+      color: var(--cream);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Pillars */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      margin-top: 28px;
+    }
+    .pillar-box {
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+    }
+    .pillar-box h4 { margin: 0 0 6px; font-size: 15px; color: var(--navy); }
+    .pillar-box p { margin: 0; font-size: 14px; color: var(--ink-muted); }
+
+    /* Location Map Graphic */
+    .location-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 32px;
+      align-items: stretch;
+    }
+    .campus-map {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      min-height: 260px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .campus-map-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(17,17,20,0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17,17,20,0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .campus-pin {
+      position: absolute;
+      top: 42%;
+      left: 52%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .campus-pin-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--navy);
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 0 8px rgba(20, 35, 74, 0.16);
+    }
+    .campus-pin-tag {
+      background: #111114;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: #111114;
+      color: #e4e4e7;
+      padding: 56px 0 40px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 32px;
+    }
+    .footer-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #a1a1aa;
+      margin: 0 0 12px;
+    }
+    .footer-link {
+      display: block;
+      font-size: 14px;
+      color: #e4e4e7;
+      padding: 4px 0;
+    }
+    .footer-link:hover { color: var(--cream); text-decoration: underline; }
+
+    /* =====================================================================
+       VARIANT A: EDITORIAL SPLIT STAGE
+       ===================================================================== */
+    .varA-hero { padding: 56px 0 72px; border-bottom: 1px solid var(--border); }
+    .varA-hero-grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .varA-title {
+      font-family: var(--font-serif);
+      font-size: clamp(36px, 4.3vw, 56px);
+      line-height: 1.07;
+      letter-spacing: -0.02em;
+      margin: 14px 0 18px;
+      font-weight: 500;
+    }
+    .varA-lead {
+      font-size: 17px;
+      color: var(--ink-muted);
+      margin: 0 0 28px;
+      max-width: 48ch;
+    }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* =====================================================================
+       VARIANT B: MONUMENTAL GALLERY
+       ===================================================================== */
+    .varB-hero {
+      padding: 32px 0 56px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #ffffff 0%, var(--surface) 100%);
+      text-align: center;
+    }
+    .varB-title {
+      font-family: var(--font-serif);
+      font-size: clamp(34px, 4.2vw, 54px);
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      max-width: 20ch;
+      margin: 10px auto 12px;
+      font-weight: 500;
+    }
+    .varB-lead {
+      font-size: 16px;
+      color: var(--ink-muted);
+      max-width: 58ch;
+      margin: 0 auto 18px;
+    }
+    .varB-stage-wrap {
+      max-width: 720px;
+      margin: 22px auto 0;
+    }
+    .varB-admin-split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    /* =====================================================================
+       VARIANT C: SWISS EDITORIAL BROADSHEET (Hairline-Ruled Grid)
+       ===================================================================== */
+    .varC-shell {
+      max-width: 1260px;
+      margin: 0 auto;
+      border-left: 1px solid var(--ink);
+      border-right: 1px solid var(--ink);
+    }
+    .varC-band {
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      border-bottom: 1px solid var(--ink);
+    }
+    .varC-rail {
+      padding: 28px 20px;
+      border-right: 1px solid var(--ink);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--navy);
+    }
+    .varC-rail-num {
+      font-family: var(--font-serif);
+      font-size: 32px;
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: 0;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .varC-hero-split {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+    }
+    .varC-hero-copy {
+      padding: 38px 32px;
+      border-right: 1px solid var(--ink);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .varC-hero-visual {
+      padding: 22px;
+      background: var(--surface);
+    }
+    .varC-title {
+      font-family: var(--font-serif);
+      font-size: clamp(34px, 3.8vw, 52px);
+      line-height: 1.06;
+      margin: 12px 0 16px;
+      font-weight: 500;
+    }
+    .varC-content { padding: 36px 32px; }
+    .varC-admin-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    /* =====================================================================
+       FLOATING PROTOTYPE VARIANT SWITCHER (Per prototype/UI.md)
+       ===================================================================== */
+    .proto-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: #111114;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+      font-size: 13px;
+      max-width: calc(100vw - 24px);
+    }
+    .proto-arrow {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+    .proto-arrow:hover { background: var(--navy); border-color: var(--cream); }
+    .proto-label {
+      padding: 0 6px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .proto-pills {
+      display: flex;
+      gap: 4px;
+      border-left: 1px solid rgba(255, 255, 255, 0.18);
+      padding-left: 8px;
+    }
+    .proto-pill {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.72);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .proto-pill.active { background: var(--cream); color: var(--navy); }
+
+    /* Admin Login Preview Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 20, 0.55);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 420px;
+      width: 100%;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.22);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .varA-hero-grid, .varB-admin-split, .autofill-panel, .location-grid { grid-template-columns: 1fr; }
+      .cert-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pillars-grid { grid-template-columns: 1fr; }
+      .varC-band { grid-template-columns: 1fr; }
+      .varC-rail { border-right: 0; border-bottom: 1px solid var(--ink); flex-direction: row; align-items: center; padding: 14px 20px; }
+      .varC-hero-split { grid-template-columns: 1fr; }
+      .varC-admin-grid { grid-template-columns: 1fr; }
+      .varC-hero-copy { border-right: 0; border-bottom: 1px solid var(--ink); padding: 28px 20px; }
+      .varC-content { padding: 28px 20px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 767px) {
+      .nav-left, .nav-links-right { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .nav-inner { padding: 0 16px; height: 64px; }
+      .btn-admin span.admin-text { display: none; }
+      .section { padding: 52px 0; }
+      .cert-grid { grid-template-columns: 1fr; }
+      .autofill-fields { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .proto-pills { display: none; }
+      .diorama-stage { max-height: 290px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toggleable Bridging Onboarding Strip -->
+  <div id="bridgingBanner" class="bridging-bar">
+    <span><strong>GMUNC Bridging 2026:</strong> Beginner-friendly diplomacy onboarding is open for ITB freshmen.</span>
+    <a href="#location">Register Now</a>
+    <button type="button" class="bridging-close" aria-label="Dismiss announcement" onclick="document.getElementById('bridgingBanner').style.display='none'">&times;</button>
+  </div>
+
+  <!-- Global Sticky Horizontal Navigation -->
+  <header class="site-header">
+    <div class="nav-inner">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button type="button" class="mobile-menu-btn" aria-label="Toggle navigation" onclick="document.getElementById('mobileDrawer').classList.toggle('open')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <nav class="nav-left" aria-label="Primary Left">
+          <a class="nav-link" href="#administration">About</a>
+          <a class="nav-link" href="#awards">Awards</a>
+        </nav>
+      </div>
+
+      <a class="brand-anchor" href="#top" title="Ganesha Model United Nations Club ITB">
+        <img src="../pictures/logo transparent gmunc.png" alt="GMUNC ITB Crest" />
+      </a>
+
+      <div class="nav-right-wrap">
+        <nav class="nav-links-right" aria-label="Primary Right">
+          <a class="nav-link" href="#awards">Letter Request</a>
+          <a class="nav-link" href="#location">Contact Us</a>
+        </nav>
+        <button type="button" class="btn-admin" onclick="document.getElementById('adminModal').classList.add('open')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span class="admin-text">Admin Login</span>
+        </button>
+      </div>
+    </div>
+    <div id="mobileDrawer" class="mobile-drawer">
+      <a href="#top" onclick="this.parentElement.classList.remove('open')">Home</a>
+      <a href="#administration" onclick="this.parentElement.classList.remove('open')">About (2026/2027)</a>
+      <a href="#awards" onclick="this.parentElement.classList.remove('open')">Awards &amp; Certificates</a>
+      <a href="#awards" onclick="this.parentElement.classList.remove('open')">Letter Request (Phase 4)</a>
+      <a href="#location" onclick="this.parentElement.classList.remove('open')">Contact &amp; Location</a>
+    </div>
+  </header>
+
+  <!-- Active Variant Root -->
+  <main id="appRoot"></main>
+
+  <!-- Global Institutional Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+            <img src="../pictures/logo transparent gmunc.png" alt="GMUNC Logo" style="width:36px;height:36px;filter:invert(1);opacity:0.9;" />
+            <strong style="font-size:15px;">Ganesha Model United Nations Club ITB</strong>
+          </div>
+          <p style="font-size:13px;color:#a1a1aa;margin:0;max-width:34ch;">
+            Sanctuary, Substance, and Agility. Official public hub for the 2026/2027 tenure at Institut Teknologi Bandung.
+          </p>
+        </div>
+        <div>
+          <p class="footer-title">Navigation</p>
+          <a class="footer-link" href="#administration">2026/2027 Administration</a>
+          <a class="footer-link" href="#awards">Awards Archive</a>
+          <a class="footer-link" href="#location">ITB Ganesha Campus</a>
+        </div>
+        <div>
+          <p class="footer-title">Partners &amp; Freshmen</p>
+          <a class="footer-link" href="#location">B2O Sponsorship &amp; CSR</a>
+          <a class="footer-link" href="#location">Beginner MUN FAQ</a>
+          <a class="footer-link" href="mailto:gmunc_itb@km.itb.ac.id">gmunc_itb@km.itb.ac.id</a>
+        </div>
+        <div>
+          <p class="footer-title">Member Gateway</p>
+          <a class="footer-link" href="#location">Notion Executive Hub &rarr;</a>
+          <a class="footer-link" href="#location">Delegation Forms &rarr;</a>
+          <a class="footer-link" href="#location">Club Asset Repository &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Admin Login Modal Preview -->
+  <div id="adminModal" class="modal-backdrop" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> Officer Access Only</span>
+        <button type="button" onclick="document.getElementById('adminModal').classList.remove('open')" style="border:0;background:transparent;font-size:20px;cursor:pointer;">&times;</button>
+      </div>
+      <h3 class="serif" style="font-size:26px;margin:0 0 8px;">GMUNC Admin Console</h3>
+      <p style="font-size:14px;color:var(--ink-muted);margin:0 0 18px;">
+        Restricted exclusively to <code>gmunc_itb@km.itb.ac.id</code>. Update cabinet photos, toggle Bridging banners, and generate new award certificates without code.
+      </p>
+      <button type="button" class="btn-primary" style="width:100%;" onclick="alert('Phase 2 will trigger Firebase Auth locked strictly to gmunc_itb@km.itb.ac.id.');">
+        Sign in with Official Club Account
+      </button>
+    </div>
+  </div>
+
+  <!-- Floating Prototype Variant Switcher -->
+  <div class="proto-bar" role="region" aria-label="Layout Prototype Switcher">
+    <button type="button" class="proto-arrow" id="prevVar" aria-label="Previous layout">&larr;</button>
+    <span class="proto-label" id="protoLabel">A · Editorial Split Stage</span>
+    <div class="proto-pills">
+      <button type="button" class="proto-pill" data-var="A">A</button>
+      <button type="button" class="proto-pill" data-var="B">B</button>
+      <button type="button" class="proto-pill" data-var="C">C</button>
+    </div>
+    <button type="button" class="proto-arrow" id="nextVar" aria-label="Next layout">&rarr;</button>
+  </div>
+
+  <!-- Diorama Kernel & Concept A Figure -->
+  <script src="./diorama.js"></script>
+  <script src="./gmunc-council.js"></script>
+
+  <script>
+    (function () {
+      var VARIANTS = [
+        { key: 'A', name: 'Editorial Split Stage' },
+        { key: 'B', name: 'Monumental Gallery' },
+        { key: 'C', name: 'Swiss Editorial Broadsheet' }
+      ];
+
+      var SAMPLE_AWARDS = [
+        { fullName: 'Alya Rahmawati', awardTitle: 'Best Delegate', conference: 'Harvard WorldMUN 2026', council: 'DISEC • General Assembly', year: '2026' },
+        { fullName: 'Raka Pratama & Nadia Kusuma', awardTitle: 'Outstanding Delegate', conference: 'Indonesia MUN 2026', council: 'UN Security Council', year: '2026' },
+        { fullName: 'Bagas Wijaya', awardTitle: 'Honorable Mention', conference: 'Singapore MUN 2025', council: 'ECOSOC', year: '2025' }
+      ];
+
+      var certState = {
+        fullName: 'Alya Rahmawati',
+        awardTitle: 'Best Delegate',
+        conference: 'Harvard WorldMUN 2026',
+        council: 'DISEC • General Assembly',
+        year: '2026'
+      };
+
+      var activeDiorama = null;
+      var readoutTimer = null;
+
+      function esc(str) {
+        return String(str || '').replace(/[&<>"']/g, function (c) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+        });
+      }
+
+      function renderCertificateCard(item, extraId) {
+        return (
+          '<article class="cert-card"' + (extraId ? ' id="' + extraId + '"' : '') + '>' +
+            '<div class="cert-inner">' +
+              '<div class="cert-top">' +
+                '<img class="cert-seal" src="../pictures/logo transparent gmunc.png" alt="GMUNC Seal" />' +
+                '<span class="cert-rank-badge">' + esc(item.awardTitle || 'Award Rank') + '</span>' +
+              '</div>' +
+              '<div>' +
+                '<div class="cert-label">Certificate of Achievement · Awarded To</div>' +
+                '<div class="cert-name">' + esc(item.fullName || 'Delegate Full Name') + '</div>' +
+                '<div class="cert-rule"></div>' +
+                '<div class="cert-mun">' + esc(item.conference || 'Model United Nations Conference') + '</div>' +
+                (item.council ? '<div class="cert-council">' + esc(item.council) + '</div>' : '') +
+              '</div>' +
+              '<div class="cert-foot">' +
+                '<span>GMUNC ITB</span>' +
+                '<span>' + esc(item.year || '2026') + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</article>'
+        );
+      }
+
+      function renderAwardsSectionContent() {
+        return (
+          '<div class="cert-grid">' +
+            SAMPLE_AWARDS.map(function (a) { return renderCertificateCard(a); }).join('') +
+          '</div>' +
+          '<div class="autofill-panel">' +
+            '<div>' +
+              '<span class="eyebrow"><span class="eyebrow-dot"></span> Boilerplate Certificate Auto-Fill</span>' +
+              '<h3 class="serif" style="font-size:26px;margin:8px 0 8px;">Add an award once, render instantly</h3>' +
+              '<p style="font-size:14px;color:var(--ink-muted);margin:0 0 18px;">When an officer enters a winner in the Admin Dashboard, GMUNC automatically fills this institutional boilerplate certificate—zero design tools required.</p>' +
+              '<div class="autofill-fields">' +
+                '<div class="field field-full">' +
+                  '<label for="cfName">Delegate Full Name</label>' +
+                  '<input id="cfName" type="text" value="' + esc(certState.fullName) + '" placeholder="e.g., Alya Rahmawati" />' +
+                '</div>' +
+                '<div class="field">' +
+                  '<label for="cfRank">Award Rank</label>' +
+                  '<select id="cfRank">' +
+                    ['Best Delegate', 'Outstanding Delegate', 'Honorable Mention', 'Verbal Commendation', 'Best Position Paper', 'Best Delegation'].map(function (r) {
+                      return '<option value="' + r + '"' + (certState.awardTitle === r ? ' selected' : '') + '>' + r + '</option>';
+                    }).join('') +
+                  '</select>' +
+                '</div>' +
+                '<div class="field">' +
+                  '<label for="cfYear">Year</label>' +
+                  '<input id="cfYear" type="text" value="' + esc(certState.year) + '" placeholder="2026" />' +
+                '</div>' +
+                '<div class="field field-full">' +
+                  '<label for="cfMun">MUN Conference</label>' +
+                  '<input id="cfMun" type="text" value="' + esc(certState.conference) + '" placeholder="e.g., Harvard WorldMUN 2026" />' +
+                '</div>' +
+                '<div class="field field-full">' +
+                  '<label for="cfCouncil">Council / Committee (Optional)</label>' +
+                  '<input id="cfCouncil" type="text" value="' + esc(certState.council) + '" placeholder="e.g., DISEC • General Assembly" />' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div id="liveCertSlot">' + renderCertificateCard(certState, 'liveCertCard') + '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderDioramaBox(captionTitle) {
+        return (
+          '<div class="diorama-card">' +
+            '<div id="heroDioramaStage" class="diorama-stage"></div>' +
+            '<div class="diorama-meta">' +
+              '<span class="diorama-readout"><span class="pulse-dot"></span><span id="dioramaReadout">dais · calling chamber to order</span></span>' +
+              '<span>' + esc(captionTitle) + '</span>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderLocationInner() {
+        return (
+          '<div class="location-grid">' +
+            '<div style="display:flex;flex-direction:column;justify-content:center;">' +
+              '<span class="eyebrow"><span class="eyebrow-dot"></span> Location &amp; Campus Presence</span>' +
+              '<h2 class="serif" style="font-size:34px;line-height:1.15;margin:10px 0 14px;">Institut Teknologi Bandung<br/>Ganesha Campus</h2>' +
+              '<p style="color:var(--ink-muted);margin:0 0 18px;">Jl. Ganesa No. 10, Lebak Siliwangi, Coblong, Bandung 40132, Jawa Barat. Weekly training chambers and beginner Bridging sessions open to all ITB faculties.</p>' +
+              '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px;font-size:13px;">' +
+                '<div style="padding:12px;border:1px solid var(--border);border-radius:10px;background:#fff;"><strong>Secretariat</strong><br/><span style="color:var(--ink-muted);">Student Center ITB, Bandung</span></div>' +
+                '<div style="padding:12px;border:1px solid var(--border);border-radius:10px;background:#fff;"><strong>Partnerships (B2O)</strong><br/><span style="color:var(--ink-muted);">gmunc_itb@km.itb.ac.id</span></div>' +
+              '</div>' +
+              '<div class="cta-row">' +
+                '<a class="btn-primary" href="https://maps.google.com/?q=Institut+Teknologi+Bandung+Ganesha" target="_blank" rel="noreferrer">Open in Google Maps &rarr;</a>' +
+                '<a class="btn-secondary" href="mailto:gmunc_itb@km.itb.ac.id">Partner With GMUNC</a>' +
+              '</div>' +
+            '</div>' +
+            '<div class="campus-map">' +
+              '<div class="campus-map-grid"></div>' +
+              '<div class="campus-pin">' +
+                '<div class="campus-pin-dot"></div>' +
+                '<div class="campus-pin-tag">GMUNC · ITB Ganesha</div>' +
+              '</div>' +
+              '<div style="position:relative;background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;font-size:13px;">' +
+                '<span><strong>Campus Hours:</strong> Weekly Council Training</span>' +
+                '<span style="color:var(--navy);font-weight:700;">-6.8915&deg;, 107.6107&deg;</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderVariantA() {
+        return (
+          '<section id="top" class="varA-hero">' +
+            '<div class="container varA-hero-grid">' +
+              '<div>' +
+                '<span class="eyebrow"><span class="eyebrow-dot"></span> Ganesha Model United Nations Club ITB</span>' +
+                '<h1 class="varA-title">Diplomacy, Grounded in Substance. Built as a Sanctuary.</h1>' +
+                '<p class="varA-lead">ITB&rsquo;s student-led international relations &amp; Model UN society—welcoming complete beginners while competing across global circuits.</p>' +
+                '<div class="cta-row">' +
+                  '<a class="btn-primary" href="#awards">Explore Awards</a>' +
+                  '<a class="btn-secondary" href="#location">Partner With Us</a>' +
+                '</div>' +
+              '</div>' +
+              renderDioramaBox('Hover delegations · Tap the Dais to call to order') +
+            '</div>' +
+          '</section>' +
+          '<section id="administration" class="section section-muted">' +
+            '<div class="container">' +
+              '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:24px;">' +
+                '<div>' +
+                  '<span class="tenure-pill">2026 / 2027 ADMINISTRATION</span>' +
+                  '<h2 class="serif" style="font-size:36px;margin:10px 0 6px;">The Executive Cabinet</h2>' +
+                  '<p style="color:var(--ink-muted);margin:0;max-width:60ch;">United in our midnight-navy half-zips, the 2026/2027 cabinet leads training, delegations, and campus outreach across ITB.</p>' +
+                '</div>' +
+                '<span style="font-size:12px;color:var(--ink-muted);">Editable via /admin CMS</span>' +
+              '</div>' +
+              '<div class="cabinet-frame" style="aspect-ratio:16/9;max-height:540px;">' +
+                '<img src="../pictures/cabinet photo.JPG" alt="GMUNC ITB 2026/2027 Administration Group Photo" />' +
+              '</div>' +
+              '<div class="pillars-grid">' +
+                '<div class="pillar-box"><h4>01 · Sanctuary</h4><p>Zero-experience freshmen enter a supportive, pressure-free space to learn research and public speaking.</p></div>' +
+                '<div class="pillar-box"><h4>02 · Substance</h4><p>Objective, multi-dimensional geopolitical rigor across national and international MUN councils.</p></div>' +
+                '<div class="pillar-box"><h4>03 · Agility</h4><p>Lean, institutional systems built to hand over smoothly to every future GMUNC tenure.</p></div>' +
+              '</div>' +
+            '</div>' +
+          '</section>' +
+          '<section id="awards" class="section">' +
+            '<div class="container">' +
+              '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:28px;">' +
+                '<div>' +
+                  '<span class="eyebrow"><span class="eyebrow-dot"></span> Conference Track Record</span>' +
+                  '<h2 class="serif" style="font-size:36px;margin:8px 0 6px;">Delegation Honours</h2>' +
+                  '<p style="color:var(--ink-muted);margin:0;">Every entry generates a standardized boilerplate GMUNC award certificate.</p>' +
+                '</div>' +
+                '<a class="btn-secondary" href="#awards">View Full Archive &rarr;</a>' +
+              '</div>' +
+              renderAwardsSectionContent() +
+            '</div>' +
+          '</section>' +
+          '<section id="location" class="section section-muted">' +
+            '<div class="container">' + renderLocationInner() + '</div>' +
+          '</section>'
+        );
+      }
+
+      function renderVariantB() {
+        return (
+          '<section id="top" class="varB-hero">' +
+            '<div class="container">' +
+              '<span class="eyebrow"><span class="eyebrow-dot"></span> Ganesha MUN · Institut Teknologi Bandung</span>' +
+              '<h1 class="varB-title">Where Rigorous Diplomacy Finds Its Sanctuary.</h1>' +
+              '<p class="varB-lead">Representing ITB on national and international Model UN circuits while cultivating an accessible community for first-time delegates.</p>' +
+              '<div class="cta-row" style="justify-content:center;">' +
+                '<a class="btn-primary" href="#awards">View Award Certificates</a>' +
+                '<a class="btn-secondary" href="#administration">Meet 2026/2027 Cabinet</a>' +
+              '</div>' +
+              '<div class="varB-stage-wrap">' +
+                renderDioramaBox('Interactive Council Chamber · Tap the Dais to call to order') +
+              '</div>' +
+            '</div>' +
+          '</section>' +
+          '<section id="administration" class="section">' +
+            '<div class="container varB-admin-split">' +
+              '<div class="cabinet-frame" style="aspect-ratio:4/3;">' +
+                '<img src="../pictures/cabinet photo.JPG" alt="GMUNC ITB 2026/2027 Cabinet" />' +
+              '</div>' +
+              '<div>' +
+                '<span class="tenure-pill">2026 / 2027 ADMINISTRATION</span>' +
+                '<h2 class="serif" style="font-size:36px;margin:12px 0 12px;">Built for Continuity Across Every Tenure</h2>' +
+                '<p style="color:var(--ink-muted);margin:0 0 18px;">Our monochrome &amp; midnight-navy identity stays evergreen while each administration brings its cabinet portrait, mission, and delegation milestones.</p>' +
+                '<div style="display:flex;flex-direction:column;gap:10px;">' +
+                  '<div class="pillar-box"><h4>Sanctuary</h4><p>A welcoming space for ITB freshmen with zero prior MUN experience.</p></div>' +
+                  '<div class="pillar-box"><h4>Substance &amp; Agility</h4><p>High-rigor diplomacy backed by lightweight, sustainable club operations.</p></div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</section>' +
+          '<section id="awards" class="section section-muted">' +
+            '<div class="container">' +
+              '<div style="text-align:center;max-width:58ch;margin:0 auto 32px;">' +
+                '<span class="eyebrow"><span class="eyebrow-dot"></span> Verified Track Record</span>' +
+                '<h2 class="serif" style="font-size:38px;margin:8px 0 8px;">Boilerplate Award Certificates</h2>' +
+                '<p style="color:var(--ink-muted);margin:0;">Structured directly from Firestore: Full Name, Award Rank, and MUN Conference.</p>' +
+              '</div>' +
+              renderAwardsSectionContent() +
+            '</div>' +
+          '</section>' +
+          '<section id="location" class="section">' +
+            '<div class="container">' + renderLocationInner() + '</div>' +
+          '</section>'
+        );
+      }
+
+      function renderVariantC() {
+        return (
+          '<div class="varC-shell">' +
+            '<section id="top" class="varC-band">' +
+              '<div class="varC-rail">' +
+                '<div><div class="varC-rail-num">01</div>Council Chamber</div>' +
+                '<span style="color:var(--ink-muted);font-weight:500;">ITB · BANDUNG</span>' +
+              '</div>' +
+              '<div class="varC-hero-split">' +
+                '<div class="varC-hero-copy">' +
+                  '<div>' +
+                    '<span class="eyebrow"><span class="eyebrow-dot"></span> Ganesha MUN • 2026/2027</span>' +
+                    '<h1 class="varC-title">Sanctuary for Beginners. Substance for the Circuit.</h1>' +
+                    '<p style="color:var(--ink-muted);margin:0;">Official institutional gateway of Ganesha Model United Nations Club ITB—built for partners, incoming freshmen, and delegates.</p>' +
+                  '</div>' +
+                  '<div class="cta-row">' +
+                    '<a class="btn-primary" href="#awards">Inspect Awards</a>' +
+                    '<a class="btn-secondary" href="#location">Campus &amp; B2O</a>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="varC-hero-visual">' +
+                  renderDioramaBox('Tap Dais for Call-to-Order') +
+                '</div>' +
+              '</div>' +
+            '</section>' +
+            '<section id="administration" class="varC-band">' +
+              '<div class="varC-rail">' +
+                '<div><div class="varC-rail-num">02</div>Tenure 2026/2027</div>' +
+                '<span style="color:var(--ink-muted);font-weight:500;">CABINET</span>' +
+              '</div>' +
+              '<div class="varC-content">' +
+                '<div class="varC-admin-grid">' +
+                  '<div class="cabinet-frame" style="aspect-ratio:16/10;">' +
+                    '<img src="../pictures/cabinet photo.JPG" alt="2026/2027 Cabinet" />' +
+                  '</div>' +
+                  '<div>' +
+                    '<span class="tenure-pill">2026 / 2027</span>' +
+                    '<h2 class="serif" style="font-size:30px;margin:12px 0 10px;">Three Operating Pillars</h2>' +
+                    '<p style="font-size:14px;color:var(--ink-muted);margin:0 0 12px;"><strong>Sanctuary:</strong> Psychologically safe entry point away from campus pressure.</p>' +
+                    '<p style="font-size:14px;color:var(--ink-muted);margin:0 0 12px;"><strong>Substance:</strong> Multi-dimensional geopolitical depth &amp; competitive excellence.</p>' +
+                    '<p style="font-size:14px;color:var(--ink-muted);margin:0;"><strong>Agility:</strong> Zero-code CMS updates so future boards never inherit technical debt.</p>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</section>' +
+            '<section id="awards" class="varC-band">' +
+              '<div class="varC-rail">' +
+                '<div><div class="varC-rail-num">03</div>Honours Ledger</div>' +
+                '<span style="color:var(--ink-muted);font-weight:500;">CERTIFICATES</span>' +
+              '</div>' +
+              '<div class="varC-content">' +
+                renderAwardsSectionContent() +
+              '</div>' +
+            '</section>' +
+            '<section id="location" class="varC-band" style="border-bottom:0;">' +
+              '<div class="varC-rail">' +
+                '<div><div class="varC-rail-num">04</div>Ganesha Campus</div>' +
+                '<span style="color:var(--ink-muted);font-weight:500;">LOCATION</span>' +
+              '</div>' +
+              '<div class="varC-content">' + renderLocationInner() + '</div>' +
+            '</section>' +
+          '</div>'
+        );
+      }
+
+      function bindCertificateInputs() {
+        var nameIn = document.getElementById('cfName');
+        var rankIn = document.getElementById('cfRank');
+        var munIn = document.getElementById('cfYear');
+        var confIn = document.getElementById('cfMun');
+        var councilIn = document.getElementById('cfCouncil');
+        var slot = document.getElementById('liveCertSlot');
+        if (!nameIn || !slot) return;
+
+        function update() {
+          certState.fullName = nameIn.value;
+          certState.awardTitle = rankIn.value;
+          certState.year = munIn.value;
+          certState.conference = confIn.value;
+          certState.council = councilIn.value;
+          slot.innerHTML = renderCertificateCard(certState, 'liveCertCard');
+        }
+        [nameIn, rankIn, munIn, confIn, councilIn].forEach(function (el) {
+          el.addEventListener('input', update);
+          el.addEventListener('change', update);
+        });
+      }
+
+      function mountDiorama() {
+        if (readoutTimer) { clearInterval(readoutTimer); readoutTimer = null; }
+        if (activeDiorama) { activeDiorama.destroy(); activeDiorama = null; }
+        var stage = document.getElementById('heroDioramaStage');
+        if (!stage || typeof Diorama === 'undefined' || !Diorama.figures.length) return;
+        var fig = Diorama.figures[Diorama.figures.length - 1];
+        activeDiorama = Diorama.mount(fig, {
+          el: stage,
+          theme: { base: 'mono', accent: '#14234A', halo: 0.22 }
+        });
+        var readEl = document.getElementById('dioramaReadout');
+        readoutTimer = setInterval(function () {
+          if (!activeDiorama || !readEl) return;
+          var txt = activeDiorama.hover && activeDiorama.hover.name
+            ? activeDiorama.hover.name + ' · hover active'
+            : (activeDiorama.read || 'dais · calling chamber to order');
+          if (readEl.textContent !== txt) readEl.textContent = txt;
+        }, 180);
+      }
+
+      function currentKey() {
+        var q = new URLSearchParams(window.location.search).get('variant');
+        return ['A', 'B', 'C'].indexOf(q) >= 0 ? q : 'A';
+      }
+
+      function setVariant(key) {
+        var url = new URL(window.location.href);
+        url.searchParams.set('variant', key);
+        window.history.replaceState(null, '', url.toString());
+
+        var meta = VARIANTS.find(function (v) { return v.key === key; }) || VARIANTS[0];
+        document.getElementById('protoLabel').textContent = meta.key + ' · ' + meta.name;
+        document.querySelectorAll('.proto-pill').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-var') === key);
+        });
+
+        var root = document.getElementById('appRoot');
+        root.innerHTML = key === 'B' ? renderVariantB() : key === 'C' ? renderVariantC() : renderVariantA();
+        bindCertificateInputs();
+        mountDiorama();
+      }
+
+      function cycle(dir) {
+        var idx = VARIANTS.findIndex(function (v) { return v.key === currentKey(); });
+        var next = VARIANTS[(idx + dir + VARIANTS.length) % VARIANTS.length];
+        setVariant(next.key);
+      }
+
+      document.getElementById('prevVar').addEventListener('click', function () { cycle(-1); });
+      document.getElementById('nextVar').addEventListener('click', function () { cycle(1); });
+      document.querySelectorAll('.proto-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () { setVariant(btn.getAttribute('data-var')); });
+      });
+      document.addEventListener('keydown', function (e) {
+        var tag = document.activeElement && document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable)) return;
+        if (e.key === 'ArrowLeft') cycle(-1);
+        if (e.key === 'ArrowRight') cycle(1);
+      });
+
+      setVariant(currentKey());
+    })();
+  </script>
+</body>
+</html>
