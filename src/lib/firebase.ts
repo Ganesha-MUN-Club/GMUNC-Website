@@ -3,6 +3,7 @@ import { getAuth, type Auth } from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
 
 export const ADMIN_EMAIL = 'gmunc_itb@km.itb.ac.id';
+export const ADMIN_HOSTED_DOMAIN = 'km.itb.ac.id';
 export const CABINET_MEDIA_REF = 'firestore://site_media/cabinet_current';
 
 interface MinimalFirebaseUser {

@@ -19,6 +19,13 @@ This website runs authentication, dynamic content, award certificates, and admin
    - `<your-worker>.workers.dev`
    - Your custom domain once purchased (e.g., `gmuncitb.org`)
 
+### Step 2b: Hard-Lock Google Login to ONLY `gmunc_itb@km.itb.ac.id` (Free on Spark)
+By default, Firebase allows any Google account to click "Sign in with Google" before our app rejects it. To prevent every other Google account from even completing Google OAuth (so Firebase Auth never creates a user entry for anyone else, completely free on Spark):
+1. Open **Google Cloud Console -> APIs & Services -> OAuth consent screen** (or **Google Auth Platform -> Audience**) for your Firebase project.
+2. Keep **Publishing status** set to **Testing** *(do NOT click "Publish App")*.
+3. Under **Test users**, add **only** `gmunc_itb@km.itb.ac.id`.
+4. With Testing mode active, Google itself blocks any other Google account with `403 access_denied` during login, while `gmunc_itb@km.itb.ac.id` signs in normally—and you don't need to verify the OAuth app with Google either.
+
 ---
 
 ## 3. Create Cloud Firestore & Deploy Security Rules

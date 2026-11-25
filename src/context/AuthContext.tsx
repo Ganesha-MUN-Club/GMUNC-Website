@@ -1,13 +1,16 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import {
+  deleteUser,
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
   signOut,
+  type Auth,
   type User
 } from 'firebase/auth';
 import {
   ADMIN_EMAIL,
+  ADMIN_HOSTED_DOMAIN,
   getFirebaseAuth,
   isAuthorizedAdminUser,
   isFirebaseConfigured
@@ -28,6 +31,14 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 const DENIED_MESSAGE = `Access denied. Only the official GMUNC Google Workspace account (${ADMIN_EMAIL}) is permitted to sign in.`;
 
+async function rejectUnauthorizedUser(auth: Auth, unauthorizedUser: User): Promise<void> {
+  try {
+    await deleteUser(unauthorizedUser);
+  } catch {
+    await signOut(auth);
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const configured = isFirebaseConfigured();
   const [loading, setLoading] = useState<boolean>(configured);
@@ -43,7 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
       if (nextUser && !isAuthorizedAdminUser(nextUser)) {
-        await signOut(auth);
+        await rejectUnauthorizedUser(auth, nextUser);
         setUser(null);
         setAuthError(DENIED_MESSAGE);
         setLoading(false);
@@ -66,14 +77,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAuthError(null);
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({
-      prompt: 'select_account',
-      login_hint: ADMIN_EMAIL
+      hd: ADMIN_HOSTED_DOMAIN,
+      login_hint: ADMIN_EMAIL,
+      prompt: 'select_account'
     });
 
     try {
       const credential = await signInWithPopup(auth, provider);
       if (!isAuthorizedAdminUser(credential.user)) {
-        await signOut(auth);
+        await rejectUnauthorizedUser(auth, credential.user);
         setUser(null);
         setAuthError(DENIED_MESSAGE);
         return;
@@ -87,6 +99,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setAuthError(
           'This domain is not listed in Firebase Authentication > Settings > Authorized domains.'
         );
+      } else if (
+        code === 'auth/admin-restricted-operation' ||
+        code === 'auth/access-denied'
+      ) {
+        setAuthError(DENIED_MESSAGE);
       } else {
         setAuthError(err instanceof Error ? err.message : 'Unable to complete Google sign-in.');
       }
