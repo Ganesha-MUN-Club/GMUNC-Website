@@ -2,5 +2,18 @@
   "firestore": {
     "rules": "firebase/firestore.rules",
     "indexes": "firebase/firestore.indexes.json"
+  },
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "GMUNC ITB Official Website",
+        "supportEmail": "gmunc_itb@km.itb.ac.id",
+        "authorizedRedirectUris": [
+          "https://gmunc-website.firebaseapp.com/__/auth/handler",
+          "https://gmunc.gmunc-itb.workers.dev",
+          "http://localhost:5173"
+        ]
+      }
+    }
   }
 }
