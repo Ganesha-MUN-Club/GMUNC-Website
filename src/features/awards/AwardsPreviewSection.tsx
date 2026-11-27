@@ -21,35 +21,24 @@ export function AwardsPreviewSection({ awards }: AwardsPreviewSectionProps) {
   const trackStyle = { '--marquee-duration': `${durationSeconds}s` } as CSSProperties;
 
   return (
-    <section id="awards" className="border-b border-border bg-surface py-7 md:py-9">
-      <div className="mx-auto mb-4 flex max-w-[1220px] flex-wrap items-end justify-between gap-3 px-6">
-        <div>
-          <span className="inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.12em] text-navy uppercase">
-            <span className="h-1.5 w-1.5 rounded-full bg-navy" />
-            Conference Track Record
-          </span>
-          <div className="mt-1 flex flex-wrap items-baseline gap-2.5">
-            <h2 className="m-0 font-serif text-[26px] leading-tight font-medium text-ink md:text-[32px]">
-              Delegation Honours
-            </h2>
-            <span className="rounded-full border border-border bg-white px-2.5 py-0.5 text-[11px] font-semibold text-ink-muted tabular-nums">
-              {awards.length} {awards.length === 1 ? 'record' : 'records'}
-            </span>
-          </div>
-        </div>
+    <section id="awards" className="border-b border-border bg-white py-10 md:py-14">
+      <div className="mx-auto mb-6 flex max-w-[1220px] flex-wrap items-baseline justify-between gap-3 px-6">
+        <h2 className="m-0 font-serif text-[28px] leading-tight font-medium text-ink md:text-[34px]">
+          Delegation Honours
+        </h2>
 
         <Link
           to="/awards"
-          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-border bg-white px-3.5 text-xs font-semibold text-ink transition hover:border-navy hover:text-navy"
+          className="text-sm font-semibold text-navy transition-colors hover:text-navy-hover hover:underline"
         >
-          View All Certificates &rarr;
+          View All &rarr;
         </Link>
       </div>
 
       {awards.length === 0 ? (
         <div className="mx-auto max-w-[1220px] px-6">
-          <div className="rounded-xl border border-border bg-white px-5 py-6 text-center text-sm text-ink-muted">
-            No awards recorded yet. Sign in to the Admin Dashboard to add GMUNC delegation honours.
+          <div className="border-t border-b border-border py-8 text-center text-sm text-ink-muted">
+            No awards recorded yet.
           </div>
         </div>
       ) : (

@@ -1,0 +1,331 @@
+import { useEffect, useState } from 'react';
+import { Film, Layers } from 'lucide-react';
+
+export interface InstagramSectionProps {
+  feedUrl?: string;
+  instagramProfileUrl: string;
+}
+
+type InstagramMediaType = 'IMAGE' | 'VIDEO' | 'CAROUSEL_ALBUM';
+
+interface InstagramPost {
+  id: string;
+  permalink: string;
+  mediaUrl: string;
+  mediaType: InstagramMediaType;
+  caption: string;
+  timestamp: string;
+  artworkKey?: ArtworkKey;
+}
+
+type ArtworkKey =
+  | 'gavel-dais'
+  | 'placard-raised'
+  | 'diplomatic-resolution'
+  | 'auditorium-semicircle'
+  | 'gmunc-blazer-crest'
+  | 'ganesha-arch';
+
+const CURATED_POSTS: InstagramPost[] = [
+  {
+    id: 'curated-worldmun',
+    permalink: '',
+    mediaUrl: '',
+    mediaType: 'CAROUSEL_ALBUM',
+    caption:
+      'Closing remarks from our delegation at Harvard WorldMUN after four days of committee debate in DISEC and ECOSOC.',
+    timestamp: '2026-03-22T10:00:00Z',
+    artworkKey: 'gavel-dais'
+  },
+  {
+    id: 'curated-weekly-training',
+    permalink: '',
+    mediaUrl: '',
+    mediaType: 'VIDEO',
+    caption:
+      'Thursday council simulation at Ganesha Campus focusing on moderated caucus strategy and rapid policy framing.',
+    timestamp: '2026-03-14T13:30:00Z',
+    artworkKey: 'placard-raised'
+  },
+  {
+    id: 'curated-resolution-clinic',
+    permalink: '',
+    mediaUrl: '',
+    mediaType: 'IMAGE',
+    caption:
+      'Position paper and operative clause clinic with ITB delegates preparing for the upcoming national circuit.',
+    timestamp: '2026-03-04T09:15:00Z',
+    artworkKey: 'diplomatic-resolution'
+  },
+  {
+    id: 'curated-indomun',
+    permalink: '',
+    mediaUrl: '',
+    mediaType: 'CAROUSEL_ALBUM',
+    caption:
+      'GMUNC ITB delegates representing France in the Security Council during Indonesia MUN committee sessions.',
+    timestamp: '2026-02-19T16:45:00Z',
+    artworkKey: 'auditorium-semicircle'
+  },
+  {
+    id: 'curated-cabinet-jacket',
+    permalink: '',
+    mediaUrl: '',
+    mediaType: 'IMAGE',
+    caption:
+      'The 2026/2027 cabinet introducing the midnight navy half-zip alongside our executive board orientation.',
+    timestamp: '2026-02-07T11:20:00Z',
+    artworkKey: 'gmunc-blazer-crest'
+  },
+  {
+    id: 'curated-sanctuary-night',
+    permalink: '',
+    mediaUrl: '',
+    mediaType: 'VIDEO',
+    caption:
+      'First-year Sanctuary workshop welcoming new ITB members across engineering, science, art, and business.',
+    timestamp: '2026-01-25T14:00:00Z',
+    artworkKey: 'ganesha-arch'
+  }
+];
+
+function formatPostDate(timestamp: string): string {
+  const parsed = new Date(timestamp);
+  if (Number.isNaN(parsed.getTime())) {
+    return '';
+  }
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  }).format(parsed);
+}
+
+function MunArtwork({ variant }: { variant: ArtworkKey }) {
+  switch (variant) {
+    case 'gavel-dais':
+      return (
+        <svg viewBox="0 0 240 240" className="h-full w-full" aria-hidden="true">
+          <rect width="240" height="240" fill="#FFFFFF" />
+          <circle cx="120" cy="112" r="72" fill="none" stroke="#E4E4E7" strokeWidth="1.25" />
+          <circle cx="120" cy="112" r="48" fill="none" stroke="#E4E4E7" strokeWidth="1.25" />
+          <ellipse cx="120" cy="112" rx="72" ry="26" fill="none" stroke="#D4D4D8" strokeWidth="1" />
+          <rect x="62" y="156" width="116" height="14" rx="2" fill="#14234A" />
+          <rect x="76" y="148" width="88" height="8" rx="1.5" fill="#F4F1EA" stroke="#14234A" strokeWidth="1.25" />
+          <g transform="translate(120 110) rotate(-28)">
+            <rect x="-26" y="-12" width="52" height="22" rx="3" fill="#14234A" />
+            <rect x="-3" y="10" width="6" height="44" rx="2" fill="#111114" />
+            <rect x="-30" y="-14" width="6" height="26" rx="2" fill="#F4F1EA" stroke="#14234A" strokeWidth="1.25" />
+            <rect x="24" y="-14" width="6" height="26" rx="2" fill="#F4F1EA" stroke="#14234A" strokeWidth="1.25" />
+          </g>
+        </svg>
+      );
+    case 'placard-raised':
+      return (
+        <svg viewBox="0 0 240 240" className="h-full w-full" aria-hidden="true">
+          <rect width="240" height="240" fill="#F4F1EA" />
+          <path d="M28 190 H212" stroke="#14234A" strokeWidth="1.5" />
+          <path d="M40 170 H200" stroke="#D4D4D8" strokeWidth="1" />
+          <rect x="52" y="76" width="136" height="62" rx="3" fill="#FFFFFF" stroke="#14234A" strokeWidth="2" />
+          <rect x="60" y="84" width="120" height="46" fill="none" stroke="#E4E4E7" strokeWidth="1" />
+          <rect x="82" y="101" width="76" height="6" rx="1" fill="#14234A" />
+          <rect x="98" y="114" width="44" height="3.5" rx="1" fill="#A1A1AA" />
+          <path d="M120 138 V190" stroke="#111114" strokeWidth="2.5" />
+          <path d="M62 56 A64 64 0 0 1 178 56" fill="none" stroke="#14234A" strokeWidth="1.25" strokeDasharray="3 4" />
+        </svg>
+      );
+    case 'diplomatic-resolution':
+      return (
+        <svg viewBox="0 0 240 240" className="h-full w-full" aria-hidden="true">
+          <rect width="240" height="240" fill="#FFFFFF" />
+          <rect x="58" y="38" width="124" height="164" rx="2" fill="#F7F7F8" stroke="#111114" strokeWidth="1.5" />
+          <rect x="74" y="58" width="52" height="5" rx="1" fill="#14234A" />
+          <rect x="74" y="74" width="92" height="3" fill="#D4D4D8" />
+          <rect x="74" y="86" width="84" height="3" fill="#D4D4D8" />
+          <rect x="74" y="98" width="92" height="3" fill="#D4D4D8" />
+          <rect x="74" y="116" width="76" height="3" fill="#D4D4D8" />
+          <rect x="74" y="128" width="88" height="3" fill="#D4D4D8" />
+          <rect x="74" y="140" width="68" height="3" fill="#D4D4D8" />
+          <circle cx="148" cy="168" r="16" fill="#14234A" />
+          <circle cx="148" cy="168" r="11" fill="none" stroke="#F4F1EA" strokeWidth="1.25" />
+          <path d="M142 182 L139 200 L148 194 L157 200 L154 182" fill="#14234A" />
+        </svg>
+      );
+    case 'auditorium-semicircle':
+      return (
+        <svg viewBox="0 0 240 240" className="h-full w-full" aria-hidden="true">
+          <rect width="240" height="240" fill="#FFFFFF" />
+          <path d="M36 172 A84 84 0 0 1 204 172" fill="none" stroke="#14234A" strokeWidth="2.25" />
+          <path d="M56 172 A64 64 0 0 1 184 172" fill="none" stroke="#A1A1AA" strokeWidth="1.5" />
+          <path d="M76 172 A44 44 0 0 1 164 172" fill="none" stroke="#14234A" strokeWidth="1.5" />
+          <path d="M96 172 A24 24 0 0 1 144 172" fill="none" stroke="#D4D4D8" strokeWidth="1.25" />
+          <line x1="120" y1="68" x2="120" y2="172" stroke="#E4E4E7" strokeWidth="1" />
+          <line x1="60" y1="112" x2="180" y2="172" stroke="#E4E4E7" strokeWidth="1" />
+          <line x1="180" y1="112" x2="60" y2="172" stroke="#E4E4E7" strokeWidth="1" />
+          <rect x="86" y="178" width="68" height="16" rx="2" fill="#14234A" />
+          <circle cx="120" cy="172" r="5" fill="#F4F1EA" stroke="#14234A" strokeWidth="2" />
+        </svg>
+      );
+    case 'gmunc-blazer-crest':
+      return (
+        <svg viewBox="0 0 240 240" className="h-full w-full" aria-hidden="true">
+          <rect width="240" height="240" fill="#F7F7F8" />
+          <path d="M52 212 L68 92 L98 70 H142 L172 92 L188 212 Z" fill="#14234A" />
+          <path d="M98 70 L120 112 L142 70 Z" fill="#F4F1EA" />
+          <line x1="120" y1="112" x2="120" y2="162" stroke="#F4F1EA" strokeWidth="2.5" />
+          <circle cx="120" cy="116" r="3.5" fill="#FFFFFF" />
+          <circle cx="150" cy="134" r="13" fill="none" stroke="#F4F1EA" strokeWidth="1.5" />
+          <circle cx="150" cy="134" r="7" fill="none" stroke="#F4F1EA" strokeWidth="1" />
+          <path d="M138 142 A14 14 0 0 0 162 142" fill="none" stroke="#F4F1EA" strokeWidth="1.25" />
+        </svg>
+      );
+    case 'ganesha-arch':
+      return (
+        <svg viewBox="0 0 240 240" className="h-full w-full" aria-hidden="true">
+          <rect width="240" height="240" fill="#FFFFFF" />
+          <line x1="28" y1="184" x2="212" y2="184" stroke="#111114" strokeWidth="1.5" />
+          <path d="M44 184 V98 A26 26 0 0 1 96 98 V184" fill="none" stroke="#D4D4D8" strokeWidth="1.5" />
+          <path d="M94 184 V86 A26 26 0 0 1 146 86 V184" fill="#F4F1EA" stroke="#14234A" strokeWidth="2" />
+          <path d="M144 184 V98 A26 26 0 0 1 196 98 V184" fill="none" stroke="#D4D4D8" strokeWidth="1.5" />
+          <path d="M70 52 H170" stroke="#14234A" strokeWidth="1.5" />
+          <circle cx="120" cy="112" r="14" fill="none" stroke="#14234A" strokeWidth="1.5" />
+          <ellipse cx="120" cy="112" rx="6" ry="14" fill="none" stroke="#14234A" strokeWidth="1" />
+          <line x1="106" y1="112" x2="134" y2="112" stroke="#14234A" strokeWidth="1" />
+        </svg>
+      );
+  }
+}
+
+function MediaTypeCornerIcon({ mediaType }: { mediaType: InstagramMediaType }) {
+  if (mediaType === 'VIDEO') {
+    return (
+      <span
+        aria-label="Reel"
+        className="pointer-events-none absolute top-2.5 right-2.5 inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#111114]/75 text-white"
+      >
+        <Film className="h-3.5 w-3.5" />
+      </span>
+    );
+  }
+
+  if (mediaType === 'CAROUSEL_ALBUM') {
+    return (
+      <span
+        aria-label="Carousel"
+        className="pointer-events-none absolute top-2.5 right-2.5 inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#111114]/75 text-white"
+      >
+        <Layers className="h-3.5 w-3.5" />
+      </span>
+    );
+  }
+
+  return null;
+}
+
+export function InstagramSection({ feedUrl, instagramProfileUrl }: InstagramSectionProps) {
+  const [posts, setPosts] = useState<InstagramPost[]>(CURATED_POSTS);
+  const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const trimmed = feedUrl?.trim();
+    if (!trimmed) {
+      setPosts(CURATED_POSTS);
+      return;
+    }
+
+    const controller = new AbortController();
+
+    async function loadFeed(targetUrl: string) {
+      try {
+        const res = await fetch(`/api/instagram?url=${encodeURIComponent(targetUrl)}`, {
+          signal: controller.signal
+        });
+        if (!res.ok) {
+          return;
+        }
+        const data = (await res.json()) as { posts?: InstagramPost[] };
+        if (Array.isArray(data.posts) && data.posts.length > 0) {
+          setPosts(data.posts.slice(0, 6));
+          setBrokenImages({});
+        }
+      } catch {
+        // Keep curated @gmunc.itb posts seamlessly if live feed fails or aborts.
+      }
+    }
+
+    void loadFeed(trimmed);
+    return () => controller.abort();
+  }, [feedUrl]);
+
+  return (
+    <section id="instagram" className="border-b border-border bg-surface py-12 md:py-16">
+      <div className="mx-auto max-w-[1220px] px-6">
+        <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
+          <h2 className="m-0 font-serif text-[28px] leading-tight font-medium text-ink md:text-[34px]">
+            Dispatches from @gmunc.itb
+          </h2>
+          <a
+            href={instagramProfileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm font-semibold text-navy transition-colors hover:text-navy-hover hover:underline"
+          >
+            Follow @gmunc.itb &rarr;
+          </a>
+        </div>
+
+        <div className="flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-2 lg:grid lg:grid-cols-6 lg:overflow-visible lg:pb-0">
+          {posts.map((post, idx) => {
+            const fallbackVariant = CURATED_POSTS[idx % CURATED_POSTS.length].artworkKey ?? 'gavel-dais';
+            const showRemoteImage = Boolean(post.mediaUrl) && !brokenImages[post.id];
+            const dateText = formatPostDate(post.timestamp);
+
+            return (
+              <a
+                key={post.id}
+                href={post.permalink || instagramProfileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex w-[212px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-border bg-white transition-colors hover:border-navy lg:w-auto"
+              >
+                <div className="relative aspect-square w-full overflow-hidden border-b border-border bg-surface-alt">
+                  {showRemoteImage ? (
+                    <img
+                      src={post.mediaUrl}
+                      alt={post.caption || 'GMUNC ITB Instagram post'}
+                      loading="lazy"
+                      onError={() =>
+                        setBrokenImages((prev) => ({
+                          ...prev,
+                          [post.id]: true
+                        }))
+                      }
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <MunArtwork variant={post.artworkKey ?? fallbackVariant} />
+                  )}
+                  <MediaTypeCornerIcon mediaType={post.mediaType} />
+                </div>
+
+                <div className="flex flex-1 flex-col justify-between p-3">
+                  <p className="m-0 line-clamp-3 text-[11.5px] leading-[1.45] text-ink">
+                    {post.caption}
+                  </p>
+                  {dateText && (
+                    <time
+                      dateTime={post.timestamp}
+                      className="mt-2 block text-[11px] text-ink-muted tabular-nums"
+                    >
+                      {dateText}
+                    </time>
+                  )}
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

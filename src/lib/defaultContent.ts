@@ -13,6 +13,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   contactEmail: 'gmunc_itb@km.itb.ac.id',
   b2oSummary:
     'GMUNC ITB partners with corporations, NGOs, and policy institutions for CSR alignment, diplomatic workshops, and international delegation sponsorships.',
+  instagramFeedUrl: '',
   socialLinks: {
     instagram: 'https://instagram.com/gmunc.itb',
     linkedin: 'https://linkedin.com/company/ganesha-mun-club-itb'

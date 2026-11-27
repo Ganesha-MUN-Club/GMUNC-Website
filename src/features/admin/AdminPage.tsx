@@ -26,7 +26,6 @@ export function AdminPage() {
     administration,
     awards,
     faqs,
-    source,
     hasFirestoreDocs,
     syncError,
     updateAdministration,
@@ -157,9 +156,6 @@ export function AdminPage() {
               <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.1em] text-navy uppercase">
                 <ShieldCheck className="h-4 w-4" />
                 Authenticated Club Admin
-              </span>
-              <span className="rounded-full bg-surface px-2.5 py-0.5 text-[11px] font-semibold text-ink-muted">
-                Source: {source === 'firestore' ? 'Live Cloud Firestore' : 'Default Fallback'}
               </span>
             </div>
             <h1 className="mt-1.5 mb-0 font-serif text-3xl font-medium text-ink">

@@ -12,8 +12,8 @@ interface AwardCertificateCardProps {
 export function AwardCertificateCard({ award, compact = false }: AwardCertificateCardProps) {
   if (compact) {
     return (
-      <article className="flex h-full flex-col rounded-xl border border-border bg-white p-1.5 shadow-[0_8px_20px_-14px_rgba(17,17,20,0.18)] transition hover:border-navy">
-        <div className="relative flex min-h-[208px] flex-1 flex-col justify-between border-[1.5px] border-navy bg-gradient-to-b from-white to-cream px-3.5 pt-3.5 pb-2.5 text-center">
+      <article className="flex h-full flex-col rounded-xl border border-border bg-white p-1.5 transition-colors hover:border-navy">
+        <div className="relative flex min-h-[208px] flex-1 flex-col justify-between border-[1.5px] border-navy bg-[#FCFBF8] px-3.5 pt-3.5 pb-2.5 text-center">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-[4px] border border-navy/20"
@@ -36,7 +36,7 @@ export function AwardCertificateCard({ award, compact = false }: AwardCertificat
             <h3 className="mt-0 mb-2 line-clamp-2 font-serif text-[18px] leading-[1.15] font-semibold text-ink">
               {award.fullName || 'Delegate Full Name'}
             </h3>
-            <div className="mx-auto mb-1.5 inline-block rounded bg-navy px-3 py-1 text-[10px] font-bold tracking-[0.1em] text-cream uppercase shadow-[0_3px_8px_rgba(20,35,74,0.16)]">
+            <div className="mx-auto mb-1.5 inline-block rounded bg-navy px-3 py-1 text-[10px] font-bold tracking-[0.1em] text-cream uppercase">
               {award.awardTitle || 'Award Rank'}
             </div>
             <p className="my-0.5 truncate font-serif text-[12.5px] italic text-ink">
@@ -57,8 +57,8 @@ export function AwardCertificateCard({ award, compact = false }: AwardCertificat
   }
 
   return (
-    <article className="rounded-xl border border-border bg-white p-2.5 shadow-[0_12px_32px_-18px_rgba(17,17,20,0.18)] transition hover:-translate-y-0.5 hover:border-navy">
-      <div className="relative flex min-h-[318px] flex-col justify-between border-2 border-navy bg-gradient-to-b from-white to-cream px-[18px] pt-5 pb-4 text-center">
+    <article className="rounded-xl border border-border bg-white p-2.5 transition-colors hover:border-navy">
+      <div className="relative flex min-h-[318px] flex-col justify-between border-2 border-navy bg-[#FCFBF8] px-[18px] pt-5 pb-4 text-center">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-[5px] border border-navy/20"
@@ -81,7 +81,7 @@ export function AwardCertificateCard({ award, compact = false }: AwardCertificat
           <h3 className="mt-0.5 mb-3 font-serif text-[25px] leading-[1.14] font-semibold break-words text-ink">
             {award.fullName || 'Delegate Full Name'}
           </h3>
-          <div className="mx-auto mb-2.5 inline-block rounded bg-navy px-4 py-1.5 text-xs font-bold tracking-[0.11em] text-cream uppercase shadow-[0_4px_12px_rgba(20,35,74,0.18)]">
+          <div className="mx-auto mb-2.5 inline-block rounded bg-navy px-4 py-1.5 text-xs font-bold tracking-[0.11em] text-cream uppercase">
             {award.awardTitle || 'Award Rank'}
           </div>
           <p className="my-1 font-serif text-[15px] italic text-ink">

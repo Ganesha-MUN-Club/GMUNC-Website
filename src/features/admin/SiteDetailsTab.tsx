@@ -277,6 +277,25 @@ export function SiteDetailsTab({
 
           <label className="block md:col-span-2">
             <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
+              Instagram Behold JSON Feed URL
+            </span>
+            <input
+              type="url"
+              maxLength={300}
+              placeholder="https://feeds.behold.so/..."
+              value={draftSettings.instagramFeedUrl ?? ''}
+              onChange={(e) =>
+                setDraftSettings({
+                  ...draftSettings,
+                  instagramFeedUrl: e.target.value
+                })
+              }
+              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+            />
+          </label>
+
+          <label className="block md:col-span-2">
+            <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
               B2O Partnership Summary
             </span>
             <textarea

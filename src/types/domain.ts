@@ -64,6 +64,7 @@ export interface SiteSettings {
   secretariatLabel: string;
   contactEmail: string;
   b2oSummary: string;
+  instagramFeedUrl?: string;
   socialLinks: {
     instagram: string;
     linkedin: string;

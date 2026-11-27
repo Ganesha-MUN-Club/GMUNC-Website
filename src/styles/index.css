@@ -20,12 +20,29 @@
     font-family: var(--font-sans);
     color: var(--color-ink);
     background-color: #ffffff;
+    caret-color: var(--color-navy);
     -webkit-font-smoothing: antialiased;
+    scrollbar-color: #d4d4d8 transparent;
+    scrollbar-width: thin;
   }
 
   body {
     margin: 0;
     overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: var(--color-navy);
+    color: var(--color-cream);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 3px;
   }
 }
 

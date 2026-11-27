@@ -6,7 +6,9 @@ import {
   getFaqItems,
   getFeaturedAwards,
   getSiteSettings,
+  hydrateSiteSettings,
   sanitizeDocId,
+  serializeSiteSettingsPayload,
   sortAwardsNewestFirst
 } from '../../src/lib/contentRepo';
 import type { Award } from '../../src/types/domain';
@@ -107,5 +109,24 @@ describe('contentRepo', () => {
       .toLowerCase();
 
     expect(nonLocationText).not.toContain('institut teknologi bandung');
+  });
+
+  it('defaults, serializes, and hydrates instagramFeedUrl bounded to 300 chars', () => {
+    const defaults = getSiteSettings();
+    expect(defaults.instagramFeedUrl).toBe('');
+
+    const longUrl = `https://feeds.behold.so/${'a'.repeat(350)}`;
+    const serialized = serializeSiteSettingsPayload(
+      { ...defaults, instagramFeedUrl: `  ${longUrl}  ` },
+      123456
+    );
+    expect(serialized.instagramFeedUrl).toHaveLength(300);
+    expect(serialized.instagramFeedUrl.startsWith('https://feeds.behold.so/')).toBe(true);
+
+    const hydrated = hydrateSiteSettings({ instagramFeedUrl: `  ${longUrl}  ` });
+    expect(hydrated.instagramFeedUrl).toHaveLength(300);
+
+    const hydratedMissing = hydrateSiteSettings({});
+    expect(hydratedMissing.instagramFeedUrl).toBe('');
   });
 });

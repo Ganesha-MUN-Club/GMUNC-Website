@@ -5,72 +5,124 @@ interface LocationSectionProps {
 }
 
 /**
- * Section 4: Location & Campus Presence.
+ * Location & Campus Presence.
  * Per PRD abbreviation rule, this is the sole section spelling out the full university name.
  */
 export function LocationSection({ settings }: LocationSectionProps) {
   return (
-    <section id="location" className="border-b border-border bg-white py-[54px] md:py-[72px]">
-      <div className="mx-auto grid max-w-[1220px] grid-cols-1 items-stretch gap-8 px-6 lg:grid-cols-[1fr_1.15fr]">
+    <section id="location" className="border-b border-border bg-surface py-14 md:py-20">
+      <div className="mx-auto grid max-w-[1220px] grid-cols-1 items-stretch gap-10 px-6 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
         <div className="flex flex-col justify-center">
-          <span className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.12em] text-navy uppercase">
-            <span className="h-1.5 w-1.5 rounded-full bg-navy" />
-            Location &amp; Campus Presence
-          </span>
-          <h2 className="mt-2.5 mb-3.5 font-serif text-[32px] leading-[1.14] font-medium text-ink md:text-[36px]">
+          <h2 className="mt-0 mb-4 font-serif text-[32px] leading-[1.14] font-medium text-ink md:text-[38px]">
             {settings.universityFullName}
             <br />
             {settings.locationName}
           </h2>
-          <p className="mb-5 text-ink-muted">{settings.locationAddress}</p>
+          <p className="mb-6 max-w-[52ch] text-[15px] leading-relaxed text-ink-muted">
+            {settings.locationAddress}
+          </p>
 
-          <div className="mb-6 grid grid-cols-1 gap-3 text-[13px] sm:grid-cols-2">
-            <div className="rounded-[10px] border border-border bg-surface p-3">
-              <strong className="block text-ink">Secretariat</strong>
-              <span className="text-ink-muted">{settings.secretariatLabel}</span>
+          <dl className="mb-7 divide-y divide-border border-t border-b border-border text-sm">
+            <div className="flex flex-col justify-between gap-1 py-3.5 sm:flex-row sm:items-center">
+              <dt className="font-semibold text-ink">Secretariat</dt>
+              <dd className="m-0 text-ink-muted">{settings.secretariatLabel}</dd>
             </div>
-            <div className="rounded-[10px] border border-border bg-surface p-3">
-              <strong className="block text-ink">Partnerships (B2O)</strong>
-              <span className="text-ink-muted">{settings.contactEmail}</span>
+            <div className="flex flex-col justify-between gap-1 py-3.5 sm:flex-row sm:items-center">
+              <dt className="font-semibold text-ink">Partnerships (B2O)</dt>
+              <dd className="m-0">
+                <a
+                  href={`mailto:${settings.contactEmail}`}
+                  className="font-medium text-navy transition-colors hover:text-navy-hover hover:underline"
+                >
+                  {settings.contactEmail}
+                </a>
+              </dd>
             </div>
-          </div>
+          </dl>
 
           <div className="flex flex-wrap gap-3">
             <a
               href={settings.locationMapUrl}
               target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-navy px-5 text-sm font-semibold text-white transition hover:bg-navy-hover"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-navy-hover"
             >
               Open in Google Maps &rarr;
             </a>
             <a
               href={`mailto:${settings.contactEmail}`}
-              className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-border bg-white px-5 text-sm font-semibold text-ink transition hover:border-navy hover:text-navy"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border bg-white px-5 text-sm font-semibold text-ink transition-colors hover:border-navy hover:text-navy"
             >
               Partner With GMUNC
             </a>
           </div>
         </div>
 
-        <div className="relative flex min-h-[270px] flex-col justify-end overflow-hidden rounded-2xl border border-border bg-surface p-6">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(to_right,rgba(17,17,20,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(17,17,20,0.05)_1px,transparent_1px)] bg-[size:32px_32px]"
-          />
+        <div className="relative flex min-h-[296px] flex-col justify-between overflow-hidden rounded-xl border border-border bg-white">
+          <div className="relative flex-1 overflow-hidden">
+            <svg
+              viewBox="0 0 600 320"
+              preserveAspectRatio="xMidYMid slice"
+              className="h-full w-full"
+              aria-hidden="true"
+            >
+              <defs>
+                <pattern
+                  id="ganesha-grid"
+                  width="32"
+                  height="32"
+                  patternUnits="userSpaceOnUse"
+                >
+                  <path
+                    d="M 32 0 L 0 0 0 32"
+                    fill="none"
+                    stroke="#ECECEF"
+                    strokeWidth="1"
+                  />
+                </pattern>
+              </defs>
+              <rect width="600" height="320" fill="url(#ganesha-grid)" />
+              {/* Architectural campus avenues and quadrangle blocks */}
+              <line x1="0" y1="224" x2="600" y2="224" stroke="#D4D4D8" strokeWidth="1.5" />
+              <line x1="308" y1="0" x2="308" y2="320" stroke="#D4D4D8" strokeWidth="1.5" />
+              <rect
+                x="188"
+                y="88"
+                width="240"
+                height="112"
+                fill="#F7F7F8"
+                stroke="#D4D4D8"
+                strokeWidth="1"
+              />
+              <rect
+                x="232"
+                y="112"
+                width="152"
+                height="64"
+                fill="#FFFFFF"
+                stroke="#E4E4E7"
+                strokeWidth="1"
+              />
+              <circle cx="308" cy="144" r="64" fill="none" stroke="#E4E4E7" strokeWidth="1" />
+              <circle cx="308" cy="144" r="6" fill="#14234A" />
+              <circle cx="308" cy="144" r="14" fill="none" stroke="#14234A" strokeWidth="1.25" />
+            </svg>
 
-          <div className="absolute top-[42%] left-[52%] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1.5">
-            <div className="h-[18px] w-[18px] rounded-full border-[3px] border-white bg-navy shadow-[0_0_0_8px_rgba(20,35,74,0.16)]" />
-            <span className="rounded-full bg-[#111114] px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-white">
-              GMUNC &middot; {settings.locationName}
-            </span>
+            <div className="pointer-events-none absolute top-[54%] left-[51.3%] -translate-x-1/2">
+              <span className="inline-block rounded bg-[#111114] px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-white">
+                GMUNC &middot; {settings.locationName}
+              </span>
+            </div>
           </div>
 
-          <div className="relative flex items-center justify-between gap-2 rounded-[10px] border border-border bg-white px-3.5 py-3 text-[13px]">
-            <span>
-              <strong>Campus Secretariat:</strong> Weekly Council Training
+          <div className="flex items-center justify-between gap-4 border-t border-border bg-white px-5 py-3.5 text-[13px]">
+            <span className="text-ink-muted">
+              <strong className="font-semibold text-ink">Campus Secretariat:</strong> Weekly Council
+              Training
             </span>
-            <span className="font-bold text-navy tabular-nums">{settings.locationCoordinates}</span>
+            <span className="font-semibold text-navy tabular-nums">
+              {settings.locationCoordinates}
+            </span>
           </div>
         </div>
       </div>

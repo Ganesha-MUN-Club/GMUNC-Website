@@ -1,5 +1,5 @@
 import { getApps, initializeApp, type FirebaseApp } from 'firebase/app';
-import { getAuth, type Auth } from 'firebase/auth';
+import type { Auth } from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
 
 export const ADMIN_EMAIL = 'gmunc_itb@km.itb.ac.id';
@@ -48,11 +48,12 @@ export function getFirebaseApp(): FirebaseApp | null {
   return initializeApp(getFirebaseConfig());
 }
 
-export function getFirebaseAuth(): Auth | null {
+export async function getFirebaseAuth(): Promise<Auth | null> {
   const app = getFirebaseApp();
   if (!app) {
     return null;
   }
+  const { getAuth } = await import('firebase/auth');
   return getAuth(app);
 }
 

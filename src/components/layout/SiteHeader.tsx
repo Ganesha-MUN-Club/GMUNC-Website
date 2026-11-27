@@ -10,11 +10,13 @@ export function SiteHeader() {
 
   const linkClass = (target: string) =>
     `whitespace-nowrap px-0.5 py-1.5 text-sm font-medium transition-colors ${
-      pathname === target ? 'text-navy font-semibold' : 'text-ink-muted hover:text-navy'
+      pathname === target
+        ? 'text-navy font-semibold underline decoration-navy underline-offset-[6px]'
+        : 'text-ink-muted hover:text-navy'
     }`;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-white/94 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-border bg-white/95 backdrop-blur-md">
       <div className="mx-auto grid h-[72px] max-w-[1280px] grid-cols-[1fr_auto_1fr] items-center gap-5 px-4 md:h-[82px] md:px-7">
         <div className="flex items-center gap-3">
           <button
@@ -22,14 +24,14 @@ export function SiteHeader() {
             aria-label="Toggle navigation"
             aria-expanded={drawerOpen}
             onClick={() => setDrawerOpen((prev) => !prev)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-border bg-white text-ink md:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-border bg-white text-ink transition-colors hover:border-navy md:hidden"
           >
             {drawerOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
           <nav className="hidden items-center gap-7 md:flex" aria-label="Primary Left">
-            <a className={linkClass('/')} href="/#administration">
+            <Link className={linkClass('/about')} to="/about">
               About
-            </a>
+            </Link>
             <Link className={linkClass('/awards')} to="/awards">
               Awards
             </Link>
@@ -63,7 +65,7 @@ export function SiteHeader() {
               <Link
                 to="/admin"
                 aria-label="Admin Dashboard"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-navy px-3.5 text-[13px] font-semibold whitespace-nowrap text-cream transition hover:bg-navy-hover"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-navy px-3.5 text-[13px] font-semibold whitespace-nowrap text-cream transition-colors hover:bg-navy-hover"
               >
                 <LayoutDashboard className="h-3.5 w-3.5" />
                 <span className="hidden md:inline">Dashboard</span>
@@ -72,7 +74,7 @@ export function SiteHeader() {
                 type="button"
                 aria-label="Sign Out"
                 onClick={() => void signOutAdmin()}
-                className="inline-flex h-[40px] w-[40px] items-center justify-center rounded-full border border-border bg-white text-ink-muted transition hover:border-navy hover:text-navy md:w-auto md:px-3"
+                className="inline-flex h-[40px] w-[40px] items-center justify-center rounded-full border border-border bg-white text-ink-muted transition-colors hover:border-navy hover:text-navy md:w-auto md:px-3"
                 title="Sign out of Admin Dashboard"
               >
                 <LogOut className="h-3.5 w-3.5" />
@@ -85,7 +87,7 @@ export function SiteHeader() {
             <Link
               to="/admin"
               aria-label="Admin Login"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-border bg-white px-3.5 text-[13px] font-semibold whitespace-nowrap text-ink transition hover:border-navy hover:bg-surface hover:text-navy"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-border bg-white px-3.5 text-[13px] font-semibold whitespace-nowrap text-ink transition-colors hover:border-navy hover:bg-surface hover:text-navy"
             >
               <Lock className="h-3.5 w-3.5" />
               <span className="hidden md:inline">Admin Login</span>
@@ -102,35 +104,35 @@ export function SiteHeader() {
           <Link
             to="/"
             onClick={() => setDrawerOpen(false)}
-            className="block border-b border-surface-alt py-3 text-[15px] font-medium"
+            className="block border-b border-surface-alt py-3 text-[15px] font-medium text-ink"
           >
             Home
           </Link>
-          <a
-            href="/#administration"
+          <Link
+            to="/about"
             onClick={() => setDrawerOpen(false)}
-            className="block border-b border-surface-alt py-3 text-[15px] font-medium"
+            className="block border-b border-surface-alt py-3 text-[15px] font-medium text-ink"
           >
-            About (2026/2027)
-          </a>
+            About
+          </Link>
           <Link
             to="/awards"
             onClick={() => setDrawerOpen(false)}
-            className="block border-b border-surface-alt py-3 text-[15px] font-medium"
+            className="block border-b border-surface-alt py-3 text-[15px] font-medium text-ink"
           >
-            Awards &amp; Certificates
+            Awards
           </Link>
           <Link
             to="/letters"
             onClick={() => setDrawerOpen(false)}
-            className="block border-b border-surface-alt py-3 text-[15px] font-medium"
+            className="block border-b border-surface-alt py-3 text-[15px] font-medium text-ink"
           >
             Letter Request
           </Link>
           <Link
             to="/contact"
             onClick={() => setDrawerOpen(false)}
-            className="block border-b border-surface-alt py-3 text-[15px] font-medium"
+            className="block border-b border-surface-alt py-3 text-[15px] font-medium text-ink"
           >
             Contact Us
           </Link>

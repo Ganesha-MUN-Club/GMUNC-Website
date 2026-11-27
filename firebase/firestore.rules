@@ -20,6 +20,7 @@ rules_version = '2';
 //   - secretariatLabel: string (required, <= 200 chars)
 //   - contactEmail: string (required, <= 200 chars)
 //   - b2oSummary: string (required, <= 1500 chars)
+//   - instagramFeedUrl: string (optional, <= 300 chars)
 //   - socialLinks: map { instagram: string (<= 500), linkedin: string (<= 500) } (required)
 //   - memberGatewayLinks: list of maps { id, label, url, description } (required, <= 12 items)
 //   - updatedAt: number (optional, epoch ms)
@@ -199,6 +200,7 @@ service cloud.firestore {
           'secretariatLabel',
           'contactEmail',
           'b2oSummary',
+          'instagramFeedUrl',
           'socialLinks',
           'memberGatewayLinks',
           'updatedAt'
@@ -227,6 +229,7 @@ service cloud.firestore {
         && isBoundedString(data.secretariatLabel, 0, 200)
         && isBoundedString(data.contactEmail, 0, 200)
         && isBoundedString(data.b2oSummary, 0, 1500)
+        && (!('instagramFeedUrl' in data) || isBoundedString(data.instagramFeedUrl, 0, 300))
         && data.socialLinks is map
         && hasOnlyAllowedFields(data.socialLinks, ['instagram', 'linkedin'])
         && hasRequiredFields(data.socialLinks, ['instagram', 'linkedin'])

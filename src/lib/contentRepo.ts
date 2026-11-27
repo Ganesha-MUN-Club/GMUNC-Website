@@ -140,7 +140,7 @@ function serializeAdministrationPayload(profile: CabinetProfile, now: number) {
   };
 }
 
-function serializeSiteSettingsPayload(settings: SiteSettings, now: number) {
+export function serializeSiteSettingsPayload(settings: SiteSettings, now: number) {
   return {
     heroTitle: settings.heroTitle.trim().slice(0, 200),
     heroSubtitle: settings.heroSubtitle.trim().slice(0, 200),
@@ -152,6 +152,7 @@ function serializeSiteSettingsPayload(settings: SiteSettings, now: number) {
     secretariatLabel: settings.secretariatLabel.trim().slice(0, 200),
     contactEmail: settings.contactEmail.trim().slice(0, 200),
     b2oSummary: settings.b2oSummary.trim().slice(0, 1500),
+    instagramFeedUrl: (settings.instagramFeedUrl ?? '').trim().slice(0, 300),
     socialLinks: {
       instagram: settings.socialLinks.instagram.trim().slice(0, 500),
       linkedin: settings.socialLinks.linkedin.trim().slice(0, 500)
@@ -163,6 +164,24 @@ function serializeSiteSettingsPayload(settings: SiteSettings, now: number) {
       description: item.description.trim().slice(0, 300)
     })),
     updatedAt: now
+  };
+}
+
+export function hydrateSiteSettings(data: Partial<SiteSettings>): SiteSettings {
+  return {
+    ...DEFAULT_SITE_SETTINGS,
+    ...data,
+    instagramFeedUrl:
+      typeof data.instagramFeedUrl === 'string'
+        ? data.instagramFeedUrl.trim().slice(0, 300)
+        : (DEFAULT_SITE_SETTINGS.instagramFeedUrl ?? ''),
+    socialLinks: {
+      ...DEFAULT_SITE_SETTINGS.socialLinks,
+      ...(data.socialLinks ?? {})
+    },
+    memberGatewayLinks: Array.isArray(data.memberGatewayLinks)
+      ? data.memberGatewayLinks
+      : DEFAULT_SITE_SETTINGS.memberGatewayLinks
   };
 }
 
@@ -196,17 +215,7 @@ export async function fetchSiteContentFromFirestore(): Promise<SiteContentSnapsh
   if (settingsSnap.exists()) {
     hasFirestoreDocs = true;
     const data = settingsSnap.data() as Partial<SiteSettings>;
-    settings = {
-      ...DEFAULT_SITE_SETTINGS,
-      ...data,
-      socialLinks: {
-        ...DEFAULT_SITE_SETTINGS.socialLinks,
-        ...(data.socialLinks ?? {})
-      },
-      memberGatewayLinks: Array.isArray(data.memberGatewayLinks)
-        ? data.memberGatewayLinks
-        : DEFAULT_SITE_SETTINGS.memberGatewayLinks
-    };
+    settings = hydrateSiteSettings(data);
   }
 
   let administration = DEFAULT_ADMINISTRATION;

@@ -1,4 +1,9 @@
-import type { DioramaEngine, DioramaGroup, DioramaSpring } from './diorama.cjs';
+import type {
+  DioramaEngine,
+  DioramaGroup,
+  DioramaSpring,
+  DioramaTickContext
+} from './diorama.cjs';
 
 interface DelegateRecord {
   arm: DioramaGroup;
@@ -17,12 +22,60 @@ interface ChamberParts {
   flagL: { cloth: DioramaGroup };
   flagR: { cloth: DioramaGroup };
   delegations: DelegateRecord[];
+  crestLayer: SVGGElement | null;
   waveUntil: number;
   waveTier: number;
   lastPress: number;
 }
 
+interface DioramaRuntimeContext extends DioramaTickContext<ChamberParts> {
+  id?: number;
+  svg?: SVGSVGElement;
+  cam?: {
+    project: (x: number, y: number, z: number) => [number, number];
+  };
+}
+
 const CHAMBER_NAME = 'gmunc-chamber-pov';
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const CREST_WORLD_POS: [number, number, number] = [0, 3.08, -5.24];
+
+function createWallCrestLayer(svg: SVGSVGElement, mountId: number): SVGGElement {
+  const existing = svg.querySelector<SVGGElement>('.gmunc-wall-crest');
+  if (existing) {
+    return existing;
+  }
+
+  const clipId = `gmunc-crest-clip-${mountId}`;
+  const layer = document.createElementNS(SVG_NS, 'g');
+  layer.setAttribute('class', 'gmunc-wall-crest');
+  layer.setAttribute('pointer-events', 'none');
+
+  const defs = document.createElementNS(SVG_NS, 'defs');
+  const clipPath = document.createElementNS(SVG_NS, 'clipPath');
+  clipPath.setAttribute('id', clipId);
+  const clipCircle = document.createElementNS(SVG_NS, 'circle');
+  clipCircle.setAttribute('cx', '0');
+  clipCircle.setAttribute('cy', '0');
+  clipCircle.setAttribute('r', '0.76');
+  clipPath.appendChild(clipCircle);
+  defs.appendChild(clipPath);
+  layer.appendChild(defs);
+
+  const crestImg = document.createElementNS(SVG_NS, 'image');
+  crestImg.setAttribute('href', '/brand/gmunc-logo.png');
+  crestImg.setAttribute('x', '-0.68');
+  crestImg.setAttribute('y', '-0.68');
+  crestImg.setAttribute('width', '1.36');
+  crestImg.setAttribute('height', '1.36');
+  crestImg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  crestImg.setAttribute('clip-path', `url(#${clipId})`);
+  crestImg.setAttribute('opacity', '0.92');
+  layer.appendChild(crestImg);
+
+  svg.appendChild(layer);
+  return layer;
+}
 
 /**
  * Registers the Chair's-POV 3-tier GMUNC council chamber diorama once on the engine.
@@ -39,8 +92,7 @@ export function registerGmuncChamber(Diorama: DioramaEngine) {
     theme: { base: 'mono', accent: '#14234A', bg: '#f1f3f7', halo: 0.14 },
     title: 'GMUNC Council Chamber',
     means: 'Chair POV across three ascending tiers of GMUNC delegates in navy half-zips.',
-    hint: 'Move cursor over any section to raise adjacent placards; tap tier to wave.',
-    camera: { az: 16, el: 27, pad: 1.24 },
+    camera: { az: 15, el: 25, pad: 0.84 },
     tilt: 2.2,
     still: 2.0,
     build(o) {
@@ -50,10 +102,15 @@ export function registerGmuncChamber(Diorama: DioramaEngine) {
       const NAVY = pal.accent;
       const CREAM = pal.paper;
 
-      D.slab(22, 14, pal.ground, 0, 0, 0, null, { h: 0.72, r: 1.6, side: pal.base });
-      D.box(18.0, 0.03, 10.6, pal.cloud, 0, 0.015, 0.0, null, { shadow: false });
-      D.box(2.0, 0.04, 10.2, pal.paper, 0, 0.025, 0.1, null, { shadow: false });
+      // Primary floor slab and inner chamber carpet
+      D.slab(22, 13.4, pal.ground, 0, 0, 0, null, { h: 0.72, r: 1.5, side: pal.base });
+      D.box(18.0, 0.03, 10.2, pal.cloud, 0, 0.015, 0.0, null, { shadow: false });
 
+      // Central aisle carpet with navy diplomatic runner and cream edge trim
+      D.box(2.14, 0.04, 9.2, CREAM, 0, 0.022, 0.35, null, { shadow: false });
+      D.box(1.86, 0.05, 9.15, NAVY, 0, 0.026, 0.35, null, { shadow: false });
+
+      // Tier 2 and Tier 3 ascending chamber risers
       const riser2 = D.group(0, 0, 0);
       riser2.userData.terrain = true;
       D.slab(16.6, 3.0, pal.cloud, 0, 0.28, -0.25, riser2, { h: 0.56, r: 0.9, side: pal.base });
@@ -62,31 +119,94 @@ export function registerGmuncChamber(Diorama: DioramaEngine) {
       riser3.userData.terrain = true;
       D.slab(18.2, 3.2, pal.cloud, 0, 0.56, -3.1, riser3, { h: 1.12, r: 0.9, side: pal.base });
 
-      const wall = D.group(0, 0, -5.6);
-      D.box(18.4, 4.6, 0.34, pal.paper, 0, 2.3, 0, wall);
-      D.box(18.6, 0.22, 0.44, pal.cloud, 0, 4.68, 0, wall);
+      // Stepped central aisle stairs with navy runner connecting tiers
+      const stepTreads12 = [
+        { y: 0.14, z: 1.44 },
+        { y: 0.28, z: 1.24 },
+        { y: 0.42, z: 1.04 }
+      ];
+      stepTreads12.forEach(({ y, z }) => {
+        D.box(2.1, 0.14, 0.22, pal.paper, 0, y * 0.5, z, null, { shadow: false });
+        D.box(1.78, 0.03, 0.23, NAVY, 0, y + 0.015, z, null, { shadow: false });
+      });
+      D.box(1.78, 0.03, 2.35, NAVY, 0, 0.575, -0.25, riser2, { shadow: false });
+
+      const stepTreads23 = [
+        { y: 0.7, z: -1.36 },
+        { y: 0.84, z: -1.56 },
+        { y: 0.98, z: -1.76 }
+      ];
+      stepTreads23.forEach(({ y, z }) => {
+        D.box(2.1, 0.14, 0.22, pal.paper, 0, y * 0.5, z, null, { shadow: false });
+        D.box(1.78, 0.03, 0.23, NAVY, 0, y + 0.015, z, null, { shadow: false });
+      });
+      D.box(1.78, 0.03, 2.55, NAVY, 0, 1.135, -3.1, riser3, { shadow: false });
+
+      // Back architectural wall, cornice, wainscot, and fluted pilasters
+      const wall = D.group(0, 0, -5.55);
+      D.box(18.4, 4.35, 0.34, pal.paper, 0, 2.175, 0, wall);
+      D.box(18.6, 0.22, 0.44, pal.cloud, 0, 4.44, 0, wall);
+      D.box(18.4, 0.88, 0.38, pal.cloud, 0, 0.44, 0.03, wall, { shadow: false });
       for (let rx = -8.0; rx <= 8.0; rx += 1.35) {
         if (Math.abs(rx) < 2.1) continue;
-        D.box(0.14, 3.8, 0.08, pal.cloud, rx, 2.2, 0.2, wall, { shadow: false });
+        D.box(0.14, 3.6, 0.08, pal.cloud, rx, 2.25, 0.2, wall, { shadow: false });
       }
+      // Central bay architectural piers framing the crest
+      [-1.78, 1.78].forEach((px) => {
+        D.box(0.2, 3.85, 0.12, pal.cloud, px, 2.35, 0.21, wall, { shadow: false });
+        D.box(0.24, 0.16, 0.14, pal.steel, px, 4.26, 0.21, wall, { shadow: false });
+      });
 
-      const emblem = D.group(0, 3.15, 0.22, wall);
-      D.cyl(0.86, 0.86, 0.06, NAVY, 0, 0, 0, emblem, 20).rotation.x = Math.PI / 2;
-      D.cyl(0.72, 0.72, 0.07, CREAM, 0, 0, 0.01, emblem, 20).rotation.x = Math.PI / 2;
-      D.torus(0.54, 0.04, NAVY, 0, 0, 0.05, emblem);
-      D.box(0.06, 1.04, 0.04, NAVY, 0, 0, 0.04, emblem, { shadow: false });
-      D.box(1.04, 0.06, 0.04, NAVY, 0, 0, 0.04, emblem, { shadow: false });
+      // Multi-ring sculptural rear wall seal housing the official GMUNC crest
+      const emblem = D.group(0, 3.08, 0.22, wall);
+      D.cyl(1.12, 1.12, 0.06, pal.steel, 0, 0, 0, emblem, 28).rotation.x = Math.PI / 2;
+      D.cyl(1.02, 1.02, 0.07, NAVY, 0, 0, 0.015, emblem, 28).rotation.x = Math.PI / 2;
+      D.cyl(0.86, 0.86, 0.08, CREAM, 0, 0, 0.03, emblem, 28).rotation.x = Math.PI / 2;
+      D.torus(0.93, 0.036, NAVY, 0, 0, 0.07, emblem);
+      D.torus(0.76, 0.018, pal.slate, 0, 0, 0.078, emblem);
 
-      const flagL = D.props.flag(-7.8, -4.8, null, { h: 4.3, color: NAVY });
-      const flagR = D.props.flag(7.8, -4.8, null, { h: 4.3, color: pal.steel });
+      // Dual flanked diplomatic standards with plinth bases and finials
+      const flagL = D.props.flag(-7.6, -4.65, null, { h: 4.15, color: NAVY });
+      D.cyl(0.2, 0.26, 0.14, pal.ink, -7.6, 0.07, -4.65, null, 12);
+      D.ball(0.075, pal.steel, -7.6, 4.2, -4.65, null);
 
-      D.box(13.6, 0.44, 0.62, pal.ink, 0, 0.22, 5.55, null);
-      D.box(13.8, 0.08, 0.7, NAVY, 0, 0.46, 5.55, null);
-      D.cyl(0.16, 0.18, 0.06, pal.wood, 3.2, 0.53, 5.55, null, 12);
-      D.box(0.06, 0.06, 0.34, pal.wood, 2.95, 0.54, 5.55, null).rotation.y = 0.5;
-      [-3.4, 3.4].forEach((lx) => {
-        D.cyl(0.08, 0.1, 0.06, pal.ink, lx, 0.52, 5.55, null, 8);
-        D.box(0.24, 0.08, 0.12, pal.lampGlow, lx, 0.68, 5.55, null, {
+      const flagR = D.props.flag(7.6, -4.65, null, { h: 4.15, color: pal.steel });
+      D.cyl(0.2, 0.26, 0.14, pal.ink, 7.6, 0.07, -4.65, null, 12);
+      D.ball(0.075, pal.steel, 7.6, 4.2, -4.65, null);
+
+      // Detailed Foreground Chair's Dais: desk, wooden gavel + sound block, dual monitors, podium mic, lamps
+      D.box(13.6, 0.44, 0.64, pal.ink, 0, 0.22, 5.48, null);
+      D.box(13.8, 0.08, 0.72, NAVY, 0, 0.46, 5.48, null);
+      D.box(13.2, 0.22, 0.04, pal.steel, 0, 0.22, 5.15, null, { shadow: false });
+
+      // Chair gavel & sound block
+      D.cyl(0.18, 0.21, 0.06, pal.wood, 3.15, 0.53, 5.48, null, 14);
+      const gavelHead = D.cyl(0.05, 0.05, 0.15, pal.wood, 2.75, 0.54, 5.45, null, 10);
+      gavelHead.rotation.z = Math.PI / 2;
+      gavelHead.rotation.y = 0.45;
+      D.box(0.32, 0.036, 0.036, pal.wood, 2.91, 0.53, 5.5, null).rotation.y = 0.45;
+
+      // Dual Chair monitors
+      [-1.75, 1.75].forEach((mx) => {
+        D.box(0.24, 0.03, 0.16, pal.steel, mx, 0.515, 5.52, null, { shadow: false });
+        D.box(0.06, 0.14, 0.05, pal.ink, mx, 0.59, 5.55, null);
+        D.box(0.68, 0.36, 0.04, pal.ink, mx, 0.78, 5.54, null);
+        D.box(0.62, 0.3, 0.02, pal.cobaltSoft, mx, 0.78, 5.515, null, {
+          shadow: false,
+          mat: { emissive: pal.cobaltSoft, emissiveIntensity: 0.28 }
+        });
+      });
+
+      // Central podium microphone
+      D.cyl(0.09, 0.11, 0.04, pal.ink, 0, 0.52, 5.42, null, 10);
+      const podiumStem = D.cyl(0.015, 0.02, 0.26, pal.ink, 0, 0.65, 5.38, null, 6);
+      podiumStem.rotation.x = 0.32;
+      D.ball(0.03, pal.steel, 0, 0.76, 5.33, null);
+
+      // Chair desk lamps
+      [-3.85, 3.85].forEach((lx) => {
+        D.cyl(0.08, 0.1, 0.06, pal.ink, lx, 0.52, 5.48, null, 8);
+        D.box(0.24, 0.08, 0.12, pal.lampGlow, lx, 0.68, 5.48, null, {
           mat: { emissive: pal.lampGlow, emissiveIntensity: 0.5 }
         });
       });
@@ -149,12 +269,26 @@ export function registerGmuncChamber(Diorama: DioramaEngine) {
           const unit = D.group(dx, 0, dz, group);
           unit.rotation.y = yaw;
 
+          // Delegate desk, modesty panel, and country nameplate
           D.box(1.48, 0.68, 0.6, pal.paper, 0, 0.34, 0.24, unit);
           D.box(1.54, 0.07, 0.66, pal.slate, 0, 0.7, 0.24, unit);
           D.box(1.26, 0.42, 0.05, pal.cloud, 0, 0.36, 0.55, unit, { shadow: false });
-          D.box(0.48, 0.14, 0.05, NAVY, 0, 0.48, 0.58, unit, { shadow: false });
-          D.box(0.34, 0.03, 0.22, CREAM, -0.24, 0.75, 0.22, unit, { shadow: false });
-          D.cyl(0.018, 0.024, 0.2, pal.ink, 0.18, 0.82, 0.34, unit, 6);
+          D.box(0.56, 0.15, 0.05, NAVY, 0, 0.48, 0.58, unit, { shadow: false });
+          D.box(0.46, 0.07, 0.02, CREAM, 0, 0.48, 0.605, unit, { shadow: false });
+
+          // Position-paper folio with navy binding
+          D.box(0.34, 0.03, 0.22, CREAM, -0.32, 0.75, 0.22, unit, { shadow: false });
+          D.box(0.05, 0.035, 0.22, NAVY, -0.47, 0.752, 0.22, unit, { shadow: false });
+
+          // Angled gooseneck microphone
+          D.cyl(0.042, 0.05, 0.025, pal.ink, 0.26, 0.745, 0.34, unit, 8);
+          const micStem = D.cyl(0.012, 0.015, 0.22, pal.ink, 0.26, 0.84, 0.29, unit, 6);
+          micStem.rotation.x = -0.36;
+          D.ball(0.024, pal.steel, 0.26, 0.94, 0.25, unit);
+
+          // Small water carafe
+          D.cyl(0.036, 0.052, 0.15, pal.sky, 0.52, 0.81, 0.18, unit, 10);
+          D.cyl(0.026, 0.036, 0.04, pal.paper, 0.52, 0.9, 0.18, unit, 8);
 
           const arm = makeUniformDelegate(0, 0, -0.46, 0, unit);
           arm.rotation.z = 0.12;
@@ -173,13 +307,21 @@ export function registerGmuncChamber(Diorama: DioramaEngine) {
       addTierSeats([-6.3, -4.2, -2.1, 0, 2.1, 4.2, 6.3], -0.25, 0.75, tier2, 2);
       addTierSeats([-7.6, -5.7, -3.8, -1.9, 0, 1.9, 3.8, 5.7, 7.6], -3.1, 0.8, tier3, 3);
 
-      [-9.4, 9.4].forEach((gx) => {
-        D.box(0.14, 0.7, 6.4, pal.cloud, gx, 0.35, 0.2, null);
-        D.box(0.2, 0.08, 6.5, pal.steel, gx, 0.72, 0.2, null);
+      // Observer side balustrades with vertical balusters and stanchion posts
+      [-9.35, 9.35].forEach((gx) => {
+        D.box(0.22, 0.12, 6.6, pal.cloud, gx, 0.06, 0.2, null, { shadow: false });
+        D.box(0.2, 0.08, 6.6, pal.steel, gx, 0.74, 0.2, null);
+        for (let bz = -2.9; bz <= 3.3; bz += 1.03) {
+          D.box(0.1, 0.6, 0.1, pal.cloud, gx, 0.4, bz, null, { shadow: false });
+        }
+        [-3.0, 3.4].forEach((pz) => {
+          D.box(0.24, 0.82, 0.24, pal.steel, gx, 0.41, pz, null);
+        });
       });
+
       [
-        [-8.8, 4.6],
-        [8.8, 4.6]
+        [-8.75, 4.55],
+        [8.75, 4.55]
       ].forEach((pt) => {
         const pot = D.group(pt[0], 0, pt[1]);
         D.cyl(0.36, 0.28, 0.52, pal.steel, 0, 0.26, 0, pot, 12);
@@ -194,6 +336,7 @@ export function registerGmuncChamber(Diorama: DioramaEngine) {
         flagL,
         flagR,
         delegations,
+        crestLayer: null,
         waveUntil: -1,
         waveTier: 0,
         lastPress: -1
@@ -203,6 +346,26 @@ export function registerGmuncChamber(Diorama: DioramaEngine) {
       const D = ctx.D;
       const p = ctx.parts;
       const t = ctx.t;
+      const runtime = ctx as DioramaRuntimeContext;
+
+      if (runtime.svg && runtime.cam) {
+        if (!p.crestLayer) {
+          p.crestLayer = createWallCrestLayer(runtime.svg, runtime.id ?? 0);
+        }
+        const [cx, cy, cz] = CREST_WORLD_POS;
+        const o0 = runtime.cam.project(cx, cy, cz);
+        const ox = runtime.cam.project(cx + 1, cy, cz);
+        const oy = runtime.cam.project(cx, cy - 1, cz);
+        const matrix = [
+          ox[0] - o0[0],
+          ox[1] - o0[1],
+          oy[0] - o0[0],
+          oy[1] - o0[1],
+          o0[0],
+          o0[1]
+        ].map((v) => Math.round(v * 1000) / 1000);
+        p.crestLayer.setAttribute('transform', `matrix(${matrix.join(' ')})`);
+      }
 
       p.flagL.cloth.rotation.y = 0.08 * D.wave(t, 3.4);
       p.flagR.cloth.rotation.y = 0.07 * D.wave(t, 4.1, 0.4);
@@ -216,7 +379,6 @@ export function registerGmuncChamber(Diorama: DioramaEngine) {
       const pw = ctx.pointer.inside ? ctx.pointer.world : null;
       const tapActive = t < p.waveUntil;
       const radius = 5.4;
-      let raised = 0;
 
       p.delegations.forEach((d) => {
         let target = 0;
@@ -233,14 +395,10 @@ export function registerGmuncChamber(Diorama: DioramaEngine) {
         d.spring.t = target;
         d.spring.step(ctx.dt);
         const lift = D.clamp(d.spring.x, 0, 1.05);
-        if (lift > 0.35) raised++;
         d.arm.rotation.z = 0.12 + 2.48 * lift;
       });
 
-      ctx.read =
-        raised > 0
-          ? `chamber · ${raised} adjacent placards raised`
-          : 'chair pov · move cursor to raise placards';
+      ctx.read = '';
     }
   });
 }

@@ -9,12 +9,11 @@ interface CouncilChamberHeroProps {
 
 /**
  * Isolated Hero module seam: mounts the Chair's-POV council diorama backdrop
- * with hover-translucent opening copy and a scroll cue guiding visitors into Section 2.
+ * with hover-translucent editorial typography floating over a soft radial scrim.
  */
 export function CouncilChamberHero({ title, subtitle }: CouncilChamberHeroProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [inspecting, setInspecting] = useState(false);
-  const [readout, setReadout] = useState('chair pov · move cursor to raise placards');
 
   useEffect(() => {
     const el = stageRef.current;
@@ -28,14 +27,7 @@ export function CouncilChamberHero({ title, subtitle }: CouncilChamberHeroProps)
       reduced
     });
 
-    const intervalId = window.setInterval(() => {
-      if (instance.read) {
-        setReadout((prev) => (prev === instance.read ? prev : instance.read));
-      }
-    }, 120);
-
     return () => {
-      window.clearInterval(intervalId);
       instance.destroy();
     };
   }, []);
@@ -48,42 +40,31 @@ export function CouncilChamberHero({ title, subtitle }: CouncilChamberHeroProps)
         if (!inspecting) setInspecting(true);
       }}
       onMouseLeave={() => setInspecting(false)}
-      className="relative flex h-[430px] w-full items-center justify-center overflow-hidden border-b border-border bg-[#f1f3f7] md:h-[clamp(460px,63vh,560px)] md:items-end"
+      className="relative flex h-[430px] w-full items-center justify-center overflow-hidden border-b border-border bg-[#f1f3f7] md:h-[clamp(460px,63vh,560px)]"
     >
-      <div className="relative z-[2] mx-auto w-full max-w-[820px] pt-[88px] md:pt-[46px]">
+      <div className="relative z-[2] mx-auto w-full max-w-[1220px] pt-[56px] md:translate-y-4 md:pt-0">
         <div ref={stageRef} id="heroDioramaStage" className="aspect-[3/2] w-full" />
       </div>
 
-      {/* Floating Opening Title — turns translucent when exploring delegates */}
-      <div className="pointer-events-none absolute inset-x-0 top-[18px] z-10 flex justify-center px-5">
+      {/* Floating Editorial Title — de-carded over soft radial scrim, fades when inspecting delegates */}
+      <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center px-5 md:top-4">
         <div
           id="heroTitleCard"
-          className={`max-w-[760px] rounded-[18px] border border-white/90 bg-white/80 px-4 py-3 text-center shadow-[0_14px_36px_-14px_rgba(17,17,20,0.16),0_2px_8px_rgba(20,35,74,0.06)] backdrop-blur-md transition duration-300 md:px-8 md:py-3.5 ${
-            inspecting ? '-translate-y-1.5 scale-[0.985] opacity-15' : 'opacity-100'
+          className={`relative max-w-[820px] px-10 py-3.5 text-center transition duration-300 ${
+            inspecting ? '-translate-y-1.5 opacity-15' : 'opacity-100'
           }`}
         >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_74%_68%_at_50%_48%,rgba(255,255,255,0.88)_0%,rgba(241,243,247,0.62)_48%,rgba(241,243,247,0)_78%)]"
+          />
           <h1 className="m-0 font-serif text-[clamp(24px,3.2vw,42px)] leading-[1.08] font-medium tracking-[-0.02em] text-ink">
             {title}
           </h1>
-          <p className="mt-1 pl-[0.28em] text-[clamp(13px,1.25vw,16px)] font-bold tracking-[0.28em] text-navy uppercase">
+          <p className="mt-1 pl-[0.28em] text-[clamp(12px,1.15vw,15px)] font-bold tracking-[0.28em] text-navy uppercase">
             {subtitle}
           </p>
         </div>
-      </div>
-
-      {/* Bottom Readout HUD + Scroll Cue */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-2.5 z-15 mx-auto flex max-w-[1280px] items-center justify-between gap-3 px-3 md:bottom-3.5 md:px-6">
-        <div className="pointer-events-auto hidden items-center gap-2 rounded-full bg-[#111114]/80 px-3.5 py-1.5 text-xs font-semibold text-white tabular-nums backdrop-blur-sm md:inline-flex">
-          <span className="h-[7px] w-[7px] rounded-full bg-[#93c5fd]" />
-          <span id="chairHud">{readout}</span>
-        </div>
-
-        <a
-          href="#administration"
-          className="pointer-events-auto mx-auto inline-flex items-center gap-2 rounded-full border border-border bg-white/90 px-4 py-1.5 text-xs font-bold text-navy shadow-[0_6px_20px_rgba(17,17,20,0.08)] transition hover:translate-y-0.5 hover:border-navy md:mx-0"
-        >
-          Explore 2026/2027 &amp; Awards &darr;
-        </a>
       </div>
     </section>
   );
