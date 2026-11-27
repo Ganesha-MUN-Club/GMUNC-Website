@@ -7,6 +7,7 @@ import {
   setDoc,
   writeBatch
 } from 'firebase/firestore';
+import { normalizeInstagramProfileUrl } from './contactLinks';
 import {
   DEFAULT_ADMINISTRATION,
   DEFAULT_AWARDS,
@@ -180,6 +181,7 @@ export function serializeSiteSettingsPayload(settings: SiteSettings, now: number
 }
 
 export function hydrateSiteSettings(data: Partial<SiteSettings>): SiteSettings {
+  const rawInstagram = data.socialLinks?.instagram ?? DEFAULT_SITE_SETTINGS.socialLinks.instagram;
   return {
     ...DEFAULT_SITE_SETTINGS,
     ...data,
@@ -189,7 +191,8 @@ export function hydrateSiteSettings(data: Partial<SiteSettings>): SiteSettings {
         : (DEFAULT_SITE_SETTINGS.instagramFeedUrl ?? ''),
     socialLinks: {
       ...DEFAULT_SITE_SETTINGS.socialLinks,
-      ...(data.socialLinks ?? {})
+      ...(data.socialLinks ?? {}),
+      instagram: normalizeInstagramProfileUrl(rawInstagram)
     },
     memberGatewayLinks: Array.isArray(data.memberGatewayLinks)
       ? data.memberGatewayLinks

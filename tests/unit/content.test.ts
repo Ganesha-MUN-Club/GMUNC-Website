@@ -178,5 +178,14 @@ describe('contentRepo', () => {
 
     const hydratedMissing = hydrateSiteSettings({});
     expect(hydratedMissing.instagramFeedUrl).toBe('');
+    expect(hydratedMissing.socialLinks.instagram).toBe('https://www.instagram.com/gmunc_itb/');
+
+    const hydratedLegacy = hydrateSiteSettings({
+      socialLinks: {
+        instagram: 'https://instagram.com/gmunc.itb',
+        linkedin: 'https://linkedin.com/company/ganesha-mun-club-itb'
+      }
+    });
+    expect(hydratedLegacy.socialLinks.instagram).toBe('https://www.instagram.com/gmunc_itb/');
   });
 });

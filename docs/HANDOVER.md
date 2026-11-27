@@ -25,7 +25,7 @@ Complete every item below during annual board handovers:
 - [ ] **Firebase Authorized Domains:** Under *Authentication -> Settings -> Authorized domains*, ensure `localhost`, `gmunc.gmunc-itb.workers.dev`, and any active custom domain are listed.
 - [ ] **Cloudflare Account & DNS:** Transfer Cloudflare dashboard access (or add incoming maintainer as Admin) for `gmunc-itb-website` Workers & custom domain DNS.
 - [ ] **GitHub Repository:** Grant Admin/Maintain access on `Ganesha-MUN-Club/GMUNC-Website` to incoming maintainers and remove graduated officers.
-- [ ] **Behold.so Feed:** Transfer login credentials for the `@gmunc.itb` Behold.so feed in case the Instagram token ever needs re-authorization.
+- [ ] **Behold.so Feed:** Transfer login credentials for the `@gmunc_itb` Behold.so feed in case the Instagram token ever needs re-authorization.
 
 ---
 

@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
 import { useSiteContent } from '../../context/SiteContentContext';
+import { extractInstagramHandle } from '../../lib/contactLinks';
 
 export function SiteFooter() {
   const { settings } = useSiteContent();
+  const igHandle = extractInstagramHandle(settings.socialLinks.instagram);
 
   return (
     <footer className="bg-[#111114] pt-14 pb-10 text-[#e4e4e7]">
@@ -61,7 +63,7 @@ export function SiteFooter() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              @gmunc.itb
+              @{igHandle}
             </a>
             <a
               className="block py-1 text-sm text-[#e4e4e7] transition-colors hover:text-white hover:underline"

@@ -47,28 +47,40 @@ Open the **Awards Cabinet** tab (or click **Manage Cabinet** while signed in on 
 
 ---
 
-## 4. Connecting the `@gmunc.itb` Instagram Feed (Behold.so)
+## 4. Connecting the `@gmunc_itb` Instagram Feed (Behold.so)
 
-The Home Page displays the 6 latest `@gmunc.itb` posts automatically without double-posting:
+The Home Page displays the 6 latest `@gmunc_itb` posts automatically without double-posting:
 
-1. Ensure `@gmunc.itb` is set to an Instagram Business or Creator account.
-2. Sign into [Behold.so](https://behold.so/) on the free plan, connect `@gmunc.itb`, and create a **JSON Feed** (`6` posts).
+1. Ensure `@gmunc_itb` is set to an Instagram Business or Creator account.
+2. Sign into [Behold.so](https://behold.so/) on the free plan, connect `@gmunc_itb`, and create a **JSON Feed** (`6` posts).
 3. Copy the feed URL (format: `https://feeds.behold.so/<feed-id>`).
 4. In `/admin`, open **Site Details & Gateway**, paste the URL into **Instagram Behold JSON Feed URL**, and click **Save Site Details & Links**.
    - The website caches the feed at the edge for 6 hours so it stays comfortably inside Behold's free monthly request quota.
 
 ---
 
-## 5. Editing Site Details, Member Gateway & FAQs
+## 5. Editing Site Details & Member Gateway
 
 Open the **Site Details & Gateway** tab:
 
 - **Hero, Location & Contacts:** Edit the Hero title/subtitle, ITB Campus address and Google Maps URL, B2O partnership summary, public contact email, and Instagram/LinkedIn URLs, then click **Save Site Details & Links**.
-- **Active Member Gateway Links:** Add, edit, or remove quick links (Notion Executive Hub, Delegation Forms, Club Asset Repository) shown in the site footer and `/contact`.
-- **Beginner MUN FAQs:** Add, edit, or remove Q&A items and click **Save FAQ Items**.
+- **Active Member Gateway Links:** Add, edit, or remove quick links (Notion Executive Hub, Delegation Forms, Club Asset Repository) shown in the site footer.
 
 ---
 
-## 6. Signing Out
+## 6. Official Letters Queue, Signatories & Google Drive Integration (`/letters` & `/admin`)
+
+Open the **Letters & Signatories** tab (`?tab=letters`) or click a notification email link (`/letters/review?id=...`):
+
+1. **Review & Issue Official Letters:**
+   - All requests from `/letters` (`Surat Keterangan Aktif Organisasi`, `SKPI`, and `Surat Permohonan Izin Tidak Mengikuti Kegiatan`) arrive as `pending`.
+   - Clicking **Approve & Send PDF** atomically issues the next external sequence number starting from `246` (`[Num]/[RomanMonth]/EXT/GMUNC/[YEAR]`), fills the matching Google Doc template, appends any `Lampiran` rundown to Page 2+, archives the PDF flat inside your configured Google Drive folder, and emails the PDF directly to the requester via `gmunc_itb@km.itb.ac.id`.
+2. **Changing Officers, Signatures & GMUNC Stamp (No Code Needed):**
+   - Update **Secretary General Name / NIM**, **Kadiv Academics Name / NIM**, or upload transparent PNGs for their signatures and the official GMUNC stamp in **Signatories, Stamp & Google Drive Configuration**.
+   - Paste the 3 Google Doc template URLs/IDs and the flat target Google Drive folder URL/ID directly in the dashboard (or configure them as Worker secrets alongside `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REFRESH_TOKEN`).
+
+---
+
+## 7. Signing Out
 
 Always click **Sign Out** in the top-right header or dashboard bar when finishing edits on a shared device.

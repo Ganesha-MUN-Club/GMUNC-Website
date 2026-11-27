@@ -1,34 +1,24 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Plus, Save, Trash2 } from 'lucide-react';
-import type { FaqItem, SiteSettings } from '../../types/domain';
+import type { SiteSettings } from '../../types/domain';
 
 interface SiteDetailsTabProps {
   settings: SiteSettings;
-  faqs: FaqItem[];
   onSaveSettings: (next: SiteSettings) => Promise<void>;
-  onSaveFaqs: (next: FaqItem[]) => Promise<void>;
   onNotify: (type: 'success' | 'error', message: string) => void;
 }
 
 export function SiteDetailsTab({
   settings,
-  faqs,
   onSaveSettings,
-  onSaveFaqs,
   onNotify
 }: SiteDetailsTabProps) {
   const [draftSettings, setDraftSettings] = useState<SiteSettings>(settings);
-  const [draftFaqs, setDraftFaqs] = useState<FaqItem[]>(faqs);
   const [savingSettings, setSavingSettings] = useState(false);
-  const [savingFaqs, setSavingFaqs] = useState(false);
 
   useEffect(() => {
     setDraftSettings(settings);
   }, [settings]);
-
-  useEffect(() => {
-    setDraftFaqs(faqs);
-  }, [faqs]);
 
   async function handleSaveSettings(event: FormEvent) {
     event.preventDefault();
@@ -46,19 +36,6 @@ export function SiteDetailsTab({
     }
   }
 
-  async function handleSaveFaqs(event: FormEvent) {
-    event.preventDefault();
-    setSavingFaqs(true);
-    try {
-      await onSaveFaqs(draftFaqs);
-      onNotify('success', 'Beginner MUN FAQ entries saved to Firestore.');
-    } catch (err) {
-      onNotify('error', err instanceof Error ? err.message : 'Unable to save FAQs.');
-    } finally {
-      setSavingFaqs(false);
-    }
-  }
-
   function addGatewayLink() {
     if (draftSettings.memberGatewayLinks.length >= 12) return;
     setDraftSettings({
@@ -73,17 +50,6 @@ export function SiteDetailsTab({
         }
       ]
     });
-  }
-
-  function addFaqItem() {
-    setDraftFaqs([
-      ...draftFaqs,
-      {
-        id: `faq-${Date.now().toString(36)}`,
-        question: '',
-        answer: ''
-      }
-    ]);
   }
 
   return (
@@ -396,87 +362,6 @@ export function SiteDetailsTab({
           >
             <Save className="h-4 w-4" />
             {savingSettings ? 'Saving...' : 'Save Site Details & Links'}
-          </button>
-        </div>
-      </form>
-
-      {/* Beginner FAQs */}
-      <form
-        onSubmit={(e) => void handleSaveFaqs(e)}
-        className="rounded-2xl border border-border bg-white p-6"
-      >
-        <div className="mb-4 flex items-center justify-between gap-2">
-          <div>
-            <h3 className="m-0 font-serif text-xl font-medium text-ink">
-              Beginner MUN FAQs (/contact#faq)
-            </h3>
-            <p className="mt-0.5 mb-0 text-xs text-ink-muted">
-              Supports the Sanctuary pillar for incoming ITB freshmen.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={addFaqItem}
-            className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-ink hover:border-navy"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Add FAQ
-          </button>
-        </div>
-
-        <div className="space-y-3">
-          {draftFaqs.map((faq, idx) => (
-            <div key={faq.id} className="rounded-xl border border-border bg-surface p-3.5">
-              <div className="mb-2 flex items-center gap-2">
-                <input
-                  type="text"
-                  required
-                  maxLength={300}
-                  placeholder="Question..."
-                  value={faq.question}
-                  onChange={(e) => {
-                    const next = draftFaqs.map((item, i) =>
-                      i === idx ? { ...item, question: e.target.value } : item
-                    );
-                    setDraftFaqs(next);
-                  }}
-                  className="min-h-[40px] flex-1 rounded-lg border border-border bg-white px-3 text-sm font-semibold text-ink"
-                />
-                <button
-                  type="button"
-                  aria-label="Remove FAQ"
-                  onClick={() => setDraftFaqs(draftFaqs.filter((_, i) => i !== idx))}
-                  className="inline-flex h-[40px] w-[40px] items-center justify-center rounded-lg border border-border bg-white text-red-700 hover:border-red-700"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-              <textarea
-                rows={2}
-                required
-                maxLength={2000}
-                placeholder="Answer..."
-                value={faq.answer}
-                onChange={(e) => {
-                  const next = draftFaqs.map((item, i) =>
-                    i === idx ? { ...item, answer: e.target.value } : item
-                  );
-                  setDraftFaqs(next);
-                }}
-                className="w-full rounded-lg border border-border bg-white p-2.5 text-xs text-ink"
-              />
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-5 flex justify-end">
-          <button
-            type="submit"
-            disabled={savingFaqs}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] bg-navy px-5 text-sm font-semibold text-white transition hover:bg-navy-hover disabled:opacity-50"
-          >
-            <Save className="h-4 w-4" />
-            {savingFaqs ? 'Saving...' : 'Save FAQ Items'}
           </button>
         </div>
       </form>

@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { lettersRoutes } from './lettersApi';
 
 const BEHOLD_HOST = 'feeds.behold.so';
 const BEHOLD_PATH_RE = /^\/[a-zA-Z0-9_-]{4,64}$/;
@@ -227,6 +228,8 @@ app.get('/api/instagram', async (c) => {
 
   return response;
 });
+
+app.route('/api/letters', lettersRoutes);
 
 app.all('/api/*', (c) => {
   return c.json({ error: 'Not found' }, 404);

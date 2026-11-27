@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Film, Layers } from 'lucide-react';
+import { extractInstagramHandle } from '../../lib/contactLinks';
 
 export interface InstagramSectionProps {
   feedUrl?: string;
@@ -225,6 +226,7 @@ function MediaTypeCornerIcon({ mediaType }: { mediaType: InstagramMediaType }) {
 export function InstagramSection({ feedUrl, instagramProfileUrl }: InstagramSectionProps) {
   const [posts, setPosts] = useState<InstagramPost[]>(CURATED_POSTS);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
+  const igHandle = extractInstagramHandle(instagramProfileUrl);
 
   useEffect(() => {
     const trimmed = feedUrl?.trim();
@@ -249,7 +251,7 @@ export function InstagramSection({ feedUrl, instagramProfileUrl }: InstagramSect
           setBrokenImages({});
         }
       } catch {
-        // Keep curated @gmunc.itb posts seamlessly if live feed fails or aborts.
+        // Keep curated @gmunc_itb posts seamlessly if live feed fails or aborts.
       }
     }
 
@@ -262,7 +264,7 @@ export function InstagramSection({ feedUrl, instagramProfileUrl }: InstagramSect
       <div className="mx-auto max-w-[1220px] px-6">
         <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
           <h2 className="m-0 font-serif text-[28px] leading-tight font-medium text-ink md:text-[34px]">
-            Dispatches from @gmunc.itb
+            Dispatches from @{igHandle}
           </h2>
           <a
             href={instagramProfileUrl}
@@ -270,7 +272,7 @@ export function InstagramSection({ feedUrl, instagramProfileUrl }: InstagramSect
             rel="noopener noreferrer"
             className="text-sm font-semibold text-navy transition-colors hover:text-navy-hover hover:underline"
           >
-            Follow @gmunc.itb &rarr;
+            Follow @{igHandle} &rarr;
           </a>
         </div>
 

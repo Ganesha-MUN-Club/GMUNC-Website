@@ -104,9 +104,9 @@ To ensure the expanding feature set remains true to the original institutional b
    - Floating opening title (`Ganesha Model United Nations Club` with `ITB` directly underneath) turns translucent on cursor hover (`pointer-events: none` so the cursor passes through to trigger the adjacent-area placard wave).
 2. **Section 2 — Current Administration (`2026/2027` — Variant B Side-by-Side Split):**
    - High-resolution cabinet group portrait (stored on Firebase Spark via `site_media/cabinet_current`) alongside dynamic tenure label (`2026 / 2027 ADMINISTRATION`), mission summary, and the three pillars (Sanctuary, Substance, Agility). Uses `ITB` abbreviated.
-3. **Section 3 — Latest from `@gmunc.itb` (Option C Compact Single-Row Instagram Strip):**
+3. **Section 3 — Latest from `@gmunc_itb` (Option C Compact Single-Row Instagram Strip):**
    - Positioned directly after the Administration section (`Hero -> Administration -> Instagram -> Awards Carousel -> Location`, with layout order remaining flexible).
-   - Displays the 6 latest synced `@gmunc.itb` posts in a compact single-row horizontal strip without invented category labels or custom titles—showing each post's media visual, compact ~3-line original Instagram caption (`11–12px`), and direct click-through link to the post on Instagram.
+   - Displays the 6 latest synced `@gmunc_itb` posts in a compact single-row horizontal strip without invented category labels or custom titles—showing each post's media visual, compact ~3-line original Instagram caption (`11–12px`), and direct click-through link to the post on Instagram.
    - Powered by **Integration 1 (Behold.so Free JSON Feed + Cloudflare Worker 6-hour cache)** with **Integration 2 (Direct Meta Instagram Graph API + Worker Cron refresh)** retained as a backup.
 4. **Section 4 — Compact Shifting Awards Carousel (All Database Records):**
    - Vertically compact band showcasing **all awards** stored in Cloud Firestore as slimmer **Boilerplate MUN Award Certificates** (Full Name, centered prominent Award Rank, Country/Role in Council, MUN Conference, `GMUNC ITB` + Year footer).
@@ -118,10 +118,9 @@ To ensure the expanding feature set remains true to the original institutional b
 
 ### 5.3 Dedicated Secondary Pages
 - **`/awards` — Awards Archive (v1):** Complete filterable directory of GMUNC delegation achievements (filter by Year, Conference, Award Category/Tier; keyword search).
-- **`/contact` — Contact, Partnerships, FAQ & Member Hub (v1):**
-  - Direct contact channels & B2O Sponsorship/CSR alignment summary + inquiry section.
-  - Beginner-friendly **MUN & Bridging FAQ** accordion (serving Pillar 1: Sanctuary).
-  - **Active Member Directory Gateway** routing members to Notion, Google Forms, and asset repositories.
+- **`/contact` — Contact & Partnerships Outreach Portal (Phase 4):**
+  - Option A Two-Channel Split prioritizing direct external outreach via Email (`gmunc_itb@km.itb.ac.id`) and Instagram (`@gmunc_itb`) with both handles always shown on a single line before redirecting visitors to Gmail compose or Instagram Direct DM.
+  - Secondary horizontal strip linking Secretariat location and LinkedIn profile (outreach channels only).
 - **`/admin` — Protected Admin Dashboard (v1 + Phase 4 Queue):** Single-account authenticated CMS console (`gmunc_itb@km.itb.ac.id`).
 - **`/letters` — Letter Request Portal (Phase 4):** Step-based template selector, dynamic input form, live summary preview, Cloudflare Turnstile verification, and confirmation receipt.
 - **`/letters/review` — Secretary Approval Screen (Phase 4):** Signed token verification view allowing the Secretary to inspect the request and explicitly click **Approve & Send PDF** or **Reject with Reason**.
@@ -132,7 +131,7 @@ To ensure the expanding feature set remains true to the original institutional b
 ## 6. Functional Requirements
 
 ### FR-1: Public Landing Page & Responsive Rendering
-- **FR-1.1:** Landing page currently renders sections in the order: `Hero` -> `Current Administration (2026/2027)` -> `Latest from @gmunc.itb (Instagram)` -> `Awards Carousel` -> `Location` -> `Footer` *(order remains flexible for future adjustments)*.
+- **FR-1.1:** Landing page currently renders sections in the order: `Hero` -> `Current Administration (2026/2027)` -> `Latest from @gmunc_itb (Instagram)` -> `Awards Carousel` -> `Location` -> `Footer` *(order remains flexible for future adjustments)*.
 - **FR-1.2:** Administration photo, tenure label, bio details, awards, FAQs, and location metadata must hydrate dynamically from Cloud Firestore Spark documents using static defaults as instant fallback if Firestore is momentarily unreachable.
 - **FR-1.3:** All pages must adapt cleanly across mobile (`360px`), tablet (`768px`), and desktop (`1280px+`) without horizontal overflow (`scrollWidth <= innerWidth`).
 
@@ -142,21 +141,21 @@ To ensure the expanding feature set remains true to the original institutional b
 - **FR-2.3:** Frame the Hero at a compact scroll-guiding height (`~63vh`, max `565px` desktop) so Section 2 peeks cleanly into view at the bottom of the screen. Float the opening title (`Ganesha Model United Nations Club` / `ITB`) over the backdrop at rest and fade it cleanly to translucent when the cursor explores the chamber. Respect `prefers-reduced-motion: reduce`.
 
 ### FR-3: Dedicated Awards Cabinet & Auto-Filled Boilerplate Certificates (`/awards`)
-- **FR-3.1:** Display all awards stored in Firestore `awards` collection inside an architectural **Option C Modular Cubby Vitrine**, ordered newest-first by `eventDate` / `year` (top-left slot flowing left-to-right across rows, procedurally expanding as new certificates are published or older historical records auto-sort into place). Desktop scales up to 6 compact certificates per row (`2` per row on mobile `>= 360px`).
+- **FR-3.1:** Display all awards stored in Firestore `awards` collection inside an architectural **Option C Modular Cubby Vitrine**, ordered newest-first by `eventDate` / `year` (top-left slot flowing left-to-right across rows, procedurally expanding as new certificates are published or older historical records auto-sort into place). Desktop displays `4` enlarged certificates per row (`3` on tablet `sm`/`md`, `2` per row on mobile `>= 360px`).
 - **FR-3.2:** Provide client-side free-text search across delegate, award rank, country/role, council, and conference names (without displaying National/International distinctions or month/year badges publicly).
 - **FR-3.3:** `/awards` acts as the canonical archive updated via `/admin?tab=awards`, while the compact continuously left-shifting Home Page carousel syncs directly from `/awards` (newest first at left).
 - **FR-3.4 (Boilerplate MUN Award Certificate Rendering):** Every award entry automatically populates a compact institutional **Boilerplate MUN Award Certificate** using structured Firestore fields—**Full Name** (`fullName` / `delegates`), **Award Rank** (`awardTitle`, centered directly beneath Full Name), **Country or Role in Council** (`countryOrRole`), **Council** (`council`, rendered directly on the certificate sheet), and **MUN Conference** (`conference`) inside monochrome paper (`#FFFFFF`), Collar Cream (`#FCFBF8`) inner mat, and Midnight Navy (`#14234A`) borders with the GMUNC crest seal (no `GMUNC ITB` or year footer bar).
 
-### FR-3B: Auto-Syncing Instagram Feed (`@gmunc.itb` — Planned Phase 3 Integration)
-- **FR-3B.1 (Primary Architecture — Behold.so JSON + Worker Edge Cache):** Connect `@gmunc.itb` (switched to a free Business/Creator account) to a Behold.so free feed (`6` latest posts, zero card required). Store the JSON feed URL in `/admin` (`site_settings/general`) and proxy it through `GET /api/instagram` on Cloudflare Workers with a 6-hour edge cache TTL (`~120` requests/month total, staying safely inside Behold's `1,200/month` free cap) so the team never publishes content twice.
-- **FR-3B.2 (Option C Direct Strip Rendering):** Render as a compact horizontal row without artificial category labels or invented titles—showing each post's thumbnail (with subtle Reel/Carousel indicator), date, and compact small-font text (~3 lines of the original Instagram caption, `line-clamp-3`). Clicking any post opens its original `@gmunc.itb` Instagram URL directly (`target="_blank" rel="noopener noreferrer"`).
+### FR-3B: Auto-Syncing Instagram Feed (`@gmunc_itb` — Planned Phase 3 Integration)
+- **FR-3B.1 (Primary Architecture — Behold.so JSON + Worker Edge Cache):** Connect `@gmunc_itb` (switched to a free Business/Creator account) to a Behold.so free feed (`6` latest posts, zero card required). Store the JSON feed URL in `/admin` (`site_settings/general`) and proxy it through `GET /api/instagram` on Cloudflare Workers with a 6-hour edge cache TTL (`~120` requests/month total, staying safely inside Behold's `1,200/month` free cap) so the team never publishes content twice.
+- **FR-3B.2 (Option C Direct Strip Rendering):** Render as a compact horizontal row without artificial category labels or invented titles—showing each post's thumbnail (with subtle Reel/Carousel indicator), date, and compact small-font text (~3 lines of the original Instagram caption, `line-clamp-3`). Clicking any post opens its original `@gmunc_itb` Instagram URL directly (`target="_blank" rel="noopener noreferrer"`).
 - **FR-3B.3 (Backup Architecture — Direct Meta Graph API):** Retain direct Meta Instagram Graph API + Cloudflare Worker Cron token auto-refresh (`60`-day long-lived tokens) as a documented fallback if third-party free JSON tier limits change.
 
-### FR-4: Contact, B2O, Beginner FAQ & Active Member Gateway (`/contact`)
-- **FR-4.1:** Display official GMUNC contact channels (club email, Instagram, LinkedIn, campus address) editable from `/admin`.
-- **FR-4.2:** Provide dedicated B2O Corporate Sponsorship & NGO/Partner alignment info with a clear partnership contact action.
-- **FR-4.3:** Provide an expandable Beginner FAQ accordion explaining how newcomers with zero experience can join via Bridging.
-- **FR-4.4:** Provide structured quick-link cards for Active Members routing to Notion Executive Hub, Google Forms, and club asset repositories (URLs editable via `/admin`).
+### FR-4: Contact & Partnerships Direct Outreach (`/contact`)
+- **FR-4.1 (Option A Two-Channel Split):** Display two architectural hairline panels showcasing the club email (`gmunc_itb@km.itb.ac.id`) and Instagram (`@gmunc_itb`) on **strictly 1 single line** (`whitespace-nowrap` with fluid typography across all viewports) so partners always see exact credentials before leaving the site.
+- **FR-4.2 (Direct Gmail & Mailto Actions):** Primary email button links directly to Gmail Web Compose (`https://mail.google.com/mail/?view=cm&fs=1&to=gmunc_itb%40km.itb.ac.id`) alongside a one-click `Copy address` button and `Other mail app` (`mailto:`) link.
+- **FR-4.3 (Direct Instagram DM & Profile Fallback):** Primary Instagram button opens Direct DM (`https://ig.me/m/gmunc_itb`) alongside a one-click `Copy handle` button and `View profile` (`https://www.instagram.com/gmunc_itb/`) fallback link.
+- **FR-4.4 (Secondary Outreach Strip):** Display only Secretariat map link and LinkedIn below the split (outreach channels only).
 
 ### FR-5: Single-Account Google Workspace Admin Authentication (`gmunc_itb@km.itb.ac.id`)
 - **FR-5.1:** Clicking the top-right `Admin Login` button opens `/admin` and initiates standard Firebase Google Sign-In (`GoogleAuthProvider` with `prompt: 'select_account'`), backed by the confirmed Google Workspace account `gmunc_itb@km.itb.ac.id`.
@@ -378,7 +377,7 @@ Using **Cloudflare R2** instead of Firebase Storage eliminates Firebase billing 
 ### Phase 3: Whole-System Audit — Full UI Revamp, Diorama Upgrade & Backend Sweep
 - **Frontend UI Revamp & Instagram Launch:**
   - Execute the chosen Phase 3 UI revamp direction across all routes (`unslop`, `design-taste-frontend`, `impeccable`, `ui-ux-pro-max`) and upgrade the Hero council diorama visuals (`diorama` / `diorama-worlds`).
-  - Build `@gmunc.itb` **Option C** compact single-row Instagram strip directly after Administration (3-line original caption, no category tags/titles, direct link to original IG post).
+  - Build `@gmunc_itb` **Option C** compact single-row Instagram strip directly after Administration (3-line original caption, no category tags/titles, direct link to original IG post).
 - **Backend, Security & Performance Sweep:**
   - Whole-repo quality audit (`ponytail-audit`, `workers-best-practices`, `firebase-security-rules-auditor`, `web-perf`).
   - Add Hono Worker `GET /api/instagram` edge proxy (6h cache TTL, schema sanitization, safe error handling).
@@ -426,8 +425,8 @@ Using **Cloudflare R2** instead of Firebase Storage eliminates Firebase billing 
 | **Tech Stack** | **React + TypeScript + Vite + Tailwind CSS** + **Hono** on Cloudflare Workers |
 | **Admin Auth & Email** | **`gmunc_itb@km.itb.ac.id`** (confirmed **Google Workspace** -> standard Firebase `GoogleAuthProvider` + Google account deletion/sign-out lock) |
 | **Database & Storage (Option A)** | **100% Firebase Spark Free Tier** (`STANDARD` Firestore in `asia-southeast2`, zero credit card / no Cloudflare R2 / no Blaze; cabinet photos auto-compressed in-browser to WebP `<= 480 KB`) |
-| **Instagram Feed (`@gmunc.itb`)** | Placed after Administration section as **Option C Compact Single Row** (small 3-line original caption, no invented category tags/titles, direct link to IG post); **Primary:** Behold.so Free JSON + Worker 6h cache; **Backup:** Direct Meta Graph API |
-| **Awards Format** | Canonical `/awards` **Option C Modular Cubby Vitrine** (`6`/row desktop -> `2`/row mobile, chronological newest top-left) synced to the compact left-shifting Home Page carousel; compact **Boilerplate MUN Award Certificates** include Full Name, centered Award Rank, Country/Role, **Council on card**, and MUN Conference (zero certificate footer, zero National/International labels, and Month/Year strictly admin-only for sorting) |
+| **Instagram Feed (`@gmunc_itb`)** | Placed after Administration section as **Option C Compact Single Row** (small 3-line original caption, no invented category tags/titles, direct link to IG post); **Primary:** Behold.so Free JSON + Worker 6h cache; **Backup:** Direct Meta Graph API |
+| **Awards Format** | Canonical `/awards` **Option C Modular Cubby Vitrine** (`4`/row desktop -> `3`/row tablet -> `2`/row mobile, chronological newest top-left) synced to the left-shifting Home Page carousel; enlarged **Boilerplate MUN Award Certificates** include Full Name, centered Award Rank, Country/Role, **Council on card**, and **2-line wrapping MUN Conference** (zero certificate footer, zero National/International labels, and Month/Year strictly admin-only for sorting) |
 | ***Status Quo* Timing** | Deferred to **Phase 5 (Final Phase)** until integration structure is decided *(Phase 3 = Whole-System Audit: full UI revamp + hero diorama upgrade + backend/security/perf sweep)* |
 
 ### Received Assets & Remaining Items
@@ -438,7 +437,7 @@ Using **Cloudflare R2** instead of Firebase Storage eliminates Firebase billing 
 2. **Implemented in Phases 1–2 (`gmunc-website`):**
    - Live Variant B public hub + compact shifting awards carousel + `/admin` Google Workspace CMS + Firebase Spark Firestore (`asia-southeast2`) + `gmunc.gmunc-itb.workers.dev`.
 3. **Upcoming Content & Configuration Inputs:**
-   - Behold.so JSON feed URL from `@gmunc.itb` *(Business/Creator account)* for the Instagram section in Phase 3.
+   - Behold.so JSON feed URL from `@gmunc_itb` *(Business/Creator account)* for the Instagram section in Phase 3.
    - Exact ITB secretariat address / Google Maps link and Active Member Gateway URLs (editable directly in `/admin`).
 4. *(Later — Before Phase 4)* Supply the 3–4 exact letter templates, reference numbering rules, letterhead file, and authorized signature/stamp assets.
 5. *(Final — Before Phase 5)* Decide the editorial format and integration approach for *GMUNC Status Quo* *(candidate Firebase project `status-quo-1be9b` observed)*.
@@ -453,8 +452,10 @@ Using **Cloudflare R2** instead of Firebase Storage eliminates Firebase billing 
 | **v1.1–v1.3** | 2026-11-24 | Locked React + TypeScript + Vite + Tailwind + Hono stack; adopted Variant B gallery layout; confirmed `gmunc_itb@km.itb.ac.id` Google Workspace SSO; added **Boilerplate MUN Award Certificates** (centered prominent rank + Country/Role); enlarged header logo with luminous shine; removed top Bridging banner; enforced strict `ITB` abbreviation outside Location; deferred *Status Quo* to Phase 5 and Letter Request Automation to Phase 4. |
 | **v1.4** | 2026-11-25 | Replaced early 2D illustration with **`diorama` skill (`diorama.js`)** Chair's-POV 3-tier council chamber (`gmunc-chamber-pov`) featuring uniform navy half-zip delegates and adjacent-area proximity placard waves inside a compact (`~63vh`) hero. Archived Phase 0 prototypes (`prototypes/phase-0`) and scaffolded Phase 1 on `main`. |
 | **v1.5** | 2026-11-25–26 | **Option A Storage Pivot:** Moved from Cloudflare R2 to **100% Firebase Spark Free Tier** (`STANDARD` Firestore `asia-southeast2`, zero credit card, browser-side `<= 480 KB` WebP cabinet photo compression). Converted Home Page Section 3 into a vertically compact, continuously **left-shifting carousel** of all database awards (newest at left). Completed Phase 2 live Admin CMS, hardened single-account login (`deleteUser` + `signOut`), and provisioned Firebase Auth/Firestore rules (`gmunc-website`). |
-| **v1.6** | 2026-11-27 | Added auto-syncing **`@gmunc.itb` Instagram feed** after the Administration section (layout order kept flexible; **Primary:** Behold.so Free JSON + Cloudflare Worker 6h cache; **Backup:** Direct Meta Instagram Graph API + Cron refresh). Added this Changelog and logged Phase 3 UI visual polish sweep + hero diorama visual upgrade. |
+| **v1.6** | 2026-11-27 | Added auto-syncing **`@gmunc_itb` Instagram feed** after the Administration section (layout order kept flexible; **Primary:** Behold.so Free JSON + Cloudflare Worker 6h cache; **Backup:** Direct Meta Instagram Graph API + Cron refresh). Added this Changelog and logged Phase 3 UI visual polish sweep + hero diorama visual upgrade. |
 | **v1.7** | 2026-11-27 | Locked Instagram **Option C** compact horizontal strip (small 3-line original caption, no category tags or custom titles, direct click-through to original Instagram post). Expanded Phase 3 into a **Whole-System Audit** pairing full UI revamp (`phase3-ui-revamp-mockups.html`) and Hero diorama upgrade with a comprehensive backend, security, code-splitting, and performance sweep. |
 | **v1.8** | 2026-11-27 | Completed Phase 3 Whole-System Audit: applied the **Refined Option 2 Monochrome-Editorial** aesthetic (`#FFFFFF` / `#F7F7F8` surfaces, restrained `#14234A` accents, `1px` architectural hairlines, de-carded layout); zoomed and enriched the Hero diorama with an integrated `/brand/gmunc-logo.png` crest seal and de-carded floating typography; launched the dedicated `/about` page (institutional statement, Three Pillars, crest breakdown, `/images/gmunc-halfzip.png` jacket showcase, and cabinet portrait); removed UI status indicators, eyebrow dots, record counts, and HUD instruction pills; simplified `/awards`, `/contact`, and `/letters` into clean monochrome-editorial placeholders pending Phase 4/5; shipped `GET /api/instagram` proxy, bundle code-splitting, `docs/ADMIN_GUIDE.md`, and `docs/HANDOVER.md`. |
 | **v1.9** | 2026-11-27 | Phase 4 Step 1 (`/awards`): Implemented **Option C Modular Cubby Vitrine** display cabinet (`6`/row wide desktop down to `2`/row mobile) ordered chronologically newest-first at top-left, with smaller Boilerplate MUN Certificates incorporating `Council` inside the card, removing `GMUNC ITB` / year footers and National/International labels, converting Admin Conference Month & Year into a pure sorting input, and making `/awards` the canonical archive synced directly to the Home Page carousel. |
 | **v1.10** | 2026-11-27 | Moved award records **exclusively to Firebase Firestore** (removed hardcoded starter/batch arrays from source control/GitHub, `DEFAULT_AWARDS = []`); added zero-dependency complete database **`.csv` / `.xlsx` export & batch import** in `/admin` plus live fuzzy duplicate/similarity warnings (matching delegate name, council, and date) with admin override control. |
+| **v1.11** | 2026-11-27 | Revised certificate sizing (`4`/row desktop, `3`/row tablet, `2`/row mobile; `268px` Home carousel width) and enabled clean multi-line wrapping (`line-clamp-2 text-balance`) so long MUN competition names, delegate names, and award ranks fit without single-line truncation. |
+| **v1.12** | 2026-11-27 | Built `/contact` **Option A Two-Channel Split** focused strictly on outreach channels with single-line handles, direct Gmail compose (`mail.google.com/?view=cm&to=...`) + `mailto:` fallback, and direct Instagram DM (`ig.me/m/gmunc_itb`) + profile fallback; migrated all `@gmunc.itb` references across UI, settings hydration, and docs to **`@gmunc_itb`**. |

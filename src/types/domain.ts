@@ -81,3 +81,73 @@ export interface SiteContentSnapshot {
   source: 'firestore' | 'defaults';
   hasFirestoreDocs: boolean;
 }
+
+export type LetterType = 'aktif' | 'skpi' | 'izin';
+export type LetterStatus = 'pending' | 'approved' | 'rejected';
+
+export interface LetterSettingsConfig {
+  secgenName: string;
+  secgenNim: string;
+  kadivAcadsName: string;
+  kadivAcadsNim: string;
+  secgenSignatureMediaId: string;
+  kadivAcadsSignatureMediaId: string;
+  stampMediaId: string;
+  templateDocIdAktif: string;
+  templateDocIdSkpi: string;
+  templateDocIdIzin: string;
+  driveFolderId: string;
+  lastIssuedNumberFloor: number;
+  updatedAt?: number;
+}
+
+export interface LetterRequest {
+  id: string;
+  letterType: LetterType;
+  status: LetterStatus;
+  requesterEmail: string;
+  nama: string;
+  nim: string;
+  fakultas: string;
+  programStudi: string;
+  roles: string[];
+  tujuanSurat: string;
+  namaKompetisi: string;
+  tanggalKompetisi: string;
+  namaKegiatanIzin: string;
+  tanggalKegiatanIzin: string;
+  attachmentCount: number;
+  attachmentMimeType: string;
+  attachmentFileName: string;
+  letterNumber: string;
+  driveFileId: string;
+  driveWebViewLink: string;
+  rejectionReason: string;
+  createdAt: number;
+  updatedAt: number;
+  approvedAt?: number;
+  rejectedAt?: number;
+}
+
+export interface LetterAttachmentInput {
+  fileName: string;
+  mimeType: 'application/pdf' | 'image/png' | 'image/jpeg';
+  base64Data: string;
+}
+
+export interface LetterSubmissionInput {
+  letterType: LetterType;
+  requesterEmail: string;
+  nama: string;
+  nim: string;
+  fakultas: string;
+  programStudi: string;
+  roles: string[];
+  tujuanSurat: string;
+  namaKompetisi: string;
+  tanggalKompetisi: string;
+  namaKegiatanIzin: string;
+  tanggalKegiatanIzin: string;
+  attachment?: LetterAttachmentInput | null;
+  turnstileToken?: string;
+}

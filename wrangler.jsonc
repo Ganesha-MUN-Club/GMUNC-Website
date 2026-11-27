@@ -9,7 +9,8 @@
     "run_worker_first": ["/api/*"]
   },
   "vars": {
-    "ADMIN_EMAIL": "gmunc_itb@km.itb.ac.id"
+    "ADMIN_EMAIL": "gmunc_itb@km.itb.ac.id",
+    "FIREBASE_PROJECT_ID": "gmunc-website"
   },
   "observability": {
     "enabled": true,

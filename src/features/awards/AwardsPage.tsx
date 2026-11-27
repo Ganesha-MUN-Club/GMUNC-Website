@@ -97,13 +97,13 @@ export function AwardsPage() {
             />
 
             <div
-              className="-mr-px -mb-px grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
+              className="-mr-px -mb-px grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"
               aria-label="GMUNC ITB award certificates display cabinet"
             >
               {visibleAwards.map((award) => (
                 <div
                   key={award.id}
-                  className="border-r border-b-[2px] border-r-border border-b-navy/15 bg-[#F7F7F8]/80 p-1.5 shadow-[inset_0_2px_5px_rgba(20,35,74,0.035)] transition-colors hover:bg-white sm:p-2.5"
+                  className="border-r border-b-[2px] border-r-border border-b-navy/15 bg-[#F7F7F8]/80 p-1.5 shadow-[inset_0_2px_5px_rgba(20,35,74,0.035)] transition-colors hover:bg-white sm:p-3"
                 >
                   <button
                     type="button"

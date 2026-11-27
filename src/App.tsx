@@ -17,6 +17,9 @@ const ContactPage = lazy(() =>
 const LettersPage = lazy(() =>
   import('./features/letters/LettersPage').then((mod) => ({ default: mod.LettersPage }))
 );
+const LetterReviewPage = lazy(() =>
+  import('./features/letters/LetterReviewPage').then((mod) => ({ default: mod.LetterReviewPage }))
+);
 const AdminPage = lazy(() =>
   import('./features/admin/AdminPage').then((mod) => ({ default: mod.AdminPage }))
 );
@@ -42,6 +45,7 @@ export function App() {
                 <Route path="/awards" element={<AwardsPage />} />
                 <Route path="/contact" element={<ContactPage />} />
                 <Route path="/letters" element={<LettersPage />} />
+                <Route path="/letters/review" element={<LetterReviewPage />} />
                 <Route path="/admin" element={<AdminPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>

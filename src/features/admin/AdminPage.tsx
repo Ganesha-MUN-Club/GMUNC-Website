@@ -4,6 +4,7 @@ import {
   Award as AwardIcon,
   CheckCircle2,
   Database,
+  FileText,
   Globe,
   LogOut,
   ShieldAlert,
@@ -15,9 +16,10 @@ import { useSiteContent } from '../../context/SiteContentContext';
 import { ADMIN_EMAIL } from '../../lib/firebase';
 import { AdministrationEditorTab } from './AdministrationEditorTab';
 import { AwardsManagerTab } from './AwardsManagerTab';
+import { LettersManagerTab } from './LettersManagerTab';
 import { SiteDetailsTab } from './SiteDetailsTab';
 
-type AdminTab = 'administration' | 'awards' | 'site';
+type AdminTab = 'administration' | 'awards' | 'letters' | 'site';
 
 export function AdminPage() {
   const { configured, loading: authLoading, user, isAdmin, authError, signInWithGoogle, signOutAdmin } =
@@ -26,7 +28,6 @@ export function AdminPage() {
     settings,
     administration,
     awards,
-    faqs,
     hasFirestoreDocs,
     syncError,
     updateAdministration,
@@ -36,21 +37,27 @@ export function AdminPage() {
     removeAward,
     importAwardsBatch,
     updateSiteSettings,
-    updateFaqs,
     initializeFirestoreDefaults
   } = useSiteContent();
 
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = searchParams.get('tab');
   const [activeTab, setActiveTab] = useState<AdminTab>(
-    initialTab === 'awards' || initialTab === 'site' ? initialTab : 'administration'
+    initialTab === 'awards' || initialTab === 'letters' || initialTab === 'site'
+      ? initialTab
+      : 'administration'
   );
   const [seeding, setSeeding] = useState(false);
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   useEffect(() => {
     const param = searchParams.get('tab');
-    if (param === 'awards' || param === 'site' || param === 'administration') {
+    if (
+      param === 'awards' ||
+      param === 'letters' ||
+      param === 'site' ||
+      param === 'administration'
+    ) {
       setActiveTab(param);
     }
   }, [searchParams]);
@@ -281,6 +288,21 @@ export function AdminPage() {
           <button
             type="button"
             role="tab"
+            aria-selected={activeTab === 'letters'}
+            onClick={() => selectTab('letters')}
+            className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition ${
+              activeTab === 'letters'
+                ? 'border-navy bg-navy text-cream'
+                : 'border-border bg-white text-ink-muted hover:border-navy hover:text-navy'
+            }`}
+          >
+            <FileText className="h-4 w-4" />
+            Letters &amp; Signatories
+          </button>
+
+          <button
+            type="button"
+            role="tab"
             aria-selected={activeTab === 'site'}
             onClick={() => selectTab('site')}
             className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition ${
@@ -314,12 +336,12 @@ export function AdminPage() {
           />
         )}
 
+        {activeTab === 'letters' && <LettersManagerTab onNotify={notify} />}
+
         {activeTab === 'site' && (
           <SiteDetailsTab
             settings={settings}
-            faqs={faqs}
             onSaveSettings={updateSiteSettings}
-            onSaveFaqs={updateFaqs}
             onNotify={notify}
           />
         )}
