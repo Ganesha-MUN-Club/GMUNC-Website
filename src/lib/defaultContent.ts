@@ -68,92 +68,11 @@ export const DEFAULT_ADMINISTRATION: CabinetProfile = {
   ]
 };
 
-export const DEFAULT_AWARDS: Award[] = [
-  {
-    id: 'worldmun-2026-alya',
-    fullName: 'Alya Rahmawati',
-    delegates: ['Alya Rahmawati'],
-    awardTitle: 'Best Delegate',
-    countryOrRole: 'Delegate of Japan',
-    conference: 'Harvard WorldMUN 2026',
-    year: 2026,
-    eventDate: '2026-03',
-    council: 'DISEC • General Assembly',
-    scope: 'International',
-    featured: true,
-    orderWeight: 1
-  },
-  {
-    id: 'indomun-2026-raka-nadia',
-    fullName: 'Raka Pratama & Nadia Kusuma',
-    delegates: ['Raka Pratama', 'Nadia Kusuma'],
-    awardTitle: 'Outstanding Delegate',
-    countryOrRole: 'Delegates of France',
-    conference: 'Indonesia MUN 2026',
-    year: 2026,
-    eventDate: '2026-02',
-    council: 'UN Security Council',
-    scope: 'National',
-    featured: true,
-    orderWeight: 2
-  },
-  {
-    id: 'smun-2025-bagas',
-    fullName: 'Bagas Wijaya',
-    delegates: ['Bagas Wijaya'],
-    awardTitle: 'Honorable Mention',
-    countryOrRole: 'Delegate of Germany',
-    conference: 'Singapore MUN 2025',
-    year: 2025,
-    eventDate: '2025-06',
-    council: 'ECOSOC',
-    scope: 'International',
-    featured: true,
-    orderWeight: 3
-  },
-  {
-    id: 'apmun-2025-clarissa',
-    fullName: 'Clarissa Tan',
-    delegates: ['Clarissa Tan'],
-    awardTitle: 'Best Position Paper',
-    countryOrRole: 'Delegate of Switzerland',
-    conference: 'Asia-Pacific MUN 2025',
-    year: 2025,
-    eventDate: '2025-10',
-    council: 'UNHRC',
-    scope: 'International',
-    featured: false,
-    orderWeight: 4
-  },
-  {
-    id: 'padmun-2025-dimas',
-    fullName: 'Dimas Nugroho',
-    delegates: ['Dimas Nugroho'],
-    awardTitle: 'Verbal Commendation',
-    countryOrRole: 'Delegate of Brazil',
-    conference: 'Padjadjaran MUN 2025',
-    year: 2025,
-    eventDate: '2025-04',
-    council: 'UNDP',
-    scope: 'National',
-    featured: false,
-    orderWeight: 5
-  },
-  {
-    id: 'jmun-2024-delegation',
-    fullName: 'GMUNC ITB Delegation',
-    delegates: ['GMUNC ITB Delegation'],
-    awardTitle: 'Best Delegation',
-    countryOrRole: 'Head Delegation Team',
-    conference: 'Jakarta MUN 2024',
-    year: 2024,
-    eventDate: '2024-09',
-    council: 'Joint Delegation',
-    scope: 'National',
-    featured: false,
-    orderWeight: 6
-  }
-];
+/**
+ * Intentionally empty: verified GMUNC ITB awards are stored exclusively in Firebase Firestore,
+ * never hardcoded into source code or pushed to GitHub.
+ */
+export const DEFAULT_AWARDS: Award[] = [];
 
 export const DEFAULT_FAQS: FaqItem[] = [
   {

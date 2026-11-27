@@ -24,10 +24,36 @@ import type {
   SiteSettings
 } from '../types/domain';
 
+export function normalizeAwardEventDate(
+  eventDate: string,
+  fallbackYear?: number
+): { eventDate: string; year: number } {
+  const trimmed = (eventDate ?? '').trim();
+  const match = /^(\d{4})-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?$/.exec(trimmed);
+  if (match) {
+    const parsedYear = Number(match[1]);
+    const clampedYear = Math.min(2100, Math.max(2000, parsedYear));
+    return {
+      eventDate: match[3] ? `${clampedYear}-${match[2]}-${match[3]}` : `${clampedYear}-${match[2]}`,
+      year: clampedYear
+    };
+  }
+  const rawFallback = Number.isFinite(fallbackYear)
+    ? Math.trunc(Number(fallbackYear))
+    : new Date().getFullYear();
+  const clampedFallback = Math.min(2100, Math.max(2000, rawFallback));
+  return {
+    eventDate: `${clampedFallback}-01`,
+    year: clampedFallback
+  };
+}
+
 export function sortAwardsNewestFirst(awards: Award[]): Award[] {
   return [...awards].sort((a, b) => {
-    if (b.year !== a.year) return b.year - a.year;
-    const dateCompare = (b.eventDate || '').localeCompare(a.eventDate || '');
+    const normA = normalizeAwardEventDate(a.eventDate, a.year);
+    const normB = normalizeAwardEventDate(b.eventDate, b.year);
+    if (normB.year !== normA.year) return normB.year - normA.year;
+    const dateCompare = normB.eventDate.localeCompare(normA.eventDate);
     if (dateCompare !== 0) return dateCompare;
     const createdDiff = (b.createdAt ?? 0) - (a.createdAt ?? 0);
     if (createdDiff !== 0) return createdDiff;
@@ -47,12 +73,6 @@ export function getAwards(): Award[] {
   return sortAwardsNewestFirst(DEFAULT_AWARDS);
 }
 
-export function getFeaturedAwards(limit = 3): Award[] {
-  return getAwards()
-    .filter((award) => award.featured)
-    .slice(0, limit);
-}
-
 export function getFaqItems(): FaqItem[] {
   return DEFAULT_FAQS;
 }
@@ -62,12 +82,6 @@ export function filterAwards(awards: Award[], criteria: AwardFilterCriteria): Aw
   const rank = criteria.rank && criteria.rank !== 'ALL' ? criteria.rank.toLowerCase() : '';
 
   return awards.filter((award) => {
-    if (criteria.year && criteria.year !== 'ALL' && award.year !== criteria.year) {
-      return false;
-    }
-    if (criteria.scope && criteria.scope !== 'ALL' && award.scope !== criteria.scope) {
-      return false;
-    }
     if (rank && award.awardTitle.toLowerCase() !== rank) {
       return false;
     }
@@ -79,9 +93,8 @@ export function filterAwards(awards: Award[], criteria: AwardFilterCriteria): Aw
       award.fullName,
       award.awardTitle,
       award.countryOrRole,
-      award.conference,
       award.council,
-      String(award.year)
+      award.conference
     ]
       .join(' ')
       .toLowerCase();
@@ -104,17 +117,16 @@ export function sanitizeDocId(raw: string, fallbackPrefix: string): string {
 
 function serializeAwardPayload(award: Award, now: number) {
   const cleanDelegates = award.delegates.map((d) => d.trim()).filter(Boolean);
+  const { eventDate, year } = normalizeAwardEventDate(award.eventDate, award.year);
   return {
     fullName: award.fullName.trim().slice(0, 160),
     delegates: (cleanDelegates.length > 0 ? cleanDelegates : [award.fullName.trim()]).slice(0, 10),
     awardTitle: award.awardTitle.trim().slice(0, 100),
     countryOrRole: award.countryOrRole.trim().slice(0, 120),
-    conference: award.conference.trim().slice(0, 160),
-    year: Math.trunc(Number(award.year) || new Date().getFullYear()),
-    eventDate: (award.eventDate || `${award.year}-01`).trim().slice(0, 20),
     council: award.council.trim().slice(0, 160),
-    scope: award.scope === 'National' ? 'National' : 'International',
-    featured: Boolean(award.featured),
+    conference: award.conference.trim().slice(0, 160),
+    year,
+    eventDate: eventDate.slice(0, 20),
     orderWeight: Number.isFinite(award.orderWeight) ? award.orderWeight : 10,
     createdAt: typeof award.createdAt === 'number' ? award.createdAt : now,
     updatedAt: now
@@ -187,8 +199,7 @@ export function hydrateSiteSettings(data: Partial<SiteSettings>): SiteSettings {
 
 /**
  * Hydrates public website content from Cloud Firestore (Spark Free Tier).
- * Resolves `site_media/cabinet_current` when the cabinet portrait is stored in Firestore,
- * and falls back cleanly to verified evergreen defaults for any unseeded collection.
+ * Awards are read exclusively from the Firestore `awards` collection.
  */
 export async function fetchSiteContentFromFirestore(): Promise<SiteContentSnapshot> {
   const db = getFirebaseDb();
@@ -196,7 +207,7 @@ export async function fetchSiteContentFromFirestore(): Promise<SiteContentSnapsh
     return {
       settings: DEFAULT_SITE_SETTINGS,
       administration: DEFAULT_ADMINISTRATION,
-      awards: getAwards(),
+      awards: [],
       faqs: DEFAULT_FAQS,
       source: 'defaults',
       hasFirestoreDocs: false
@@ -240,27 +251,34 @@ export async function fetchSiteContentFromFirestore(): Promise<SiteContentSnapsh
       ...DEFAULT_ADMINISTRATION,
       ...data,
       groupPhotoUrl: resolvedPhotoUrl,
-      pillars: Array.isArray(data.pillars) && data.pillars.length > 0 ? data.pillars : DEFAULT_ADMINISTRATION.pillars
+      pillars:
+        Array.isArray(data.pillars) && data.pillars.length > 0
+          ? data.pillars
+          : DEFAULT_ADMINISTRATION.pillars
     };
   }
 
-  let awards = getAwards();
+  let awards: Award[] = [];
   if (!awardsSnap.empty) {
     hasFirestoreDocs = true;
     const remoteAwards: Award[] = awardsSnap.docs.map((item) => {
       const data = item.data() as Partial<Award>;
+      const normalized = normalizeAwardEventDate(
+        typeof data.eventDate === 'string' ? data.eventDate : '',
+        typeof data.year === 'number' ? data.year : undefined
+      );
       return {
         id: item.id,
         fullName: data.fullName ?? 'Delegate Name',
-        delegates: Array.isArray(data.delegates) ? data.delegates : [data.fullName ?? 'Delegate Name'],
+        delegates: Array.isArray(data.delegates)
+          ? data.delegates
+          : [data.fullName ?? 'Delegate Name'],
         awardTitle: data.awardTitle ?? 'Delegate Award',
         countryOrRole: data.countryOrRole ?? '',
-        conference: data.conference ?? '',
-        year: typeof data.year === 'number' ? data.year : new Date().getFullYear(),
-        eventDate: data.eventDate ?? '',
         council: data.council ?? '',
-        scope: data.scope === 'National' ? 'National' : 'International',
-        featured: Boolean(data.featured),
+        conference: data.conference ?? '',
+        year: normalized.year,
+        eventDate: normalized.eventDate,
         orderWeight: typeof data.orderWeight === 'number' ? data.orderWeight : 10,
         createdAt: typeof data.createdAt === 'number' ? data.createdAt : undefined
       };
@@ -334,7 +352,9 @@ export async function saveCabinetPhotoToFirestore(
   };
 }
 
-export async function resetCabinetPhotoToDefault(currentProfile: CabinetProfile): Promise<CabinetProfile> {
+export async function resetCabinetPhotoToDefault(
+  currentProfile: CabinetProfile
+): Promise<CabinetProfile> {
   const db = getFirebaseDb();
   if (!db) throw new Error('Firebase is not configured in this environment.');
   const nextProfile: CabinetProfile = {
@@ -349,7 +369,10 @@ export async function upsertAwardInFirestore(award: Award): Promise<Award> {
   const db = getFirebaseDb();
   if (!db) throw new Error('Firebase is not configured in this environment.');
   const now = Date.now();
-  const safeId = sanitizeDocId(award.id || `${award.conference}-${award.fullName}`, 'award');
+  const safeId = sanitizeDocId(
+    award.id || `${award.conference}-${award.fullName}-${award.awardTitle}`,
+    'award'
+  );
   const nextAward: Award = {
     ...award,
     id: safeId,
@@ -365,10 +388,60 @@ export async function deleteAwardFromFirestore(awardId: string): Promise<void> {
   await deleteDoc(doc(db, 'awards', awardId));
 }
 
+/**
+ * Batch-imports award certificates to Cloud Firestore (`awards` collection),
+ * guaranteeing collision-safe document IDs within the same batch.
+ */
+export async function importAwardsBatchToFirestore(items: Award[]): Promise<Award[]> {
+  const db = getFirebaseDb();
+  if (!db) throw new Error('Firebase is not configured in this environment.');
+  if (items.length === 0) {
+    const snapshot = await fetchSiteContentFromFirestore();
+    return snapshot.awards;
+  }
+
+  const now = Date.now();
+  const usedIds = new Set<string>();
+  const normalizedItems = items.map((item, idx) => {
+    const baseId = sanitizeDocId(
+      item.id || `${item.conference}-${item.fullName}-${item.awardTitle}`,
+      `award-${idx + 1}`
+    );
+    let uniqueId = baseId;
+    let suffix = 2;
+    while (usedIds.has(uniqueId)) {
+      uniqueId = `${baseId.slice(0, 58)}-${suffix}`;
+      suffix += 1;
+    }
+    usedIds.add(uniqueId);
+    return {
+      ...item,
+      id: uniqueId,
+      createdAt: item.createdAt ?? now
+    };
+  });
+
+  const CHUNK_SIZE = 400;
+  for (let i = 0; i < normalizedItems.length; i += CHUNK_SIZE) {
+    const chunk = normalizedItems.slice(i, i + CHUNK_SIZE);
+    const batch = writeBatch(db);
+    for (const award of chunk) {
+      batch.set(doc(db, 'awards', award.id), serializeAwardPayload(award, now));
+    }
+    await batch.commit();
+  }
+
+  const snapshot = await fetchSiteContentFromFirestore();
+  return snapshot.awards;
+}
+
 export async function saveSiteSettingsToFirestore(settings: SiteSettings): Promise<void> {
   const db = getFirebaseDb();
   if (!db) throw new Error('Firebase is not configured in this environment.');
-  await setDoc(doc(db, 'site_settings', 'general'), serializeSiteSettingsPayload(settings, Date.now()));
+  await setDoc(
+    doc(db, 'site_settings', 'general'),
+    serializeSiteSettingsPayload(settings, Date.now())
+  );
 }
 
 export async function saveFaqsToFirestore(faqs: FaqItem[]): Promise<FaqItem[]> {
@@ -412,15 +485,14 @@ export async function seedDefaultsToFirestore(): Promise<void> {
   const now = Date.now();
   const batch = writeBatch(db);
 
-  batch.set(doc(db, 'site_settings', 'general'), serializeSiteSettingsPayload(DEFAULT_SITE_SETTINGS, now));
+  batch.set(
+    doc(db, 'site_settings', 'general'),
+    serializeSiteSettingsPayload(DEFAULT_SITE_SETTINGS, now)
+  );
   batch.set(
     doc(db, 'administration', 'current'),
     serializeAdministrationPayload(DEFAULT_ADMINISTRATION, now)
   );
-
-  for (const award of DEFAULT_AWARDS) {
-    batch.set(doc(db, 'awards', award.id), serializeAwardPayload(award, now));
-  }
 
   DEFAULT_FAQS.forEach((faq, idx) => {
     batch.set(doc(db, 'faqs', faq.id), {

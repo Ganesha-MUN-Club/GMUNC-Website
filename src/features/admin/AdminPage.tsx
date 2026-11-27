@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Award as AwardIcon,
   CheckCircle2,
@@ -33,14 +34,37 @@ export function AdminPage() {
     restoreDefaultCabinetPhoto,
     upsertAward,
     removeAward,
+    importAwardsBatch,
     updateSiteSettings,
     updateFaqs,
     initializeFirestoreDefaults
   } = useSiteContent();
 
-  const [activeTab, setActiveTab] = useState<AdminTab>('administration');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTab = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState<AdminTab>(
+    initialTab === 'awards' || initialTab === 'site' ? initialTab : 'administration'
+  );
   const [seeding, setSeeding] = useState(false);
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  useEffect(() => {
+    const param = searchParams.get('tab');
+    if (param === 'awards' || param === 'site' || param === 'administration') {
+      setActiveTab(param);
+    }
+  }, [searchParams]);
+
+  function selectTab(nextTab: AdminTab) {
+    setActiveTab(nextTab);
+    const nextParams = new URLSearchParams(searchParams);
+    if (nextTab === 'administration') {
+      nextParams.delete('tab');
+    } else {
+      nextParams.set('tab', nextTab);
+    }
+    setSearchParams(nextParams, { replace: true });
+  }
 
   function notify(type: 'success' | 'error', message: string) {
     setNotice({ type, message });
@@ -228,7 +252,7 @@ export function AdminPage() {
             type="button"
             role="tab"
             aria-selected={activeTab === 'administration'}
-            onClick={() => setActiveTab('administration')}
+            onClick={() => selectTab('administration')}
             className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition ${
               activeTab === 'administration'
                 ? 'border-navy bg-navy text-cream'
@@ -243,7 +267,7 @@ export function AdminPage() {
             type="button"
             role="tab"
             aria-selected={activeTab === 'awards'}
-            onClick={() => setActiveTab('awards')}
+            onClick={() => selectTab('awards')}
             className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition ${
               activeTab === 'awards'
                 ? 'border-navy bg-navy text-cream'
@@ -251,14 +275,14 @@ export function AdminPage() {
             }`}
           >
             <AwardIcon className="h-4 w-4" />
-            Awards Manager ({awards.length})
+            Awards Cabinet ({awards.length})
           </button>
 
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'site'}
-            onClick={() => setActiveTab('site')}
+            onClick={() => selectTab('site')}
             className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition ${
               activeTab === 'site'
                 ? 'border-navy bg-navy text-cream'
@@ -285,6 +309,7 @@ export function AdminPage() {
             awards={awards}
             onSaveAward={upsertAward}
             onDeleteAward={removeAward}
+            onImportBatch={importAwardsBatch}
             onNotify={notify}
           />
         )}

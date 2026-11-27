@@ -8,11 +8,11 @@ interface AwardsPreviewSectionProps {
 }
 
 /**
- * Vertically compact, continuously left-shifting carousel displaying all database awards.
+ * Vertically compact, continuously left-shifting carousel synced directly from `/awards`.
  * Ordered newest-first at the left so older achievements steadily scroll into view.
  */
 export function AwardsPreviewSection({ awards }: AwardsPreviewSectionProps) {
-  const repeatCount = awards.length > 0 && awards.length < 4 ? Math.ceil(4 / awards.length) : 1;
+  const repeatCount = awards.length > 0 && awards.length < 7 ? Math.ceil(7 / awards.length) : 1;
   const loopUnit =
     repeatCount === 1
       ? awards
@@ -47,28 +47,28 @@ export function AwardsPreviewSection({ awards }: AwardsPreviewSectionProps) {
           aria-label="GMUNC ITB award certificates carousel"
         >
           <div className="awards-marquee-track" style={trackStyle}>
-            <div className="flex shrink-0 gap-4 pr-4" data-carousel-group="primary">
+            <div className="flex shrink-0 gap-3 pr-3" data-carousel-group="primary">
               {loopUnit.map((award, idx) => (
                 <div
                   key={`primary-${award.id}-${idx}`}
-                  className="w-[248px] shrink-0 sm:w-[270px]"
+                  className="w-[188px] shrink-0 sm:w-[208px]"
                 >
-                  <AwardCertificateCard award={award} compact />
+                  <AwardCertificateCard award={award} variant="carousel" />
                 </div>
               ))}
             </div>
 
             <div
-              className="flex shrink-0 gap-4 pr-4"
+              className="flex shrink-0 gap-3 pr-3"
               aria-hidden="true"
               data-carousel-group="loop"
             >
               {loopUnit.map((award, idx) => (
                 <div
                   key={`loop-${award.id}-${idx}`}
-                  className="w-[248px] shrink-0 sm:w-[270px]"
+                  className="w-[188px] shrink-0 sm:w-[208px]"
                 >
-                  <AwardCertificateCard award={award} compact />
+                  <AwardCertificateCard award={award} variant="carousel" />
                 </div>
               ))}
             </div>

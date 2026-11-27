@@ -4,9 +4,9 @@ import {
   getAwards,
   getCurrentAdministration,
   getFaqItems,
-  getFeaturedAwards,
   getSiteSettings,
   hydrateSiteSettings,
+  normalizeAwardEventDate,
   sanitizeDocId,
   serializeSiteSettingsPayload,
   sortAwardsNewestFirst
@@ -14,82 +14,133 @@ import {
 import type { Award } from '../../src/types/domain';
 
 describe('contentRepo', () => {
-  it('sorts all awards newest-first by year, eventDate, createdAt, and orderWeight', () => {
+  it('keeps DEFAULT_AWARDS empty so awards live exclusively in Firebase Firestore', () => {
+    expect(getAwards()).toEqual([]);
+  });
+
+  it('sorts all awards newest-first with YYYY-MM-DD precision and auto-positions backdated entries', () => {
     const sample: Award[] = [
       {
-        id: 'old-2024',
-        fullName: 'Old Delegate',
-        delegates: ['Old Delegate'],
+        id: 'old-2021',
+        fullName: 'Sample Old Delegate',
+        delegates: ['Sample Old Delegate'],
         awardTitle: 'Honorable Mention',
         countryOrRole: 'Delegate of Peru',
-        conference: 'TestMUN 2024',
-        year: 2024,
-        eventDate: '2024-09',
         council: 'DISEC',
-        scope: 'National',
-        featured: false,
-        orderWeight: 1
+        conference: 'Sample MUN 2021',
+        year: 2021,
+        eventDate: '2021-09-06',
+        orderWeight: 1,
+        createdAt: 100
       },
       {
-        id: 'mid-2026-feb',
-        fullName: 'Early 2026 Delegate',
-        delegates: ['Early 2026 Delegate'],
-        awardTitle: 'Outstanding Delegate',
+        id: 'same-month-early',
+        fullName: 'Sample Early Feb',
+        delegates: ['Sample Early Feb'],
+        awardTitle: 'Verbal Commendation',
         countryOrRole: 'Delegate of Spain',
-        conference: 'TestMUN Feb 2026',
-        year: 2026,
-        eventDate: '2026-02',
-        council: 'UNSC',
-        scope: 'International',
-        featured: false,
-        orderWeight: 1
+        council: 'ICAO',
+        conference: 'Sample MUN Feb Early',
+        year: 2022,
+        eventDate: '2022-02-04',
+        orderWeight: 1,
+        createdAt: 200
       },
       {
-        id: 'newest-2026-oct',
-        fullName: 'Newest 2026 Delegate',
-        delegates: ['Newest 2026 Delegate'],
+        id: 'same-month-late',
+        fullName: 'Sample Late Feb',
+        delegates: ['Sample Late Feb'],
         awardTitle: 'Best Delegate',
-        countryOrRole: 'Delegate of Japan',
-        conference: 'TestMUN Oct 2026',
-        year: 2026,
-        eventDate: '2026-10',
-        council: 'UNSC',
-        scope: 'International',
-        featured: true,
-        orderWeight: 2
+        countryOrRole: 'Delegate of Uganda',
+        council: 'UNEP',
+        conference: 'Sample MUN Feb Late',
+        year: 2022,
+        eventDate: '2022-02-25',
+        orderWeight: 2,
+        createdAt: 200
+      },
+      {
+        id: 'backdated-2021-may',
+        fullName: 'Backdated Mid 2021',
+        delegates: ['Backdated Mid 2021'],
+        awardTitle: 'Outstanding Delegate',
+        countryOrRole: 'Delegate of Brazil',
+        council: 'UNDP',
+        conference: 'Sample MUN May 2021',
+        year: 2021,
+        eventDate: '2021-05',
+        orderWeight: 1,
+        createdAt: 999999
       }
     ];
 
     const sorted = sortAwardsNewestFirst(sample);
-    expect(sorted.map((a) => a.id)).toEqual(['newest-2026-oct', 'mid-2026-feb', 'old-2024']);
+    expect(sorted.map((a) => a.id)).toEqual([
+      'same-month-late',
+      'same-month-early',
+      'old-2021',
+      'backdated-2021-may'
+    ]);
   });
 
-  it('returns featured awards sorted newest-first', () => {
-    const featured = getFeaturedAwards(3);
-    expect(featured).toHaveLength(3);
-    expect(featured.every((award) => award.featured)).toBe(true);
-    expect(featured[0].year).toBeGreaterThanOrEqual(featured[1].year);
+  it('derives year cleanly while preserving YYYY-MM-DD day precision in normalizeAwardEventDate', () => {
+    expect(normalizeAwardEventDate('2022-02-25', 2026)).toEqual({
+      eventDate: '2022-02-25',
+      year: 2022
+    });
+    expect(normalizeAwardEventDate('2025-05', 2026)).toEqual({
+      eventDate: '2025-05',
+      year: 2025
+    });
+    expect(normalizeAwardEventDate('invalid', 2024)).toEqual({
+      eventDate: '2024-01',
+      year: 2024
+    });
   });
 
-  it('filters awards by query, rank, year, and scope', () => {
-    const all = getAwards();
-    expect(filterAwards(all, { query: 'Japan' })).toHaveLength(1);
-    expect(filterAwards(all, { rank: 'Best Delegate' })).toHaveLength(1);
-    expect(filterAwards(all, { year: 2026 })).toHaveLength(2);
-    expect(
-      filterAwards(all, { scope: 'International' }).every((a) => a.scope === 'International')
-    ).toBe(true);
+  it('filters awards by query across delegate, rank, countryOrRole, council, and conference', () => {
+    const sample: Award[] = [
+      {
+        id: 'sample-1',
+        fullName: 'Alpha Delegate',
+        delegates: ['Alpha Delegate'],
+        awardTitle: 'Best Delegate',
+        countryOrRole: 'Delegate of Japan',
+        council: 'Arctic Council',
+        conference: 'Sample Global MUN',
+        year: 2023,
+        eventDate: '2023-02-03',
+        orderWeight: 1
+      },
+      {
+        id: 'sample-2',
+        fullName: 'Beta Delegate',
+        delegates: ['Beta Delegate'],
+        awardTitle: 'Best Article',
+        countryOrRole: 'Press — Wire',
+        council: 'UNCA',
+        conference: 'Sample Regional MUN',
+        year: 2022,
+        eventDate: '2022-08-12',
+        orderWeight: 2
+      }
+    ];
+    expect(filterAwards(sample, { query: 'UNCA' })).toHaveLength(1);
+    expect(filterAwards(sample, { query: 'Wire' })).toHaveLength(1);
+    expect(filterAwards(sample, { query: 'Arctic Council' })).toHaveLength(1);
+    expect(filterAwards(sample, { rank: 'Best Delegate' })).toHaveLength(1);
   });
 
   it('sanitizes document IDs cleanly for Firestore rule compliance', () => {
-    expect(sanitizeDocId('Harvard WorldMUN 2026!!', 'award')).toBe('harvard-worldmun-2026');
+    expect(sanitizeDocId('Malang International MUN 2023!!', 'award')).toBe(
+      'malang-international-mun-2023'
+    );
     expect(sanitizeDocId('a', 'award').startsWith('award-')).toBe(true);
   });
 
   it('abbreviates ITB outside the Location full university field', () => {
     const settings = getSiteSettings();
     const admin = getCurrentAdministration();
-    const awards = getAwards();
     const faqs = getFaqItems();
 
     expect(settings.universityFullName).toBe('Institut Teknologi Bandung');
@@ -102,7 +153,6 @@ describe('contentRepo', () => {
       admin.headline,
       admin.summary,
       ...admin.pillars.map((p) => `${p.title} ${p.description}`),
-      ...awards.map((a) => `${a.fullName} ${a.conference} ${a.countryOrRole}`),
       ...faqs.map((f) => `${f.question} ${f.answer}`)
     ]
       .join(' ')

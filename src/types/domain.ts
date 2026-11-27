@@ -1,26 +1,20 @@
-export type AwardScope = 'National' | 'International';
-
 export interface Award {
   id: string;
   fullName: string;
   delegates: string[];
   awardTitle: string;
   countryOrRole: string;
+  council: string;
   conference: string;
   year: number;
   eventDate: string;
-  council: string;
-  scope: AwardScope;
-  featured: boolean;
   orderWeight: number;
   createdAt?: number;
 }
 
 export interface AwardFilterCriteria {
   query?: string;
-  year?: number | 'ALL';
   rank?: string;
-  scope?: AwardScope | 'ALL';
 }
 
 export interface PillarItem {

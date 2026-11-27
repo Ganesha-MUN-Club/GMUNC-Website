@@ -6,6 +6,7 @@ dist/
 .env.*
 !.env.example
 pictures/
+.local/
 *.log
 .DS_Store
 Thumbs.db

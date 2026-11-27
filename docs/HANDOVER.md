@@ -60,3 +60,22 @@ npx -y firebase-tools@latest deploy --only firestore:rules --project gmunc-websi
 ```
 
 Confirm the active rules continue enforcing `request.auth != null && request.auth.token.email == 'gmunc_itb@km.itb.ac.id' && request.auth.token.email_verified == true` for all write operations.
+
+---
+
+## 5. Adding & Exporting Award Batches (Firebase-Only Storage)
+
+Verified delegate award records live **exclusively in Cloud Firestore** (`gmunc-website` -> `awards` collection) and are **never hardcoded into source files or committed to GitHub**. Both `.local/` and `pictures/` are gitignored for local spreadsheet staging.
+
+1. **Pre-Process Raw Multi-Table CSVs Locally:**
+   - Extract clean rows and detect duplicates against live Firestore into `.local/`:
+     ```bash
+     node scripts/awards-batch.mjs parse path/to/raw.csv --out .local/clean-awards.csv
+     node scripts/awards-batch.mjs check-live .local/clean-awards.csv
+     ```
+   - `parse` skips `Chair`/`Juri` entries, splits dual-award columns into separate certificates, parses natural date ranges into `YYYY-MM-DD`, and skips incomplete rows.
+2. **Import & Duplicate Override in `/admin`:**
+   - Open `/admin?tab=awards` as `gmunc_itb@km.itb.ac.id` and click **Import .CSV / .XLSX**.
+   - Review any flagged similarity matches (same/similar delegate name + council + date) and toggle checkboxes as needed before clicking **Upload Selected to Firebase**.
+3. **Full Backup Export:**
+   - Click **Export .CSV** or **Export .XLSX** in `/admin?tab=awards` to download all stored fields (`ID`, `Full Name`, `Delegates`, `Award Rank`, `Country / Role`, `Council`, `MUN Conference`, `Sorting Date`, `Year`, `Order Weight`, `Created At`).

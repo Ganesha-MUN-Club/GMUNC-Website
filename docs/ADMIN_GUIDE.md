@@ -30,16 +30,20 @@ Open the **Administration & Photo** tab:
 
 ---
 
-## 3. Managing Award Certificates
+## 3. Managing Award Certificates (`/awards` & Firebase Database)
 
-Open the **Awards Manager** tab:
+Open the **Awards Cabinet** tab (or click **Manage Cabinet** while signed in on `/awards`). All award records are stored exclusively in Cloud Firestore (`gmunc-website`):
 
-1. **Add a New Award:**
-   - Fill in **Full Name (Delegate / Team)**, **Award Rank** (e.g., `Best Delegate`, `Outstanding Delegate`, `Honorable Mention`), **Country / Role in Council** (e.g., `Delegate of Japan`), **MUN Conference**, **Council** (optional), **Circuit Scope** (`International` / `National`), **Year**, and **Event Month (`YYYY-MM`)**.
-   - Check the **Live Boilerplate Certificate Preview** on the right—no Canva or graphic design export is needed.
-   - Click **Publish Award**. Newest awards appear first at the left of the Home Page carousel and in `/awards`.
-2. **Edit or Delete an Award:**
-   - Scroll to **Stored Award Certificates**, use the search box if needed, and click **Edit** to update fields or **Delete** -> **Confirm** to remove an entry.
+1. **Add a Single Award:**
+   - Fill in **Full Name (Delegate / Team)**, **Award Rank** (e.g., `Best Delegate`, `Most Outstanding Delegate`, `Honorable Mention`), **Country / Role in Council** (e.g., `Delegate of Japan`), **Council** (printed directly on the certificate), **MUN Conference**, and **Conference Month & Year (Sorting Only)**.
+   - The **Conference Month & Year** picker sorts the cabinet chronologically (newest at top-left, even when adding older historical entries) and is never printed on public certificates.
+   - If an existing database record shares a similar **delegate name, council, and conference date**, the form displays a **Possible Duplicate or Dual-Award Entry Detected** alert showing the matched entry. Click **`Publish Anyway (Confirm Not a Mistake)`** to proceed (for example, when recording a second award such as *Best Position Paper* in the same council) or **`Cancel & Review`** to edit.
+2. **Bulk Import (`.csv` or `.xlsx`):**
+   - Click **Import .CSV / .XLSX**, select your spreadsheet, review any rows flagged with similarity warnings (exact duplicates default unchecked; you have final choice over every checkbox), and click **Upload Selected to Firebase**.
+3. **Export Complete Database (`.csv` or `.xlsx`):**
+   - Click **Export .CSV** or **Export .XLSX** above the Stored Award Certificates list to download the full database including document IDs, delegate lists, award ranks, roles, councils, conferences, sorting dates, and timestamps.
+4. **Edit or Delete an Award:**
+   - Search **Stored Award Certificates** and click **Edit** to update fields or **Delete** -> **Confirm** to remove an entry.
 
 ---
 

@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import {
   deleteAwardFromFirestore,
   fetchSiteContentFromFirestore,
+  importAwardsBatchToFirestore,
   resetCabinetPhotoToDefault,
   saveAdministrationToFirestore,
   saveCabinetPhotoToFirestore,
@@ -16,7 +17,6 @@ import {
   DEFAULT_FAQS,
   DEFAULT_SITE_SETTINGS
 } from '../lib/defaultContent';
-import { getAwards } from '../lib/contentRepo';
 import type {
   Award,
   CabinetMediaAsset,
@@ -40,6 +40,7 @@ interface SiteContentContextValue {
   restoreDefaultCabinetPhoto: () => Promise<void>;
   upsertAward: (award: Award) => Promise<Award>;
   removeAward: (awardId: string) => Promise<void>;
+  importAwardsBatch: (items: Award[]) => Promise<void>;
   updateSiteSettings: (settings: SiteSettings) => Promise<void>;
   updateFaqs: (faqs: FaqItem[]) => Promise<void>;
   initializeFirestoreDefaults: () => Promise<void>;
@@ -50,7 +51,7 @@ const SiteContentContext = createContext<SiteContentContextValue | null>(null);
 export function SiteContentProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
   const [administration, setAdministration] = useState<CabinetProfile>(DEFAULT_ADMINISTRATION);
-  const [awards, setAwards] = useState<Award[]>(() => getAwards());
+  const [awards, setAwards] = useState<Award[]>([]);
   const [faqs, setFaqs] = useState<FaqItem[]>(DEFAULT_FAQS);
   const [source, setSource] = useState<'firestore' | 'defaults'>('defaults');
   const [hasFirestoreDocs, setHasFirestoreDocs] = useState(false);
@@ -116,6 +117,13 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
     setAwards((prev) => prev.filter((item) => item.id !== awardId));
   }
 
+  async function importAwardsBatch(items: Award[]) {
+    const updatedAwards = await importAwardsBatchToFirestore(items);
+    setAwards(updatedAwards);
+    setSource('firestore');
+    setHasFirestoreDocs(true);
+  }
+
   async function updateSiteSettings(nextSettings: SiteSettings) {
     await saveSiteSettingsToFirestore(nextSettings);
     setSettings(nextSettings);
@@ -152,6 +160,7 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
         restoreDefaultCabinetPhoto,
         upsertAward,
         removeAward,
+        importAwardsBatch,
         updateSiteSettings,
         updateFaqs,
         initializeFirestoreDefaults

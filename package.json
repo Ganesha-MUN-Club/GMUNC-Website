@@ -10,6 +10,7 @@
     "typecheck": "tsc -b --noEmit",
     "cf-typegen": "wrangler types",
     "test": "vitest run",
+    "awards:help": "node scripts/awards-batch.mjs --help",
     "deploy": "vite build && wrangler deploy"
   },
   "dependencies": {

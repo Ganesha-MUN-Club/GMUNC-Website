@@ -56,8 +56,8 @@ rules_version = '2';
 //   - year: int (required, 2000..2100)
 //   - eventDate: string (required, <= 20 chars)
 //   - council: string (required, <= 160 chars)
-//   - scope: string (required, 'National' | 'International')
-//   - featured: bool (required)
+//   - scope: string (optional, legacy, 'National' | 'International')
+//   - featured: bool (optional, legacy)
 //   - orderWeight: number (required)
 //   - createdAt: number (optional, epoch ms)
 //   - updatedAt: number (optional, epoch ms)
@@ -313,8 +313,6 @@ service cloud.firestore {
           'year',
           'eventDate',
           'council',
-          'scope',
-          'featured',
           'orderWeight'
         ])
         && isBoundedString(data.fullName, 1, 160)
@@ -325,8 +323,8 @@ service cloud.firestore {
         && data.year is int && data.year >= 2000 && data.year <= 2100
         && isBoundedString(data.eventDate, 0, 20)
         && isBoundedString(data.council, 0, 160)
-        && data.scope in ['National', 'International']
-        && data.featured is bool
+        && (!('scope' in data) || data.scope in ['National', 'International'])
+        && (!('featured' in data) || data.featured is bool)
         && data.orderWeight is number
         && isOptionalNumber(data, 'createdAt')
         && isOptionalNumber(data, 'updatedAt');
