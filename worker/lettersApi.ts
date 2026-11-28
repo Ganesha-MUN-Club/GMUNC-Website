@@ -870,6 +870,56 @@ function hydrateLetterRequest(id: string, raw: Record<string, unknown>): LetterR
   };
 }
 
+function serializeLetterRequestUpdate(
+  req: LetterRequest,
+  patch: Partial<
+    Pick<
+      LetterRequest,
+      | 'status'
+      | 'letterNumber'
+      | 'driveFileId'
+      | 'driveWebViewLink'
+      | 'rejectionReason'
+      | 'updatedAt'
+      | 'approvedAt'
+      | 'rejectedAt'
+    >
+  >
+): Record<string, unknown> {
+  const merged = { ...req, ...patch };
+  const out: Record<string, unknown> = {
+    letterType: merged.letterType,
+    status: merged.status,
+    requesterEmail: merged.requesterEmail,
+    nama: merged.nama,
+    nim: merged.nim,
+    fakultas: merged.fakultas,
+    programStudi: merged.programStudi,
+    roles: merged.roles,
+    tujuanSurat: merged.tujuanSurat,
+    namaKompetisi: merged.namaKompetisi,
+    tanggalKompetisi: merged.tanggalKompetisi,
+    namaKegiatanIzin: merged.namaKegiatanIzin,
+    tanggalKegiatanIzin: merged.tanggalKegiatanIzin,
+    attachmentCount: merged.attachmentCount,
+    attachmentMimeType: merged.attachmentMimeType,
+    attachmentFileName: merged.attachmentFileName,
+    letterNumber: merged.letterNumber,
+    driveFileId: merged.driveFileId,
+    driveWebViewLink: merged.driveWebViewLink,
+    rejectionReason: merged.rejectionReason,
+    createdAt: merged.createdAt,
+    updatedAt: merged.updatedAt
+  };
+  if (typeof merged.approvedAt === 'number') {
+    out.approvedAt = merged.approvedAt;
+  }
+  if (typeof merged.rejectedAt === 'number') {
+    out.rejectedAt = merged.rejectedAt;
+  }
+  return out;
+}
+
 export const lettersRoutes = new Hono<{ Bindings: LettersWorkerEnv }>();
 
 lettersRoutes.get('/status', (c) => {
@@ -1065,6 +1115,7 @@ lettersRoutes.post('/:id/approve', async (c) => {
     );
   }
 
+  try {
   const projectId = getProjectId(c.env);
   const reqDoc = await firestoreGetDoc(projectId, `letter_requests/${requestId}`, adminAuth.token);
   if (!reqDoc) {
@@ -1319,15 +1370,14 @@ lettersRoutes.post('/:id/approve', async (c) => {
   await firestorePatchDoc(
     projectId,
     `letter_requests/${requestId}`,
-    {
-      ...request,
+    serializeLetterRequestUpdate(request, {
       status: 'approved',
       letterNumber,
       driveFileId: uploadedDriveFile.id,
       driveWebViewLink: uploadedDriveFile.webViewLink,
       approvedAt,
       updatedAt: approvedAt
-    },
+    }),
     { bearerToken: adminAuth.token }
   );
 
@@ -1340,6 +1390,11 @@ lettersRoutes.post('/:id/approve', async (c) => {
     driveWebViewLink: uploadedDriveFile.webViewLink,
     pdfFileName
   });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error('Letter approve error:', msg);
+    return c.json({ error: msg }, 500);
+  }
 });
 
 lettersRoutes.post('/:id/reject', async (c) => {
@@ -1363,57 +1418,62 @@ lettersRoutes.post('/:id/reject', async (c) => {
   }
 
   const reason = (body.reason ?? '').trim().slice(0, 500);
-  const projectId = getProjectId(c.env);
-  const reqDoc = await firestoreGetDoc(projectId, `letter_requests/${requestId}`, adminAuth.token);
-  if (!reqDoc) {
-    return c.json({ error: 'Letter request not found.' }, 404);
-  }
-
-  const request = hydrateLetterRequest(requestId, decodeFirestoreDocument(reqDoc));
-  if (request.status !== 'pending') {
-    return c.json({ error: `Request is already ${request.status}.` }, 409);
-  }
-
-  const rejectedAt = Date.now();
-  await firestorePatchDoc(
-    projectId,
-    `letter_requests/${requestId}`,
-    {
-      ...request,
-      status: 'rejected',
-      rejectionReason: reason,
-      rejectedAt,
-      updatedAt: rejectedAt
-    },
-    { bearerToken: adminAuth.token }
-  );
-
-  if (hasGoogleOAuthConfig(c.env)) {
-    try {
-      const accessToken = await exchangeGoogleAccessToken(c.env);
-      const letterLabel = LETTER_TYPES[request.letterType].label;
-      await sendGmailMessage(accessToken, {
-        to: request.requesterEmail,
-        subject: `[GMUNC ITB] Pembaruan Permohonan ${letterLabel}`,
-        bodyText: [
-          `Halo ${request.nama},`,
-          '',
-          `Permohonan ${letterLabel} Anda belum dapat disetujui saat ini.`,
-          reason ? `Catatan Admin: ${reason}` : 'Silakan perbaiki detail permohonan dan ajukan ulang melalui website GMUNC ITB.',
-          '',
-          'Terima kasih,',
-          'Ganesha Model United Nations Club (GMUNC ITB)'
-        ].join('\n')
-      });
-    } catch (err) {
-      console.error('Rejection email failed:', err instanceof Error ? err.message : err);
+  try {
+    const projectId = getProjectId(c.env);
+    const reqDoc = await firestoreGetDoc(projectId, `letter_requests/${requestId}`, adminAuth.token);
+    if (!reqDoc) {
+      return c.json({ error: 'Letter request not found.' }, 404);
     }
-  }
 
-  return c.json({
-    ok: true,
-    requestId,
-    status: 'rejected',
-    rejectionReason: reason
-  });
+    const request = hydrateLetterRequest(requestId, decodeFirestoreDocument(reqDoc));
+    if (request.status !== 'pending') {
+      return c.json({ error: `Request is already ${request.status}.` }, 409);
+    }
+
+    const rejectedAt = Date.now();
+    await firestorePatchDoc(
+      projectId,
+      `letter_requests/${requestId}`,
+      serializeLetterRequestUpdate(request, {
+        status: 'rejected',
+        rejectionReason: reason,
+        rejectedAt,
+        updatedAt: rejectedAt
+      }),
+      { bearerToken: adminAuth.token }
+    );
+
+    if (hasGoogleOAuthConfig(c.env)) {
+      try {
+        const accessToken = await exchangeGoogleAccessToken(c.env);
+        const letterLabel = LETTER_TYPES[request.letterType].label;
+        await sendGmailMessage(accessToken, {
+          to: request.requesterEmail,
+          subject: `[GMUNC ITB] Pembaruan Permohonan ${letterLabel}`,
+          bodyText: [
+            `Halo ${request.nama},`,
+            '',
+            `Permohonan ${letterLabel} Anda belum dapat disetujui saat ini.`,
+            reason ? `Catatan Admin: ${reason}` : 'Silakan perbaiki detail permohonan dan ajukan ulang melalui website GMUNC ITB.',
+            '',
+            'Terima kasih,',
+            'Ganesha Model United Nations Club (GMUNC ITB)'
+          ].join('\n')
+        });
+      } catch (err) {
+        console.error('Rejection email failed:', err instanceof Error ? err.message : err);
+      }
+    }
+
+    return c.json({
+      ok: true,
+      requestId,
+      status: 'rejected',
+      rejectionReason: reason
+    });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error('Letter reject error:', msg);
+    return c.json({ error: msg }, 500);
+  }
 });

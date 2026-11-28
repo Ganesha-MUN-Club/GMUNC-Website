@@ -198,6 +198,7 @@ describe('Cloudflare Worker Letters API', () => {
     let uploadedDriveMeta = '';
     let gmailRawMime = '';
     let tempDocDeleted = false;
+    let patchedApproveFields: Record<string, unknown> = {};
 
     vi.stubGlobal(
       'fetch',
@@ -336,6 +337,8 @@ describe('Cloudflare Worker Letters API', () => {
           return new Response(JSON.stringify({ id: 'sent-msg-1' }), { status: 200 });
         }
         if (url.endsWith('/documents/letter_requests/ltr_test1234567890') && method === 'PATCH') {
+          const parsed = JSON.parse(String(init?.body)) as { fields?: Record<string, unknown> };
+          patchedApproveFields = parsed.fields ?? {};
           return new Response(JSON.stringify({ name: url }), { status: 200 });
         }
         return new Response('Unhandled ' + method + ' ' + url, { status: 500 });
@@ -374,6 +377,13 @@ describe('Cloudflare Worker Letters API', () => {
     expect(uploadedDrivePdfLength).toBeGreaterThan(samplePdfBytes.byteLength);
     expect(gmailRawMime).toContain('application/pdf');
     expect(gmailRawMime).toContain('kazio@mahasiswa.itb.ac.id');
+    expect('id' in patchedApproveFields).toBe(false);
+    expect((patchedApproveFields.status as { stringValue?: string } | undefined)?.stringValue).toBe('approved');
+    expect((patchedApproveFields.letterNumber as { stringValue?: string } | undefined)?.stringValue).toBe(
+      json.letterNumber
+    );
+    expect(patchedApproveFields.updatedAt).toBeDefined();
+    expect(patchedApproveFields.approvedAt).toBeDefined();
 
     const docsBatchPayload = JSON.parse(capturedBatchPayload) as {
       requests?: Array<Record<string, unknown>>;
@@ -388,6 +398,7 @@ describe('Cloudflare Worker Letters API', () => {
   it('rejects pending letter request with optional note and sends notification email', async () => {
     const { token, jwk } = await createMockAdminJwt();
     let patchedStatus = '';
+    let patchedRejectFields: Record<string, unknown> = {};
 
     vi.stubGlobal(
       'fetch',
@@ -422,8 +433,9 @@ describe('Cloudflare Worker Letters API', () => {
         }
         if (url.endsWith('/documents/letter_requests/ltr_reject123456') && method === 'PATCH') {
           const parsed = JSON.parse(String(init?.body)) as {
-            fields?: { status?: { stringValue?: string } };
+            fields?: Record<string, unknown> & { status?: { stringValue?: string } };
           };
+          patchedRejectFields = parsed.fields ?? {};
           patchedStatus = parsed.fields?.status?.stringValue ?? '';
           return new Response(JSON.stringify({ name: url }), { status: 200 });
         }
@@ -458,5 +470,11 @@ describe('Cloudflare Worker Letters API', () => {
     expect(json.status).toBe('rejected');
     expect(json.rejectionReason).toBe('Please clarify role tenure year.');
     expect(patchedStatus).toBe('rejected');
+    expect('id' in patchedRejectFields).toBe(false);
+    expect((patchedRejectFields.rejectionReason as { stringValue?: string } | undefined)?.stringValue).toBe(
+      'Please clarify role tenure year.'
+    );
+    expect(patchedRejectFields.updatedAt).toBeDefined();
+    expect(patchedRejectFields.rejectedAt).toBeDefined();
   });
 });
