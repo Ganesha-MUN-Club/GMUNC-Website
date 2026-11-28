@@ -150,6 +150,27 @@ export function formatIndonesianDate(date: Date = new Date()): string {
   return `${day} ${INDONESIAN_MONTHS[month - 1]} ${year}`;
 }
 
+const ISO_DATE_RE = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+
+/**
+ * Formats optional requester Needed By date for the admin notification email only.
+ * Never passed into Google Docs placeholders or printed onto issued letters.
+ */
+export function formatNeededByDateForEmail(raw?: string): string {
+  const trimmed = (raw ?? '').trim();
+  if (!trimmed) {
+    return 'Not specified';
+  }
+  const match = ISO_DATE_RE.exec(trimmed);
+  if (!match) {
+    return trimmed.slice(0, 40);
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  return `${day} ${INDONESIAN_MONTHS[month - 1]} ${year} (${trimmed})`;
+}
+
 export function formatLampiranLabel(pageCount: number): string {
   const count = Math.max(0, Math.trunc(pageCount));
   if (count === 0) {
@@ -301,6 +322,11 @@ export function validateLetterSubmission(
   const prodi = input.programStudi.trim();
   if (!prodi || prodi.length > 120) {
     return { ok: false, error: 'Please enter your study program (Program Studi).' };
+  }
+
+  const neededBy = (input.neededByDate ?? '').trim();
+  if (neededBy && !ISO_DATE_RE.test(neededBy)) {
+    return { ok: false, error: 'Please choose a valid Needed By date.' };
   }
 
   if (input.letterType === 'aktif' || input.letterType === 'skpi') {

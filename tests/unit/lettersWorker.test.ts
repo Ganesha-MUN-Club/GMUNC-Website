@@ -90,6 +90,9 @@ describe('Cloudflare Worker Letters API', () => {
   it('submits pending Surat Izin with Lampiran chunk to Firestore and notifies admin via Gmail', async () => {
     const fetchCalls: Array<{ url: string; method: string; body?: string }> = [];
 
+    let gmailBodyText = '';
+    let firestoreRequestBody = '';
+
     vi.stubGlobal(
       'fetch',
       vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -101,13 +104,20 @@ describe('Cloudflare Worker Letters API', () => {
         if (url.startsWith('https://challenges.cloudflare.com/turnstile')) {
           return new Response(JSON.stringify({ success: true }), { status: 200 });
         }
-        if (url.includes('/documents/letter_attachments/') || url.includes('/documents/letter_requests/')) {
+        if (url.includes('/documents/letter_attachments/')) {
+          return new Response(JSON.stringify({ name: url }), { status: 200 });
+        }
+        if (url.includes('/documents/letter_requests/')) {
+          firestoreRequestBody = body ?? '';
           return new Response(JSON.stringify({ name: url }), { status: 200 });
         }
         if (url === 'https://oauth2.googleapis.com/token') {
           return new Response(JSON.stringify({ access_token: 'g-access-123' }), { status: 200 });
         }
         if (url.startsWith('https://gmail.googleapis.com/')) {
+          const parsed = JSON.parse(body ?? '{}') as { raw?: string };
+          const padded = (parsed.raw ?? '').replace(/-/g, '+').replace(/_/g, '/');
+          gmailBodyText = atob(padded);
           return new Response(JSON.stringify({ id: 'msg-1' }), { status: 200 });
         }
         return new Response('Unexpected URL ' + url, { status: 500 });
@@ -132,6 +142,7 @@ describe('Cloudflare Worker Letters API', () => {
           tanggalKompetisi: '21 Agustus 2026 - 23 Agustus 2026',
           namaKegiatanIzin: 'day 2 kaderisasi pasif',
           tanggalKegiatanIzin: '23 Agustus 2026',
+          neededByDate: '2026-12-05',
           turnstileToken: 'tok-valid',
           attachment: {
             fileName: 'rundown.png',
@@ -162,6 +173,8 @@ describe('Cloudflare Worker Letters API', () => {
     expect(fetchCalls.some((c) => c.url.includes('letter_attachments/'))).toBe(true);
     expect(fetchCalls.some((c) => c.url.includes('letter_requests/ltr_'))).toBe(true);
     expect(fetchCalls.some((c) => c.url.includes('gmail.googleapis.com'))).toBe(true);
+    expect(gmailBodyText).toContain('Needed By: 5 Desember 2026 (2026-12-05)');
+    expect(firestoreRequestBody).not.toContain('neededByDate');
   });
 
   it('rejects unsigned or expired requests on /api/letters/assets/:mediaId', async () => {

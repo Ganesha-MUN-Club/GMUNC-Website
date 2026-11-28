@@ -148,6 +148,7 @@ export interface LetterSubmissionInput {
   tanggalKompetisi: string;
   namaKegiatanIzin: string;
   tanggalKegiatanIzin: string;
+  neededByDate?: string;
   attachment?: LetterAttachmentInput | null;
   turnstileToken?: string;
 }

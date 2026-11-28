@@ -10,6 +10,7 @@ import {
   formatIndonesianDate,
   formatLampiranLabel,
   formatLetterNumber,
+  formatNeededByDateForEmail,
   validateLetterSubmission
 } from '../src/lib/lettersModel';
 import type {
@@ -1026,6 +1027,7 @@ lettersRoutes.post('/submit', async (c) => {
           `Requester: ${payload.nama.trim()} (${payload.nim.trim()})`,
           `Program Studi: ${payload.programStudi.trim()}`,
           `Recipient Email: ${payload.requesterEmail.trim()}`,
+          `Needed By: ${formatNeededByDateForEmail(payload.neededByDate)}`,
           `Request ID: ${requestId}`,
           '',
           `Review & Approve: ${origin}/letters/review?id=${encodeURIComponent(requestId)}`

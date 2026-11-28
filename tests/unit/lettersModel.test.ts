@@ -8,6 +8,7 @@ import {
   formatIndonesianDate,
   formatLampiranLabel,
   formatLetterNumber,
+  formatNeededByDateForEmail,
   formatNumberedRoles,
   toRomanMonth,
   validateLetterSubmission
@@ -167,5 +168,25 @@ describe('lettersModel', () => {
     expect(
       buildLetterPdfFileName({ letterType: 'skpi', nama: 'Nadia Putri!' }, '246/XI/EXT/GMUNC/2026')
     ).toBe('246_Surat_SKPI_Nadia_Putri.pdf');
+
+    expect(formatNeededByDateForEmail('')).toBe('Not specified');
+    expect(formatNeededByDateForEmail('2026-12-05')).toBe('5 Desember 2026 (2026-12-05)');
+    expect(
+      validateLetterSubmission({
+        letterType: 'aktif',
+        requesterEmail: 'name@gmail.com',
+        nama: 'Budi Santoso',
+        nim: '15025131',
+        fakultas: 'FTSL',
+        programStudi: 'Teknik Sipil',
+        roles: ['Staf External Relations GMUNC ITB'],
+        tujuanSurat: '',
+        namaKompetisi: '',
+        tanggalKompetisi: '',
+        namaKegiatanIzin: '',
+        tanggalKegiatanIzin: '',
+        neededByDate: 'not-a-date'
+      }).ok
+    ).toBe(false);
   });
 });
