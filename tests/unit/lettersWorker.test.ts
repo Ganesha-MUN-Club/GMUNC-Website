@@ -193,6 +193,7 @@ describe('Cloudflare Worker Letters API', () => {
     samplePdf.addPage([595.28, 841.89]);
     const samplePdfBytes = new Uint8Array(await samplePdf.save());
 
+    let capturedCopyPayload = '';
     let capturedBatchPayload = '';
     let uploadedDrivePdfLength = 0;
     let uploadedDriveMeta = '';
@@ -284,6 +285,7 @@ describe('Cloudflare Worker Letters API', () => {
           });
         }
         if (url.includes('/drive/v3/files/doc-izin-id-123/copy')) {
+          capturedCopyPayload = String(init?.body ?? '');
           return new Response(JSON.stringify({ id: 'tmp-doc-999' }), { status: 200 });
         }
         if (url === 'https://docs.googleapis.com/v1/documents/tmp-doc-999') {
@@ -384,6 +386,9 @@ describe('Cloudflare Worker Letters API', () => {
     );
     expect(patchedApproveFields.updatedAt).toBeDefined();
     expect(patchedApproveFields.approvedAt).toBeDefined();
+    expect((JSON.parse(capturedCopyPayload) as { mimeType?: string }).mimeType).toBe(
+      'application/vnd.google-apps.document'
+    );
 
     const docsBatchPayload = JSON.parse(capturedBatchPayload) as {
       requests?: Array<Record<string, unknown>>;

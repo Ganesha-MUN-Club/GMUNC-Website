@@ -1213,7 +1213,10 @@ lettersRoutes.post('/:id/approve', async (c) => {
         Authorization: `Bearer ${googleAccessToken}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ name: `TMP_${requestId}_${pdfFileName}` }),
+      body: JSON.stringify({
+        name: `TMP_${requestId}_${pdfFileName}`,
+        mimeType: 'application/vnd.google-apps.document'
+      }),
       signal: AbortSignal.timeout(15000)
     }
   );
