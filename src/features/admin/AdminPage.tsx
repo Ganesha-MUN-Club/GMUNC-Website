@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Users
 } from 'lucide-react';
+import { FeatureErrorBoundary } from '../../components/ui/FeatureErrorBoundary';
 import { useAuth } from '../../context/AuthContext';
 import { useSiteContent } from '../../context/SiteContentContext';
 import { ADMIN_EMAIL } from '../../lib/firebase';
@@ -316,35 +317,37 @@ export function AdminPage() {
           </button>
         </div>
 
-        {activeTab === 'administration' && (
-          <AdministrationEditorTab
-            profile={administration}
-            onSaveProfile={updateAdministration}
-            onUploadPhoto={uploadCabinetPhoto}
-            onRestoreDefaultPhoto={restoreDefaultCabinetPhoto}
-            onNotify={notify}
-          />
-        )}
+        <FeatureErrorBoundary key={activeTab} featureName={`Admin Tab (${activeTab})`}>
+          {activeTab === 'administration' && (
+            <AdministrationEditorTab
+              profile={administration}
+              onSaveProfile={updateAdministration}
+              onUploadPhoto={uploadCabinetPhoto}
+              onRestoreDefaultPhoto={restoreDefaultCabinetPhoto}
+              onNotify={notify}
+            />
+          )}
 
-        {activeTab === 'awards' && (
-          <AwardsManagerTab
-            awards={awards}
-            onSaveAward={upsertAward}
-            onDeleteAward={removeAward}
-            onImportBatch={importAwardsBatch}
-            onNotify={notify}
-          />
-        )}
+          {activeTab === 'awards' && (
+            <AwardsManagerTab
+              awards={awards}
+              onSaveAward={upsertAward}
+              onDeleteAward={removeAward}
+              onImportBatch={importAwardsBatch}
+              onNotify={notify}
+            />
+          )}
 
-        {activeTab === 'letters' && <LettersManagerTab onNotify={notify} />}
+          {activeTab === 'letters' && <LettersManagerTab onNotify={notify} />}
 
-        {activeTab === 'site' && (
-          <SiteDetailsTab
-            settings={settings}
-            onSaveSettings={updateSiteSettings}
-            onNotify={notify}
-          />
-        )}
+          {activeTab === 'site' && (
+            <SiteDetailsTab
+              settings={settings}
+              onSaveSettings={updateSiteSettings}
+              onNotify={notify}
+            />
+          )}
+        </FeatureErrorBoundary>
       </div>
     </section>
   );

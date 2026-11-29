@@ -1,42 +1,30 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   CalendarClock,
   CheckCircle2,
   FileText,
-  MessageSquareText,
   Paperclip,
   Plus,
   Send,
   ShieldAlert,
-  Trash2,
-  X
+  Trash2
 } from 'lucide-react';
+import { prepareLampiranUpload } from '../../lib/letterAssets';
 import {
   LETTER_TYPES,
   cleanRoleLine,
   cleanRoleList,
-  formatLampiranLabel,
   formatNeededByDateForEmail,
   validateLetterSubmission
 } from '../../lib/lettersModel';
-import { prepareLampiranUpload } from '../../lib/letterAssets';
 import type { LetterAttachmentInput, LetterSubmissionInput, LetterType } from '../../types/domain';
-
-declare global {
-  interface Window {
-    turnstile?: {
-      render: (
-        container: HTMLElement,
-        options: {
-          sitekey: string;
-          callback: (token: string) => void;
-          'expired-callback'?: () => void;
-        }
-      ) => string;
-      reset: (widgetId?: string) => void;
-    };
-  }
-}
+import { LetterLivePreview } from './LetterLivePreview';
+import {
+  LetterSubmissionModal,
+  type ModalPhase,
+  type SubmittedLetterSummary
+} from './LetterSubmissionModal';
+import { TurnstileWidget } from './TurnstileWidget';
 
 const TURNSTILE_SITE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY ?? '').trim();
 
@@ -45,18 +33,6 @@ const SIGNATORY_SUBLABELS: Record<LetterType, string> = {
   skpi: 'Signed · SecGen',
   izin: 'Signed · Kadiv Acads + SecGen'
 };
-
-type ModalPhase = 'closed' | 'confirm' | 'submitted';
-
-function PreviewValue({ value, placeholder }: { value: string; placeholder: string }) {
-  const trimmed = value.trim();
-  if (trimmed) {
-    return <strong className="font-semibold text-ink">{trimmed}</strong>;
-  }
-  return (
-    <span className="rounded bg-navy/8 px-1 py-0.5 font-semibold text-navy">{placeholder}</span>
-  );
-}
 
 export function LettersPage() {
   const [letterType, setLetterType] = useState<LetterType>('aktif');
@@ -77,53 +53,12 @@ export function LettersPage() {
   const [preparingFile, setPreparingFile] = useState(false);
 
   const [turnstileToken, setTurnstileToken] = useState('');
-  const turnstileContainerRef = useRef<HTMLDivElement | null>(null);
-  const turnstileWidgetIdRef = useRef<string | null>(null);
+  const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
 
   const [modalPhase, setModalPhase] = useState<ModalPhase>('closed');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [submittedResult, setSubmittedResult] = useState<{
-    requestId: string;
-    email: string;
-    letterLabel: string;
-    neededBySummary: string;
-  } | null>(null);
-
-  useEffect(() => {
-    if (!TURNSTILE_SITE_KEY || !turnstileContainerRef.current) {
-      return;
-    }
-
-    let cancelled = false;
-    function renderWidget() {
-      if (cancelled || !turnstileContainerRef.current || !window.turnstile) return;
-      if (turnstileWidgetIdRef.current) return;
-      turnstileWidgetIdRef.current = window.turnstile.render(turnstileContainerRef.current, {
-        sitekey: TURNSTILE_SITE_KEY,
-        callback: (token) => setTurnstileToken(token),
-        'expired-callback': () => setTurnstileToken('')
-      });
-    }
-
-    if (window.turnstile) {
-      renderWidget();
-      return () => {
-        cancelled = true;
-      };
-    }
-
-    const script = document.createElement('script');
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    script.async = true;
-    script.defer = true;
-    script.onload = renderWidget;
-    document.head.appendChild(script);
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const [submittedResult, setSubmittedResult] = useState<SubmittedLetterSummary | null>(null);
 
   useEffect(() => {
     if (modalPhase === 'closed') return;
@@ -240,10 +175,7 @@ export function LettersPage() {
       setRoles(['']);
       setAttachment(null);
       setNeededByDate('');
-      if (TURNSTILE_SITE_KEY && window.turnstile && turnstileWidgetIdRef.current) {
-        window.turnstile.reset(turnstileWidgetIdRef.current);
-        setTurnstileToken('');
-      }
+      setTurnstileResetSignal((prev) => prev + 1);
     } catch (err) {
       setModalPhase('closed');
       setErrorMsg(err instanceof Error ? err.message : 'Unable to submit letter request.');
@@ -661,7 +593,11 @@ export function LettersPage() {
               </div>
             )}
 
-            {TURNSTILE_SITE_KEY && <div ref={turnstileContainerRef} className="pt-1" />}
+            <TurnstileWidget
+              siteKey={TURNSTILE_SITE_KEY}
+              resetSignal={turnstileResetSignal}
+              onTokenChange={setTurnstileToken}
+            />
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
               <span className="max-w-[42ch] text-xs leading-relaxed text-ink-muted">
@@ -679,338 +615,35 @@ export function LettersPage() {
             </div>
           </form>
 
-          {/* Right Live A4 Letter Preview Desk */}
-          <aside
-            aria-label="Live document preview"
-            className="rounded-2xl border border-[#dfd8c8] bg-cream p-4 sm:p-5 lg:sticky lg:top-24"
-          >
-            <div className="mb-3 flex items-center justify-between text-[11px] font-bold tracking-[0.08em] text-navy uppercase">
-              <span>Live Document Preview</span>
-              <span>Draft &middot; A4 Format</span>
-            </div>
-
-            <div className="rounded border border-zinc-300 bg-white px-5 py-5 font-['Times_New_Roman',Georgia,serif] text-[11.5px] leading-[1.48] text-ink shadow-[0_14px_28px_-18px_rgba(12,23,51,0.35)] sm:px-6 sm:py-6">
-              {/* Kop Surat Mini Banner */}
-              <div className="mb-3 flex items-center justify-between border-b-2 border-navy pb-2">
-                <div>
-                  <strong className="block text-[11px] tracking-[0.04em] text-navy">
-                    GANESHA MODEL UNITED NATIONS CLUB ITB
-                  </strong>
-                  <span className="font-sans text-[9px] text-ink-muted">
-                    Sekretariat GMUNC ITB &middot; Bandung
-                  </span>
-                </div>
-                <span className="font-sans text-[9px] font-bold text-navy">KOP SURAT</span>
-              </div>
-
-              <div className="mb-1.5 text-right">
-                Bandung,{' '}
-                <span className="rounded bg-navy/8 px-1 py-0.5 font-semibold text-navy">
-                  [Approval Date]
-                </span>
-              </div>
-
-              <div className="mb-3 space-y-0.5">
-                <div>
-                  No &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: <PreviewValue value="" placeholder="246/XI/EXT/GMUNC/2026" />
-                </div>
-                <div>Perihal &nbsp;: {meta.perihal}</div>
-                <div>
-                  Lampiran :{' '}
-                  {letterType === 'izin' ? formatLampiranLabel(attachment ? 1 : 0) : '-'}
-                </div>
-              </div>
-
-              {letterType !== 'izin' ? (
-                <>
-                  <p className="mt-0 mb-2.5">
-                    Kepada Yth.
-                    <br />
-                    Direktorat Kemahasiswaan Institut Teknologi Bandung
-                    <br />
-                    di tempat
-                  </p>
-                  <p className="mt-0 mb-1.5">
-                    Dengan surat ini, unit kegiatan mahasiswa Ganesha Model United Nations Club
-                    menerangkan bahwa:
-                  </p>
-                  <div className="mb-2 space-y-0.5 pl-4">
-                    <div>
-                      Nama &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:{' '}
-                      <PreviewValue value={nama} placeholder="[Full Name]" />
-                    </div>
-                    <div>
-                      NIM &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:{' '}
-                      <PreviewValue value={nim} placeholder="[NIM]" />
-                    </div>
-                    <div>
-                      Fakultas &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:{' '}
-                      <PreviewValue value={fakultas} placeholder="[Faculty]" />
-                    </div>
-                    <div>
-                      Program Studi :{' '}
-                      <PreviewValue value={programStudi} placeholder="[Study Program]" />
-                    </div>
-                  </div>
-                  <p className="mt-0 mb-1.5">
-                    benar terdaftar sebagai anggota Ganesha Model United Nations Club (GMUNC)
-                    Institut Teknologi Bandung dan berpartisipasi aktif sebagai:
-                  </p>
-                  <div className="mb-2.5 pl-5">
-                    {cleanedPreviewRoles.length > 0 ? (
-                      cleanedPreviewRoles.map((roleText, idx) => (
-                        <div key={idx}>
-                          {idx + 1}. {roleText}
-                        </div>
-                      ))
-                    ) : (
-                      <PreviewValue value="" placeholder="1. [Current / Past GMUNC Role]" />
-                    )}
-                  </div>
-                  <p className="mt-0 mb-4">
-                    Demikian surat keterangan ini dibuat agar dapat digunakan sebagaimana mestinya.
-                  </p>
-                  <div className="flex justify-end text-center">
-                    <div className="w-[52%]">
-                      Hormat kami,
-                      <br />
-                      <i>Secretary General</i> of Ganesha MUN Club
-                      <div className="my-2 font-sans text-[9px] italic text-zinc-400">
-                        [SecGen Signature + GMUNC Stamp]
-                      </div>
-                      <u className="font-bold">Christian Wilfredo Pakpahan</u>
-                      <br />
-                      NIM 18224038
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <p className="mt-0 mb-2.5">
-                    Kepada Yth.
-                    <br />
-                    <PreviewValue value={tujuanSurat} placeholder="[Organizing Committee]" />
-                    <br />
-                    di tempat
-                  </p>
-                  <p className="mt-0 mb-1.5">Dengan hormat,</p>
-                  <p className="mt-0 mb-2 text-justify">
-                    Sehubungan dengan keterlibatan delegasi Ganesha Model United Nations Club ITB
-                    (GMUNC ITB) pada{' '}
-                    <strong>Kompetisi Perlombaan Model United Nations (MUN)</strong>, yaitu{' '}
-                    <strong>
-                      <PreviewValue value={namaKompetisi} placeholder="[MUN Competition]" />
-                    </strong>{' '}
-                    yang akan dilaksanakan pada tanggal{' '}
-                    <strong>
-                      <PreviewValue value={tanggalKompetisi} placeholder="[Competition Dates]" />
-                    </strong>
-                    , kami selaku pengurus GMUNC memohon izin untuk anggota kami:
-                  </p>
-                  <div className="mb-2 space-y-0.5 pl-4">
-                    <div>
-                      Nama &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:{' '}
-                      <PreviewValue value={nama} placeholder="[Full Name]" />
-                    </div>
-                    <div>
-                      NIM &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:{' '}
-                      <PreviewValue value={nim} placeholder="[NIM]" />
-                    </div>
-                    <div>
-                      Program Studi :{' '}
-                      <PreviewValue value={programStudi} placeholder="[Study Program]" />
-                    </div>
-                  </div>
-                  <p className="mt-0 mb-2 text-justify">
-                    Sebagai peserta dari{' '}
-                    <PreviewValue value={namaKompetisi} placeholder="[MUN Competition]" />, mohon
-                    diizinkan untuk tidak mengikuti{' '}
-                    <PreviewValue value={namaKegiatanIzin} placeholder="[Excused Activity]" /> pada{' '}
-                    <PreviewValue value={tanggalKegiatanIzin} placeholder="[Excused Date]" />{' '}
-                    dikarenakan menjadi peserta pada lomba tersebut.
-                  </p>
-                  <p className="mt-0 mb-4">
-                    Demikian surat permohonan izin tidak hadir kegiatan ini kami sampaikan. Atas
-                    perhatian dan izin yang diberikan, kami ucapkan terima kasih.
-                  </p>
-                  <div className="flex justify-between gap-2 text-center text-[10.5px]">
-                    <div className="w-[48%]">
-                      Mengetahui,
-                      <br />
-                      Ketua Divisi Academics Ganesha MUN Club
-                      <div className="my-2 font-sans text-[9px] italic text-zinc-400">
-                        [Kadiv Signature]
-                      </div>
-                      <u className="font-bold">Samuel Lorenzo Simanjuntak</u>
-                      <br />
-                      NIM 13424084
-                    </div>
-                    <div className="w-[48%]">
-                      Hormat kami,
-                      <br />
-                      <i>Secretary General</i> of Ganesha MUN Club
-                      <div className="my-2 font-sans text-[9px] italic text-zinc-400">
-                        [SecGen Signature + Stamp]
-                      </div>
-                      <u className="font-bold">Christian Wilfredo Pakpahan</u>
-                      <br />
-                      NIM 18224038
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-          </aside>
+          <LetterLivePreview
+            letterType={letterType}
+            nama={nama}
+            nim={nim}
+            fakultas={fakultas}
+            programStudi={programStudi}
+            cleanedRoles={cleanedPreviewRoles}
+            tujuanSurat={tujuanSurat}
+            namaKompetisi={namaKompetisi}
+            tanggalKompetisi={tanggalKompetisi}
+            namaKegiatanIzin={namaKegiatanIzin}
+            tanggalKegiatanIzin={tanggalKegiatanIzin}
+            attachment={attachment}
+          />
         </div>
       </div>
 
-      {/* Final Confirmation & Post-Submit Pop-Up */}
-      {modalPhase !== 'closed' && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-[2px]"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="letter-modal-title"
-          onClick={() => {
-            if (!submitting) setModalPhase('closed');
-          }}
-        >
-          <div
-            className="w-full max-w-[490px] rounded-2xl border border-border bg-white p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {modalPhase === 'confirm' ? (
-              <>
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <span className="text-[11px] font-bold tracking-[0.12em] text-navy uppercase">
-                      Final Confirmation
-                    </span>
-                    <h2
-                      id="letter-modal-title"
-                      className="mt-1 mb-0 font-serif text-2xl font-medium text-ink"
-                    >
-                      Submit Your Letter Request?
-                    </h2>
-                  </div>
-                  <button
-                    type="button"
-                    aria-label="Close confirmation dialog"
-                    disabled={submitting}
-                    onClick={() => setModalPhase('closed')}
-                    className="rounded-lg p-1.5 text-ink-muted hover:bg-surface hover:text-ink"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-
-                <dl className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-border bg-surface p-3.5 text-xs">
-                  <div className="col-span-2">
-                    <dt className="font-semibold text-ink-muted">Letter Type</dt>
-                    <dd className="m-0 mt-0.5 font-semibold text-ink">{meta.label}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-semibold text-ink-muted">Applicant</dt>
-                    <dd className="m-0 mt-0.5 font-semibold text-ink">
-                      {nama.trim()} ({nim.trim()})
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="font-semibold text-ink-muted">Needed By (Email Note)</dt>
-                    <dd className="m-0 mt-0.5 font-semibold text-ink">
-                      {formatNeededByDateForEmail(neededByDate)}
-                    </dd>
-                  </div>
-                  <div className="col-span-2">
-                    <dt className="font-semibold text-ink-muted">Delivery Email</dt>
-                    <dd className="m-0 mt-0.5 font-semibold text-ink">{requesterEmail.trim()}</dd>
-                  </div>
-                </dl>
-
-                <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-navy/20 bg-cream p-3.5 text-xs leading-relaxed text-navy">
-                  <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>
-                    <strong>Important:</strong> After submitting, please contact the current{' '}
-                    <strong>Secretary General or Secretary</strong> directly to confirm that you
-                    have requested a letter so it can be prioritized for review.
-                  </span>
-                </div>
-
-                <div className="mt-5 flex flex-wrap justify-end gap-2.5">
-                  <button
-                    type="button"
-                    disabled={submitting}
-                    onClick={() => setModalPhase('closed')}
-                    className="min-h-[42px] rounded-[10px] border border-border bg-white px-4 text-xs font-semibold text-ink hover:border-navy hover:text-navy"
-                  >
-                    Back to Edit
-                  </button>
-                  <button
-                    type="button"
-                    disabled={submitting}
-                    onClick={() => void handleConfirmSubmit()}
-                    className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-[10px] bg-navy px-5 text-xs font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
-                  >
-                    <Send className="h-3.5 w-3.5" />
-                    {submitting ? 'Sending Request...' : 'Confirm & Send Request'}
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-700" />
-                    <h2
-                      id="letter-modal-title"
-                      className="m-0 font-serif text-2xl font-medium text-ink"
-                    >
-                      Letter Request Submitted
-                    </h2>
-                  </div>
-                  <button
-                    type="button"
-                    aria-label="Close submitted dialog"
-                    onClick={() => setModalPhase('closed')}
-                    className="rounded-lg p-1.5 text-ink-muted hover:bg-surface hover:text-ink"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-
-                {submittedResult && (
-                  <p className="mt-3 mb-0 text-xs leading-relaxed text-ink-muted">
-                    Reference ID: <code className="text-ink">{submittedResult.requestId}</code>{' '}
-                    &middot; Delivery email: <strong className="text-ink">{submittedResult.email}</strong>
-                    <br />
-                    Requested Needed By:{' '}
-                    <strong className="text-ink">{submittedResult.neededBySummary}</strong>
-                  </p>
-                )}
-
-                <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-950">
-                  <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0 text-amber-800" />
-                  <span>
-                    <strong>Next Step:</strong> Please contact the current{' '}
-                    <strong>Secretary General or Secretary</strong> now to confirm that you have
-                    requested this letter. Your PDF will be sent to your email once approved.
-                  </span>
-                </div>
-
-                <div className="mt-5 flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => setModalPhase('closed')}
-                    className="min-h-[42px] cursor-pointer rounded-[10px] bg-navy px-6 text-xs font-semibold text-white hover:bg-navy-hover"
-                  >
-                    Done
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+      <LetterSubmissionModal
+        modalPhase={modalPhase}
+        submitting={submitting}
+        letterLabel={meta.label}
+        nama={nama}
+        nim={nim}
+        neededByDate={neededByDate}
+        requesterEmail={requesterEmail}
+        submittedResult={submittedResult}
+        onClose={() => setModalPhase('closed')}
+        onConfirmSubmit={() => void handleConfirmSubmit()}
+      />
     </section>
   );
 }

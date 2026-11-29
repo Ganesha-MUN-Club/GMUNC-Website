@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import Diorama, { type DioramaMountInstance } from './diorama/diorama.cjs';
-import { registerGmuncChamber } from './diorama/gmuncChamberPov';
+import { CHAMBER_THEME } from './diorama/chamberConfig';
+import type { DioramaMountInstance } from './diorama/diorama.cjs';
 
 interface CouncilChamberHeroProps {
   title: string;
@@ -8,8 +8,8 @@ interface CouncilChamberHeroProps {
 }
 
 /**
- * Isolated Hero module seam: mounts the Chair's-POV council diorama backdrop
- * with hover-translucent editorial typography floating over a soft radial scrim.
+ * Isolated Hero module seam: lazily loads and mounts the Chair's-POV council diorama
+ * backdrop so non-home routes never download or execute diorama code.
  */
 export function CouncilChamberHero({ title, subtitle }: CouncilChamberHeroProps) {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -19,16 +19,31 @@ export function CouncilChamberHero({ title, subtitle }: CouncilChamberHeroProps)
     const el = stageRef.current;
     if (!el) return;
 
-    const figure = registerGmuncChamber(Diorama);
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const instance: DioramaMountInstance = Diorama.mount(figure, {
-      el,
-      theme: { base: 'mono', accent: '#14234A', bg: '#f1f3f7', halo: 0.14 },
-      reduced
-    });
+    let cancelled = false;
+    let instance: DioramaMountInstance | null = null;
+
+    void Promise.all([
+      import('./diorama/diorama.cjs'),
+      import('./diorama/gmuncChamberPov')
+    ])
+      .then(([dioramaMod, chamberMod]) => {
+        if (cancelled || !stageRef.current) return;
+        const Diorama = dioramaMod.default;
+        const figure = chamberMod.registerGmuncChamber(Diorama);
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        instance = Diorama.mount(figure, {
+          el: stageRef.current,
+          theme: { ...CHAMBER_THEME },
+          reduced
+        });
+      })
+      .catch((err) => {
+        console.error('Failed to mount GMUNC Council Chamber diorama:', err);
+      });
 
     return () => {
-      instance.destroy();
+      cancelled = true;
+      instance?.destroy();
     };
   }, []);
 

@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { PageShell } from './components/layout/PageShell';
+import { FeatureErrorBoundary } from './components/ui/FeatureErrorBoundary';
 import { AuthProvider } from './context/AuthContext';
 import { SiteContentProvider } from './context/SiteContentContext';
 import { HomePage } from './pages/HomePage';
@@ -40,13 +41,62 @@ export function App() {
           <PageShell>
             <Suspense fallback={<RouteFallback />}>
               <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/about" element={<AboutPage />} />
-                <Route path="/awards" element={<AwardsPage />} />
-                <Route path="/contact" element={<ContactPage />} />
-                <Route path="/letters" element={<LettersPage />} />
-                <Route path="/letters/review" element={<LetterReviewPage />} />
-                <Route path="/admin" element={<AdminPage />} />
+                <Route
+                  path="/"
+                  element={
+                    <FeatureErrorBoundary featureName="Home Page">
+                      <HomePage />
+                    </FeatureErrorBoundary>
+                  }
+                />
+                <Route
+                  path="/about"
+                  element={
+                    <FeatureErrorBoundary featureName="About Page">
+                      <AboutPage />
+                    </FeatureErrorBoundary>
+                  }
+                />
+                <Route
+                  path="/awards"
+                  element={
+                    <FeatureErrorBoundary featureName="Awards Cabinet">
+                      <AwardsPage />
+                    </FeatureErrorBoundary>
+                  }
+                />
+                <Route
+                  path="/contact"
+                  element={
+                    <FeatureErrorBoundary featureName="Contact & FAQ">
+                      <ContactPage />
+                    </FeatureErrorBoundary>
+                  }
+                />
+                <Route
+                  path="/letters"
+                  element={
+                    <FeatureErrorBoundary featureName="Letter Request Portal">
+                      <LettersPage />
+                    </FeatureErrorBoundary>
+                  }
+                />
+                <Route
+                  path="/letters/review"
+                  element={
+                    <FeatureErrorBoundary featureName="Letter Review">
+                      <LetterReviewPage />
+                    </FeatureErrorBoundary>
+                  }
+                />
+                <Route
+                  path="/admin"
+                  element={
+                    <FeatureErrorBoundary featureName="Admin Dashboard">
+                      <AdminPage />
+                    </FeatureErrorBoundary>
+                  }
+                />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Suspense>

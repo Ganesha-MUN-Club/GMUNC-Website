@@ -1,15 +1,13 @@
 import { useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
-  AlertTriangle,
   Download,
   FileSpreadsheet,
   Pencil,
-  Plus,
   Search,
   Trash2,
   Upload
 } from 'lucide-react';
-import { findSimilarAwards, type SimilarAwardMatch } from '../../lib/awardSimilarity';
+import { findSimilarAwards } from '../../lib/awardSimilarity';
 import {
   downloadAwardsCsv,
   downloadAwardsXlsx,
@@ -18,7 +16,8 @@ import {
 } from '../../lib/awardsSpreadsheet';
 import { normalizeAwardEventDate } from '../../lib/contentRepo';
 import type { Award } from '../../types/domain';
-import { AwardCertificateCard } from '../awards/AwardCertificateCard';
+import { AwardBatchImportCard, type BatchReviewRow } from './awards/AwardBatchImportCard';
+import { AwardFormCard } from './awards/AwardFormCard';
 
 interface AwardsManagerTabProps {
   awards: Award[];
@@ -27,23 +26,6 @@ interface AwardsManagerTabProps {
   onImportBatch: (items: Award[]) => Promise<void>;
   onNotify: (type: 'success' | 'error', message: string) => void;
 }
-
-interface BatchReviewRow {
-  award: Award;
-  matches: SimilarAwardMatch[];
-  selected: boolean;
-}
-
-const RANK_SUGGESTIONS = [
-  'Best Delegate',
-  'Most Outstanding Delegate',
-  'Outstanding Delegate',
-  'Honorable Mention',
-  'Verbal Commendation',
-  'Best Position Paper',
-  'Best Delegation',
-  'Best Article'
-];
 
 function createEmptyAwardDraft(now: Date): Award {
   const year = now.getFullYear();
@@ -76,11 +58,9 @@ export function AwardsManagerTab({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  // Single-entry duplicate verification state (admin always has final override)
   const [pendingDuplicateConfirm, setPendingDuplicateConfirm] = useState(false);
   const [acknowledgedWarningKey, setAcknowledgedWarningKey] = useState<string | null>(null);
 
-  // Batch CSV/XLSX import review state
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [batchFilename, setBatchFilename] = useState<string>('');
   const [batchRows, setBatchRows] = useState<BatchReviewRow[] | null>(null);
@@ -273,347 +253,36 @@ export function AwardsManagerTab({
 
   return (
     <div className="space-y-6">
-      {/* Editor + Live Certificate Preview */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-        <form
-          onSubmit={(e) => void handleSubmit(e)}
-          className="rounded-2xl border border-border bg-white p-6"
-        >
-          <div className="mb-4 flex items-center justify-between gap-2">
-            <div>
-              <h2 className="m-0 font-serif text-2xl font-medium text-ink">
-                {isEditing ? 'Edit Award in Cabinet' : 'Add Award to Firebase Cabinet'}
-              </h2>
-              <p className="mt-1 mb-0 text-xs text-ink-muted">
-                All awards live in Firebase Firestore, auto-sort chronologically (newest top-left of
-                `/awards`), and sync directly to the Home Page carousel.
-              </p>
-            </div>
-            {isEditing && (
-              <button
-                type="button"
-                onClick={startNewAward}
-                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-ink hover:border-navy"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                New Entry
-              </button>
-            )}
-          </div>
+      <AwardFormCard
+        draft={draft}
+        isEditing={isEditing}
+        saving={saving}
+        similarMatches={similarMatches}
+        pendingDuplicateConfirm={pendingDuplicateConfirm}
+        onDraftChange={(next, clearDup) => {
+          if (clearDup) setPendingDuplicateConfirm(false);
+          setDraft(next);
+        }}
+        onStartNew={startNewAward}
+        onSubmit={(e) => void handleSubmit(e)}
+        onConfirmOverridePublish={() => void handleConfirmOverridePublish()}
+        onCancelDuplicateConfirm={() => setPendingDuplicateConfirm(false)}
+      />
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="block sm:col-span-2">
-              <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
-                Full Name (Delegate / Team)
-              </span>
-              <input
-                type="text"
-                required
-                maxLength={160}
-                placeholder="e.g., Alya Rahmawati"
-                value={draft.fullName}
-                onChange={(e) => {
-                  setPendingDuplicateConfirm(false);
-                  setDraft({ ...draft, fullName: e.target.value });
-                }}
-                className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
-              />
-            </label>
-
-            <label className="block">
-              <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
-                Award Rank
-              </span>
-              <input
-                type="text"
-                list="gmunc-award-ranks"
-                required
-                maxLength={100}
-                placeholder="e.g., Best Delegate"
-                value={draft.awardTitle}
-                onChange={(e) => {
-                  setPendingDuplicateConfirm(false);
-                  setDraft({ ...draft, awardTitle: e.target.value });
-                }}
-                className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
-              />
-              <datalist id="gmunc-award-ranks">
-                {RANK_SUGGESTIONS.map((rank) => (
-                  <option key={rank} value={rank} />
-                ))}
-              </datalist>
-            </label>
-
-            <label className="block">
-              <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
-                Country / Role in Council
-              </span>
-              <input
-                type="text"
-                required
-                maxLength={120}
-                placeholder="e.g., Delegate of Japan"
-                value={draft.countryOrRole}
-                onChange={(e) => setDraft({ ...draft, countryOrRole: e.target.value })}
-                className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
-              />
-            </label>
-
-            <label className="block">
-              <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
-                Council
-              </span>
-              <input
-                type="text"
-                required
-                maxLength={160}
-                placeholder="e.g., UN Security Council"
-                value={draft.council}
-                onChange={(e) => {
-                  setPendingDuplicateConfirm(false);
-                  setDraft({ ...draft, council: e.target.value });
-                }}
-                className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
-              />
-            </label>
-
-            <label className="block">
-              <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
-                MUN Conference
-              </span>
-              <input
-                type="text"
-                required
-                maxLength={160}
-                placeholder="e.g., Harvard WorldMUN"
-                value={draft.conference}
-                onChange={(e) => {
-                  setPendingDuplicateConfirm(false);
-                  setDraft({ ...draft, conference: e.target.value });
-                }}
-                className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
-              />
-            </label>
-
-            <label className="block sm:col-span-2">
-              <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
-                Conference Month &amp; Year (Sorting Only)
-              </span>
-              <input
-                type="month"
-                required
-                value={draft.eventDate.slice(0, 7)}
-                onChange={(e) => {
-                  setPendingDuplicateConfirm(false);
-                  const nextMonth = e.target.value;
-                  const preserveDay =
-                    draft.eventDate.length === 10 && draft.eventDate.startsWith(nextMonth)
-                      ? draft.eventDate
-                      : nextMonth;
-                  const normalized = normalizeAwardEventDate(preserveDay, draft.year);
-                  setDraft({ ...draft, eventDate: normalized.eventDate, year: normalized.year });
-                }}
-                className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink tabular-nums focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
-              />
-              <span className="mt-1.5 block text-[11px] text-ink-muted">
-                Used only to sort awards chronologically (newest at top-left). Never shown on public
-                certificates.
-              </span>
-            </label>
-          </div>
-
-          {/* Live Duplicate / Similarity Verification Banner */}
-          {similarMatches.length > 0 && (
-            <div
-              role="alert"
-              className={`mt-5 rounded-xl border p-4 text-xs ${
-                pendingDuplicateConfirm
-                  ? 'border-amber-500 bg-amber-50 text-amber-950'
-                  : 'border-amber-300 bg-amber-50/70 text-amber-950'
-              }`}
-            >
-              <div className="flex items-start gap-2.5">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-                <div className="min-w-0 flex-1">
-                  <p className="m-0 font-bold text-amber-950">
-                    Possible Duplicate or Dual-Award Entry Detected ({similarMatches.length} match
-                    {similarMatches.length > 1 ? 'es' : ''})
-                  </p>
-                  <p className="mt-1 mb-2 text-[11px] text-amber-900">
-                    {pendingDuplicateConfirm
-                      ? 'Confirm below if this is intentional (e.g., a second award in the same council) or cancel to review.'
-                      : 'Verify that this delegate, council, and conference date is not already stored:'}
-                  </p>
-
-                  <ul className="m-0 list-none space-y-1.5 p-0">
-                    {similarMatches.slice(0, 3).map(({ existing, severity, reason }) => (
-                      <li
-                        key={existing.id}
-                        className="rounded-lg border border-amber-200 bg-white px-3 py-2 text-[11px]"
-                      >
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <strong className="text-ink">{existing.fullName}</strong>
-                          <span className="rounded bg-navy px-1.5 py-0.5 text-[9.5px] font-bold text-cream uppercase">
-                            {existing.awardTitle}
-                          </span>
-                          <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[9.5px] font-semibold text-amber-900 uppercase">
-                            {severity === 'exact-duplicate' ? 'Exact Duplicate' : 'Similar Entry'}
-                          </span>
-                        </div>
-                        <p className="mt-0.5 mb-0 text-ink-muted">
-                          {existing.countryOrRole ? `${existing.countryOrRole} · ` : ''}
-                          {existing.council} · {existing.conference} ({existing.eventDate})
-                        </p>
-                        <p className="mt-0.5 mb-0 text-[10.5px] text-amber-800">{reason}</p>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {pendingDuplicateConfirm && (
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        disabled={saving}
-                        onClick={() => void handleConfirmOverridePublish()}
-                        className="inline-flex min-h-[38px] items-center rounded-lg bg-navy px-3.5 text-xs font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
-                      >
-                        {saving ? 'Saving...' : 'Publish Anyway (Confirm Not a Mistake)'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setPendingDuplicateConfirm(false)}
-                        className="inline-flex min-h-[38px] items-center rounded-lg border border-amber-400 bg-white px-3.5 text-xs font-semibold text-amber-950 hover:bg-amber-100"
-                      >
-                        Cancel &amp; Review
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div className="mt-5 flex flex-wrap items-center justify-end gap-3">
-            {isEditing && (
-              <button
-                type="button"
-                onClick={startNewAward}
-                className="inline-flex min-h-[44px] items-center rounded-[10px] border border-border bg-white px-4 text-sm font-semibold text-ink hover:border-navy"
-              >
-                Cancel Edit
-              </button>
-            )}
-            <button
-              type="submit"
-              disabled={saving}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] bg-navy px-5 text-sm font-semibold text-white transition hover:bg-navy-hover disabled:opacity-50"
-            >
-              <Plus className="h-4 w-4" />
-              {saving ? 'Saving...' : isEditing ? 'Update Award Certificate' : 'Publish Award'}
-            </button>
-          </div>
-        </form>
-
-        {/* Live Certificate Preview */}
-        <div className="rounded-2xl border border-border bg-white p-6">
-          <p className="m-0 mb-3 text-xs font-bold tracking-wider text-navy uppercase">
-            Live Boilerplate Certificate Preview
-          </p>
-          <AwardCertificateCard award={draft} variant="preview" />
-        </div>
-      </div>
-
-      {/* Batch Import Review Panel (.csv / .xlsx) */}
       {batchRows && (
-        <div className="rounded-2xl border-2 border-navy/30 bg-white p-6">
-          <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-            <div>
-              <h3 className="m-0 font-serif text-xl font-medium text-ink">
-                Batch Import Preview: {batchFilename}
-              </h3>
-              <p className="mt-1 mb-0 text-xs text-ink-muted">
-                {batchRows.length} rows parsed ·{' '}
-                {flaggedBatchCount > 0
-                  ? `${flaggedBatchCount} flagged for similarity (exact duplicates unchecked by default — check or uncheck any row before uploading).`
-                  : 'Zero duplicates found against current Firebase records.'}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setBatchRows(null);
-                  setBatchFilename('');
-                }}
-                className="inline-flex min-h-[40px] items-center rounded-lg border border-border bg-white px-3.5 text-xs font-semibold text-ink hover:border-navy"
-              >
-                Cancel Import
-              </button>
-              <button
-                type="button"
-                disabled={importingBatch || selectedBatchCount === 0}
-                onClick={() => void handleUploadSelectedBatch()}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-navy px-4 text-xs font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
-              >
-                <Upload className="h-3.5 w-3.5" />
-                {importingBatch
-                  ? 'Uploading to Firebase...'
-                  : `Upload Selected (${selectedBatchCount}) to Firebase`}
-              </button>
-            </div>
-          </div>
-
-          <div className="max-h-[420px] space-y-2 overflow-y-auto pr-1">
-            {batchRows.map((row, idx) => (
-              <label
-                key={`${row.award.id}-${idx}`}
-                className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 transition ${
-                  row.matches.length > 0
-                    ? 'border-amber-300 bg-amber-50/50'
-                    : 'border-border bg-surface'
-                }`}
-              >
-                <input
-                  type="checkbox"
-                  checked={row.selected}
-                  onChange={() => toggleBatchRow(idx)}
-                  className="mt-1 h-4 w-4 accent-navy"
-                />
-                <div className="min-w-0 flex-1 text-xs">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <strong className="text-ink">{row.award.fullName}</strong>
-                    <span className="rounded bg-navy px-2 py-0.5 text-[10px] font-bold text-cream uppercase">
-                      {row.award.awardTitle}
-                    </span>
-                    <span className="text-ink-muted tabular-nums">
-                      {row.award.eventDate}
-                    </span>
-                    {row.matches.length > 0 && (
-                      <span className="inline-flex items-center gap-1 rounded bg-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-950 uppercase">
-                        <AlertTriangle className="h-3 w-3" />
-                        {row.matches[0].severity === 'exact-duplicate'
-                          ? 'Exact Duplicate Warning'
-                          : 'Similar Entry Warning'}
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-0.5 mb-0 text-ink-muted">
-                    <em>{row.award.countryOrRole}</em> · {row.award.council} ·{' '}
-                    {row.award.conference}
-                  </p>
-                  {row.matches[0] && (
-                    <p className="mt-1 mb-0 text-[11px] text-amber-900">
-                      Matches existing: <strong>{row.matches[0].existing.fullName}</strong> (
-                      {row.matches[0].existing.awardTitle}, {row.matches[0].existing.council},{' '}
-                      {row.matches[0].existing.conference}, {row.matches[0].existing.eventDate}) —{' '}
-                      {row.matches[0].reason}
-                    </p>
-                  )}
-                </div>
-              </label>
-            ))}
-          </div>
-        </div>
+        <AwardBatchImportCard
+          batchFilename={batchFilename}
+          batchRows={batchRows}
+          flaggedBatchCount={flaggedBatchCount}
+          selectedBatchCount={selectedBatchCount}
+          importingBatch={importingBatch}
+          onToggleRow={toggleBatchRow}
+          onCancelImport={() => {
+            setBatchRows(null);
+            setBatchFilename('');
+          }}
+          onUploadSelected={() => void handleUploadSelectedBatch()}
+        />
       )}
 
       {/* Existing Awards List + Export / Import Controls */}
