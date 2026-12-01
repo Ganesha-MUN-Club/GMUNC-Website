@@ -45,7 +45,7 @@ export function AwardFormCard({
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
       <form
         onSubmit={onSubmit}
-        className="rounded-2xl border border-border bg-white p-6"
+        className="rounded-[8px] border border-border bg-white p-6"
       >
         <div className="mb-4 flex items-center justify-between gap-2">
           <div>
@@ -61,7 +61,7 @@ export function AwardFormCard({
             <button
               type="button"
               onClick={onStartNew}
-              className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-ink hover:border-navy"
+              className="inline-flex min-h-[38px] cursor-pointer items-center gap-1 rounded-[6px] border border-border bg-surface px-3 text-xs font-semibold text-ink hover:border-navy"
             >
               <Plus className="h-3.5 w-3.5" />
               New Entry
@@ -71,7 +71,7 @@ export function AwardFormCard({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block sm:col-span-2">
-            <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
+            <span className="mb-1 block text-xs font-semibold text-ink">
               Full Name (Delegate / Team)
             </span>
             <input
@@ -81,14 +81,12 @@ export function AwardFormCard({
               placeholder="e.g., Alya Rahmawati"
               value={draft.fullName}
               onChange={(e) => onDraftChange({ ...draft, fullName: e.target.value }, true)}
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+              className="min-h-[42px] w-full rounded-[6px] border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
             />
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
-              Award Rank
-            </span>
+            <span className="mb-1 block text-xs font-semibold text-ink">Award Rank</span>
             <input
               type="text"
               list="gmunc-award-ranks"
@@ -97,7 +95,7 @@ export function AwardFormCard({
               placeholder="e.g., Best Delegate"
               value={draft.awardTitle}
               onChange={(e) => onDraftChange({ ...draft, awardTitle: e.target.value }, true)}
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+              className="min-h-[42px] w-full rounded-[6px] border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
             />
             <datalist id="gmunc-award-ranks">
               {RANK_SUGGESTIONS.map((rank) => (
@@ -107,7 +105,7 @@ export function AwardFormCard({
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
+            <span className="mb-1 block text-xs font-semibold text-ink">
               Country / Role in Council
             </span>
             <input
@@ -117,14 +115,12 @@ export function AwardFormCard({
               placeholder="e.g., Delegate of Japan"
               value={draft.countryOrRole}
               onChange={(e) => onDraftChange({ ...draft, countryOrRole: e.target.value })}
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+              className="min-h-[42px] w-full rounded-[6px] border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
             />
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
-              Council
-            </span>
+            <span className="mb-1 block text-xs font-semibold text-ink">Council</span>
             <input
               type="text"
               required
@@ -132,14 +128,12 @@ export function AwardFormCard({
               placeholder="e.g., UN Security Council"
               value={draft.council}
               onChange={(e) => onDraftChange({ ...draft, council: e.target.value }, true)}
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+              className="min-h-[42px] w-full rounded-[6px] border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
             />
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
-              MUN Conference
-            </span>
+            <span className="mb-1 block text-xs font-semibold text-ink">MUN Conference</span>
             <input
               type="text"
               required
@@ -147,12 +141,12 @@ export function AwardFormCard({
               placeholder="e.g., Harvard WorldMUN"
               value={draft.conference}
               onChange={(e) => onDraftChange({ ...draft, conference: e.target.value }, true)}
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+              className="min-h-[42px] w-full rounded-[6px] border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
             />
           </label>
 
           <label className="block sm:col-span-2">
-            <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
+            <span className="mb-1 block text-xs font-semibold text-ink">
               Conference Month &amp; Year (Sorting Only)
             </span>
             <input
@@ -171,7 +165,7 @@ export function AwardFormCard({
                   true
                 );
               }}
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink tabular-nums focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+              className="min-h-[42px] w-full rounded-[6px] border border-border bg-surface px-3 text-sm text-ink tabular-nums focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
             />
             <span className="mt-1.5 block text-[11px] text-ink-muted">
               Used only to sort awards chronologically (newest at top-left). Never shown on public
@@ -184,7 +178,7 @@ export function AwardFormCard({
         {similarMatches.length > 0 && (
           <div
             role="alert"
-            className={`mt-5 rounded-xl border p-4 text-xs ${
+            className={`mt-5 rounded-[6px] border p-4 text-xs ${
               pendingDuplicateConfirm
                 ? 'border-amber-500 bg-amber-50 text-amber-950'
                 : 'border-amber-300 bg-amber-50/70 text-amber-950'
@@ -207,14 +201,14 @@ export function AwardFormCard({
                   {similarMatches.slice(0, 3).map(({ existing, severity, reason }) => (
                     <li
                       key={existing.id}
-                      className="rounded-lg border border-amber-200 bg-white px-3 py-2 text-[11px]"
+                      className="rounded-[6px] border border-amber-200 bg-white px-3 py-2 text-[11px]"
                     >
                       <div className="flex flex-wrap items-center gap-1.5">
                         <strong className="text-ink">{existing.fullName}</strong>
-                        <span className="rounded bg-navy px-1.5 py-0.5 text-[9.5px] font-bold text-cream uppercase">
+                        <span className="border-y border-navy/25 px-1.5 py-0.5 text-[9.5px] font-semibold text-navy uppercase">
                           {existing.awardTitle}
                         </span>
-                        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[9.5px] font-semibold text-amber-900 uppercase">
+                        <span className="text-[10px] font-semibold text-amber-900">
                           {severity === 'exact-duplicate' ? 'Exact Duplicate' : 'Similar Entry'}
                         </span>
                       </div>
@@ -233,14 +227,14 @@ export function AwardFormCard({
                       type="button"
                       disabled={saving}
                       onClick={onConfirmOverridePublish}
-                      className="inline-flex min-h-[38px] items-center rounded-lg bg-navy px-3.5 text-xs font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
+                      className="inline-flex min-h-[38px] cursor-pointer items-center rounded-[6px] bg-navy px-3.5 text-xs font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
                     >
                       {saving ? 'Saving...' : 'Publish Anyway (Confirm Not a Mistake)'}
                     </button>
                     <button
                       type="button"
                       onClick={onCancelDuplicateConfirm}
-                      className="inline-flex min-h-[38px] items-center rounded-lg border border-amber-400 bg-white px-3.5 text-xs font-semibold text-amber-950 hover:bg-amber-100"
+                      className="inline-flex min-h-[38px] cursor-pointer items-center rounded-[6px] border border-amber-400 bg-white px-3.5 text-xs font-semibold text-amber-950 hover:bg-amber-100"
                     >
                       Cancel &amp; Review
                     </button>
@@ -256,7 +250,7 @@ export function AwardFormCard({
             <button
               type="button"
               onClick={onStartNew}
-              className="inline-flex min-h-[44px] items-center rounded-[10px] border border-border bg-white px-4 text-sm font-semibold text-ink hover:border-navy"
+              className="inline-flex min-h-[42px] cursor-pointer items-center rounded-[6px] border border-border bg-white px-4 text-sm font-semibold text-ink hover:border-navy"
             >
               Cancel Edit
             </button>
@@ -264,7 +258,7 @@ export function AwardFormCard({
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] bg-navy px-5 text-sm font-semibold text-white transition hover:bg-navy-hover disabled:opacity-50"
+            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-[6px] bg-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-navy-hover disabled:opacity-50"
           >
             <Plus className="h-4 w-4" />
             {saving ? 'Saving...' : isEditing ? 'Update Award Certificate' : 'Publish Award'}
@@ -273,8 +267,8 @@ export function AwardFormCard({
       </form>
 
       {/* Live Certificate Preview */}
-      <div className="rounded-2xl border border-border bg-white p-6">
-        <p className="m-0 mb-3 text-xs font-bold tracking-wider text-navy uppercase">
+      <div className="rounded-[8px] border border-border bg-white p-6">
+        <p className="m-0 mb-3 text-xs font-semibold text-navy">
           Live Boilerplate Certificate Preview
         </p>
         <AwardCertificateCard award={draft} variant="preview" />

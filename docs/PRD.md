@@ -86,9 +86,9 @@ To ensure the expanding feature set remains true to the original institutional b
 ### 5.1 Global Chrome: Sticky Horizontal Navigation (No Top Announcement Strip)
 - **Sticky Horizontal Navigation Bar (`74px–86px` height, translucent monochrome blur backdrop):**
   - **Desktop Layout (Symmetric Left – Center – Right + Far-Right Utility):**
-    - **Left Group:** `About` *(scrolls to Administration/About in v1; transitions to `Status Quo` in Phase 5)* | `Awards` (`/awards`)
-    - **Center Anchor:** **Enlarged GMUNC Logo (`54px–60px`)** (links to `/` Home, featuring a bright luminous sapphire-white backlit shine)
-    - **Right Group:** `Letter Request` (`/letters` — *launches Phase 4; slot can link to `Partners` `/contact#partners` during v1*) | `Contact Us` (`/contact`)
+    - **Left Group:** `About` (`/about`) | `Awards` (`/awards`)
+    - **Center Anchor:** **GMUNC Crest (`54px–62px`)** inside a brushed-silver bezel linking to `/` Home
+    - **Right Group:** `Letter Request` (`/letters`) | `Contact Us` (`/contact`)
     - **Far Top-Right Corner:** `Admin Login` button (compact pill/outline button with lock icon clarifying officer-only access). When signed in as `gmunc_itb@km.itb.ac.id`, switches to `Dashboard` + `Sign Out`.
   - **Mobile Layout (`< 768px`):**
     - Left: Hamburger drawer toggle (`Menu`).
@@ -124,7 +124,6 @@ To ensure the expanding feature set remains true to the original institutional b
 - **`/admin` — Protected Admin Dashboard (v1 + Phase 4 Queue):** Single-account authenticated CMS console (`gmunc_itb@km.itb.ac.id`).
 - **`/letters` — Letter Request Portal (Phase 4):** Step-based template selector, dynamic input form, live summary preview, Cloudflare Turnstile verification, and confirmation receipt.
 - **`/letters/review` — Secretary Approval Screen (Phase 4):** Signed token verification view allowing the Secretary to inspect the request and explicitly click **Approve & Send PDF** or **Reject with Reason**.
-- **`/status-quo` — GMUNC Status Quo Archive (Phase 5 — Final Phase):** Editorial publication index and reader view, integrated once content structure and publication workflow are finalized.
 
 ---
 
@@ -284,16 +283,6 @@ letter_requests/ (collection — Phase 4, Private)
 letter_counters/ (collection — Phase 4, Private)
   └── {year} (doc)
         └── lastSequence: number
-
-publications/ (collection — Phase 5: Status Quo)
-  └── {slug} (doc)
-        ├── title: string
-        ├── issueNumber: string
-        ├── publishedDate: string
-        ├── summary: string
-        ├── bodyMarkdown: string
-        ├── coverImageUrl: string
-        └── published: boolean
 ```
 
 ### 7.4 Integration Pattern: Cloudflare Workers + Firebase + R2
@@ -391,9 +380,10 @@ Using **Cloudflare R2** instead of Firebase Storage eliminates Firebase billing 
 - Integrate Resend transactional emails for `gmunc_itb@km.itb.ac.id` review notices, `pdf-lib` PDF generation, permanent storage in private R2 (`gmunc-private-letters`), and automated requester PDF delivery.
 - Enable Letter Request Queue & PDF Archive tab inside `/admin`.
 
-### Phase 5 (Final Phase): *GMUNC Status Quo* Publication Integration
-- Define final content format and reader UX for *GMUNC Status Quo* once integration approach is decided.
-- Build `/status-quo` publication index & article reader, promote left-nav slot from `About` to `Status Quo`, and add publication management to `/admin`.
+### Phase 5 (Final Phase): Evergreen Modern UI Reskin & 3D Hero Diorama Overhaul
+- Apply the **Geneva Light Reskin** across all evergreen routes (`/`, `/about`, `/awards`, `/letters`, `/letters/review`, `/contact`, `/admin`) with `Cormorant Garamond` + `Plus Jakarta Sans`, white/grey/silver/bright-cream + `#14234A` navy accents, seamless Home tone morphs, and zero dark-mode surfaces.
+- Replace the 2D SVG hero diorama with a true 3D orthographic `diorama-worlds` miniature council chamber scene.
+- *(Note: GMUNC Status Quo was removed from website scope to keep the site permanently evergreen across cabinet transitions.)*
 
 ---
 

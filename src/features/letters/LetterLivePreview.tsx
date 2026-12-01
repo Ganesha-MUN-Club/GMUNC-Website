@@ -22,7 +22,7 @@ function PreviewValue({ value, placeholder }: { value: string; placeholder: stri
     return <strong className="font-semibold text-ink">{trimmed}</strong>;
   }
   return (
-    <span className="rounded bg-navy/8 px-1 py-0.5 font-semibold text-navy">{placeholder}</span>
+    <span className="rounded-[3px] bg-navy/8 px-1 py-0.5 font-semibold text-navy">{placeholder}</span>
   );
 }
 
@@ -45,14 +45,14 @@ export function LetterLivePreview({
   return (
     <aside
       aria-label="Live document preview"
-      className="rounded-2xl border border-[#dfd8c8] bg-cream p-4 sm:p-5 lg:sticky lg:top-24"
+      className="rounded-[8px] border border-navy/15 bg-cream p-4 sm:p-5 lg:sticky lg:top-24"
     >
-      <div className="mb-3 flex items-center justify-between text-[11px] font-bold tracking-[0.08em] text-navy uppercase">
+      <div className="mb-3 flex items-center justify-between text-xs font-semibold text-navy">
         <span>Live Document Preview</span>
-        <span>Draft &middot; A4 Format</span>
+        <span className="font-mono text-[11px] font-medium text-ink-muted">Draft &middot; A4</span>
       </div>
 
-      <div className="rounded border border-zinc-300 bg-white px-5 py-5 font-['Times_New_Roman',Georgia,serif] text-[11.5px] leading-[1.48] text-ink shadow-[0_14px_28px_-18px_rgba(12,23,51,0.35)] sm:px-6 sm:py-6">
+      <div className="rounded-[4px] border border-navy/20 bg-white px-5 py-5 font-['Times_New_Roman',Georgia,serif] text-[11.5px] leading-[1.48] text-ink shadow-[0_14px_28px_-18px_rgba(20,35,74,0.28)] sm:px-6 sm:py-6">
         {/* Kop Surat Mini Banner */}
         <div className="mb-3 flex items-center justify-between border-b-2 border-navy pb-2">
           <div>
@@ -68,7 +68,7 @@ export function LetterLivePreview({
 
         <div className="mb-1.5 text-right">
           Bandung,{' '}
-          <span className="rounded bg-navy/8 px-1 py-0.5 font-semibold text-navy">
+          <span className="rounded-[3px] bg-navy/8 px-1 py-0.5 font-semibold text-navy">
             [Approval Date]
           </span>
         </div>

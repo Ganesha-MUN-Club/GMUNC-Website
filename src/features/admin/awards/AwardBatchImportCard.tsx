@@ -30,7 +30,7 @@ export function AwardBatchImportCard({
   onUploadSelected
 }: AwardBatchImportCardProps) {
   return (
-    <div className="rounded-2xl border-2 border-navy/30 bg-white p-6">
+    <div className="rounded-[8px] border border-navy/30 bg-white p-6">
       <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h3 className="m-0 font-serif text-xl font-medium text-ink">
@@ -47,7 +47,7 @@ export function AwardBatchImportCard({
           <button
             type="button"
             onClick={onCancelImport}
-            className="inline-flex min-h-[40px] items-center rounded-lg border border-border bg-white px-3.5 text-xs font-semibold text-ink hover:border-navy"
+            className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[6px] border border-border bg-white px-3.5 text-xs font-semibold text-ink hover:border-navy"
           >
             Cancel Import
           </button>
@@ -55,7 +55,7 @@ export function AwardBatchImportCard({
             type="button"
             disabled={importingBatch || selectedBatchCount === 0}
             onClick={onUploadSelected}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-navy px-4 text-xs font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
+            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[6px] bg-navy px-4 text-xs font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
           >
             <Upload className="h-3.5 w-3.5" />
             {importingBatch
@@ -69,7 +69,7 @@ export function AwardBatchImportCard({
         {batchRows.map((row, idx) => (
           <label
             key={`${row.award.id}-${idx}`}
-            className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 transition ${
+            className={`flex cursor-pointer items-start gap-3 rounded-[6px] border px-4 py-3 transition-colors ${
               row.matches.length > 0
                 ? 'border-amber-300 bg-amber-50/50'
                 : 'border-border bg-surface'
@@ -84,14 +84,14 @@ export function AwardBatchImportCard({
             <div className="min-w-0 flex-1 text-xs">
               <div className="flex flex-wrap items-center gap-2">
                 <strong className="text-ink">{row.award.fullName}</strong>
-                <span className="rounded bg-navy px-2 py-0.5 text-[10px] font-bold text-cream uppercase">
+                <span className="border-y border-navy/25 px-1.5 py-0.5 text-[10px] font-semibold text-navy uppercase">
                   {row.award.awardTitle}
                 </span>
                 <span className="text-ink-muted tabular-nums">
                   {row.award.eventDate}
                 </span>
                 {row.matches.length > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded bg-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-950 uppercase">
+                  <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-amber-900">
                     <AlertTriangle className="h-3 w-3" />
                     {row.matches[0].severity === 'exact-duplicate'
                       ? 'Exact Duplicate Warning'

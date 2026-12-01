@@ -55,7 +55,7 @@ export function CouncilChamberHero({ title, subtitle }: CouncilChamberHeroProps)
         if (!inspecting) setInspecting(true);
       }}
       onMouseLeave={() => setInspecting(false)}
-      className="relative flex h-[430px] w-full items-center justify-center overflow-hidden border-b border-border bg-[#f1f3f7] md:h-[clamp(460px,63vh,560px)]"
+      className="relative flex h-[430px] w-full items-center justify-center overflow-hidden bg-[#edf1f7] md:h-[clamp(460px,63vh,560px)]"
     >
       <div className="relative z-[2] mx-auto w-full max-w-[1220px] pt-[56px] md:translate-y-4 md:pt-0">
         <div ref={stageRef} id="heroDioramaStage" className="aspect-[3/2] w-full" />
@@ -65,22 +65,28 @@ export function CouncilChamberHero({ title, subtitle }: CouncilChamberHeroProps)
       <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center px-5 md:top-4">
         <div
           id="heroTitleCard"
-          className={`relative max-w-[820px] px-10 py-3.5 text-center transition duration-300 ${
+          className={`relative max-w-[820px] px-10 py-3.5 text-center transition-[transform,opacity] duration-300 ${
             inspecting ? '-translate-y-1.5 opacity-15' : 'opacity-100'
           }`}
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_74%_68%_at_50%_48%,rgba(255,255,255,0.88)_0%,rgba(241,243,247,0.62)_48%,rgba(241,243,247,0)_78%)]"
+            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_74%_68%_at_50%_48%,rgba(255,255,255,0.9)_0%,rgba(237,241,247,0.62)_48%,rgba(237,241,247,0)_78%)]"
           />
-          <h1 className="m-0 font-serif text-[clamp(24px,3.2vw,42px)] leading-[1.08] font-medium tracking-[-0.02em] text-ink">
+          <h1 className="m-0 font-serif text-[clamp(28px,3.6vw,48px)] leading-[1.04] font-medium tracking-[-0.02em] text-ink">
             {title}
           </h1>
-          <p className="mt-1 pl-[0.28em] text-[clamp(12px,1.15vw,15px)] font-bold tracking-[0.28em] text-navy uppercase">
+          <p className="mt-1.5 pl-[0.26em] text-[clamp(11px,1.05vw,14px)] font-semibold tracking-[0.26em] text-navy uppercase">
             {subtitle}
           </p>
         </div>
       </div>
+
+      {/* Seamless vertical color morph into Administration white */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-24 bg-gradient-to-b from-transparent via-[#f6f8fb]/80 to-white"
+      />
     </section>
   );
 }

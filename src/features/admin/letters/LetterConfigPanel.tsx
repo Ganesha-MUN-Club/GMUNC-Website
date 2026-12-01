@@ -42,7 +42,7 @@ export function LetterConfigPanel({
   onSaveConfig
 }: LetterConfigPanelProps) {
   return (
-    <div className="rounded-2xl border border-border bg-white p-6">
+    <div className="rounded-[8px] border border-border bg-white p-6">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
         <div>
           <h2 className="m-0 font-serif text-xl font-medium text-ink">
@@ -54,25 +54,23 @@ export function LetterConfigPanel({
           </p>
         </div>
         {workerStatus && (
-          <div className="flex flex-wrap gap-1.5 text-[11px]">
-            <span
-              className={`rounded-full px-2.5 py-1 font-semibold ${
-                workerStatus.googleOAuthConfigured
-                  ? 'bg-emerald-100 text-emerald-900'
-                  : 'bg-amber-100 text-amber-900'
-              }`}
-            >
+          <div className="flex flex-wrap items-center gap-4 text-xs text-ink-muted">
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  workerStatus.googleOAuthConfigured ? 'bg-emerald-600' : 'bg-amber-600'
+                }`}
+              />
               {workerStatus.googleOAuthConfigured
                 ? 'Google OAuth Ready'
                 : 'Google OAuth Pending Secrets'}
             </span>
-            <span
-              className={`rounded-full px-2.5 py-1 font-semibold ${
-                workerStatus.turnstileEnabled
-                  ? 'bg-emerald-100 text-emerald-900'
-                  : 'bg-surface text-ink-muted'
-              }`}
-            >
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  workerStatus.turnstileEnabled ? 'bg-emerald-600' : 'bg-zinc-400'
+                }`}
+              />
               {workerStatus.turnstileEnabled ? 'Turnstile Active' : 'Turnstile Optional'}
             </span>
           </div>
@@ -89,7 +87,7 @@ export function LetterConfigPanel({
             type="text"
             value={config.secgenName}
             onChange={(e) => onConfigChange({ ...config, secgenName: e.target.value })}
-            className="w-full rounded-lg border border-border px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
+            className="w-full rounded-[6px] border border-border px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
           />
         </div>
         <div>
@@ -101,7 +99,7 @@ export function LetterConfigPanel({
             type="text"
             value={config.secgenNim}
             onChange={(e) => onConfigChange({ ...config, secgenNim: e.target.value })}
-            className="w-full rounded-lg border border-border px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
+            className="w-full rounded-[6px] border border-border px-3 py-2 text-sm text-ink tabular-nums focus:border-navy focus:outline-none"
           />
         </div>
 
@@ -114,7 +112,7 @@ export function LetterConfigPanel({
             type="text"
             value={config.kadivAcadsName}
             onChange={(e) => onConfigChange({ ...config, kadivAcadsName: e.target.value })}
-            className="w-full rounded-lg border border-border px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
+            className="w-full rounded-[6px] border border-border px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
           />
         </div>
         <div>
@@ -126,15 +124,15 @@ export function LetterConfigPanel({
             type="text"
             value={config.kadivAcadsNim}
             onChange={(e) => onConfigChange({ ...config, kadivAcadsNim: e.target.value })}
-            className="w-full rounded-lg border border-border px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
+            className="w-full rounded-[6px] border border-border px-3 py-2 text-sm text-ink tabular-nums focus:border-navy focus:outline-none"
           />
         </div>
       </div>
 
       {/* Signatory & Stamp PNG Slots */}
-      <div className="mt-5 rounded-xl border border-border bg-surface p-4">
+      <div className="mt-5 rounded-[6px] border border-border bg-surface p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-ink">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
             <ImageIcon className="h-4 w-4 text-navy" />
             Signature &amp; Stamp Overrides (Optional — defaults stay inside Google Doc)
           </span>
@@ -155,14 +153,14 @@ export function LetterConfigPanel({
             return (
               <div
                 key={slotKey}
-                className="flex flex-col justify-between rounded-xl border border-border bg-white p-3"
+                className="flex flex-col justify-between rounded-[6px] border border-border bg-white p-3"
               >
                 <div>
                   <div className="text-xs font-semibold text-ink">{spec.label}</div>
-                  <div className="text-[11px] text-ink-muted">
-                    Normalized slot: {spec.targetWidth}×{spec.targetHeight}px
+                  <div className="text-[11px] text-ink-muted tabular-nums">
+                    Normalized slot: {spec.targetWidth}&times;{spec.targetHeight}px
                   </div>
-                  <div className="mt-2 flex h-20 items-center justify-center rounded-lg border border-dashed border-border bg-surface p-2">
+                  <div className="mt-2 flex h-20 items-center justify-center rounded-[6px] border border-dashed border-border bg-surface p-2">
                     {asset?.dataUrl ? (
                       <img
                         src={asset.dataUrl}
@@ -178,7 +176,7 @@ export function LetterConfigPanel({
                 </div>
 
                 <div className="mt-2.5 flex items-center gap-2">
-                  <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-navy px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-navy-hover">
+                  <label className="inline-flex cursor-pointer items-center gap-1 rounded-[6px] bg-navy px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-navy-hover">
                     <FileText className="h-3 w-3" />
                     {uploadingSlot === slotKey ? 'Uploading...' : 'Upload PNG'}
                     <input
@@ -194,7 +192,7 @@ export function LetterConfigPanel({
                       type="button"
                       disabled={uploadingSlot !== null}
                       onClick={() => onResetSignatoryImage(slotKey)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-[11px] font-semibold text-ink-muted hover:text-red-700"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-[6px] border border-border px-2.5 py-1.5 text-[11px] font-semibold text-ink-muted hover:text-red-700"
                     >
                       <Trash2 className="h-3 w-3" />
                       Reset
@@ -223,7 +221,7 @@ export function LetterConfigPanel({
                 ? 'Configured via Worker secret (override optional)'
                 : 'Paste Google Doc URL or ID'
             }
-            className="w-full rounded-lg border border-border px-3 py-2 font-mono text-xs text-ink focus:border-navy focus:outline-none"
+            className="w-full rounded-[6px] border border-border px-3 py-2 font-mono text-xs text-ink focus:border-navy focus:outline-none"
           />
         </div>
         <div>
@@ -240,7 +238,7 @@ export function LetterConfigPanel({
                 ? 'Configured via Worker secret (override optional)'
                 : 'Paste Google Doc URL or ID'
             }
-            className="w-full rounded-lg border border-border px-3 py-2 font-mono text-xs text-ink focus:border-navy focus:outline-none"
+            className="w-full rounded-[6px] border border-border px-3 py-2 font-mono text-xs text-ink focus:border-navy focus:outline-none"
           />
         </div>
         <div>
@@ -257,7 +255,7 @@ export function LetterConfigPanel({
                 ? 'Configured via Worker secret (override optional)'
                 : 'Paste Google Doc URL or ID'
             }
-            className="w-full rounded-lg border border-border px-3 py-2 font-mono text-xs text-ink focus:border-navy focus:outline-none"
+            className="w-full rounded-[6px] border border-border px-3 py-2 font-mono text-xs text-ink focus:border-navy focus:outline-none"
           />
         </div>
         <div>
@@ -274,12 +272,12 @@ export function LetterConfigPanel({
                 ? 'Configured via Worker secret (override optional)'
                 : 'Paste Drive Folder URL or ID'
             }
-            className="w-full rounded-lg border border-border px-3 py-2 font-mono text-xs text-ink focus:border-navy focus:outline-none"
+            className="w-full rounded-[6px] border border-border px-3 py-2 font-mono text-xs text-ink focus:border-navy focus:outline-none"
           />
         </div>
         <div>
           <label htmlFor="number-floor" className="mb-1 block text-xs font-semibold text-ink">
-            Last Issued EXT Number Floor (Minimum 245 → Next starts at 246)
+            Last Issued EXT Number Floor (Minimum 245 &rarr; Next starts at 246)
           </label>
           <input
             id="number-floor"
@@ -292,7 +290,7 @@ export function LetterConfigPanel({
                 lastIssuedNumberFloor: Math.max(245, Number(e.target.value) || 245)
               })
             }
-            className="w-full rounded-lg border border-border px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
+            className="w-full rounded-[6px] border border-border px-3 py-2 text-sm text-ink tabular-nums focus:border-navy focus:outline-none"
           />
         </div>
         <div className="flex items-end">
@@ -300,7 +298,7 @@ export function LetterConfigPanel({
             type="button"
             disabled={savingConfig}
             onClick={onSaveConfig}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-[10px] bg-navy px-5 text-xs font-semibold text-white transition hover:bg-navy-hover disabled:opacity-50"
+            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-[6px] bg-navy px-5 text-xs font-semibold text-white transition-colors hover:bg-navy-hover disabled:opacity-50"
           >
             <Save className="h-4 w-4" />
             {savingConfig ? 'Saving Settings...' : 'Save Signatories & Drive Config'}

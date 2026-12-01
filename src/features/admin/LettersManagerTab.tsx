@@ -260,7 +260,7 @@ export function LettersManagerTab({ onNotify }: LettersManagerTabProps) {
         onSaveConfig={() => void handleSaveConfig()}
       />
 
-      <div className="flex items-center gap-2 rounded-xl border border-border bg-white px-4 py-3 text-xs text-ink-muted">
+      <div className="flex items-center gap-2 rounded-[8px] border border-border bg-white px-4 py-3 text-xs text-ink-muted">
         <FileCheck2 className="h-4 w-4 shrink-0 text-navy" />
         <span>
           Approved PDFs sit flat inside your chosen Google Drive folder with filename{' '}

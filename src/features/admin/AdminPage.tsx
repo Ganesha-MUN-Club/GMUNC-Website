@@ -95,8 +95,8 @@ export function AdminPage() {
 
   if (authLoading) {
     return (
-      <section className="flex min-h-[70vh] items-center justify-center bg-surface px-6 py-14">
-        <div className="rounded-2xl border border-border bg-white px-8 py-6 text-sm text-ink-muted">
+      <section className="flex min-h-[70vh] items-center justify-center bg-gradient-to-b from-white via-[#f4f6f9] to-[#e6ebf2] px-6 py-14">
+        <div className="rounded-[8px] border border-border bg-white px-8 py-6 text-sm text-ink-muted">
           Checking Google Workspace admin session...
         </div>
       </section>
@@ -105,16 +105,12 @@ export function AdminPage() {
 
   if (!configured) {
     return (
-      <section className="flex min-h-[70vh] items-center justify-center bg-surface px-6 py-14">
-        <div className="w-full max-w-[540px] rounded-2xl border border-border bg-white p-8 shadow-[0_20px_50px_-24px_rgba(17,17,20,0.2)]">
-          <span className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.12em] text-navy uppercase">
-            <ShieldCheck className="h-4 w-4" />
-            Firebase Spark Setup Needed
-          </span>
-          <h1 className="mt-2.5 mb-2 font-serif text-3xl font-medium text-ink">
+      <section className="flex min-h-[70vh] items-center justify-center bg-gradient-to-b from-white via-[#f4f6f9] to-[#e6ebf2] px-6 py-14">
+        <div className="w-full max-w-[540px] rounded-[8px] border border-border bg-white p-8 shadow-sm">
+          <h1 className="m-0 font-serif text-3xl font-medium text-ink">
             GMUNC ITB Admin Console
           </h1>
-          <p className="mb-5 text-sm text-ink-muted">
+          <p className="mt-2.5 mb-5 text-sm text-ink-muted">
             The public website is live using evergreen fallback data, and the CMS dashboard is
             ready for your Firebase Spark Free Tier project (zero credit card required). Add your
             Firebase web app credentials for{' '}
@@ -122,7 +118,7 @@ export function AdminPage() {
             enable Google Workspace login.
           </p>
 
-          <div className="mb-5 rounded-xl border border-border bg-surface p-4 text-xs text-ink-muted">
+          <div className="rounded-[6px] border border-border bg-surface p-4 text-xs text-ink-muted">
             <strong className="mb-1.5 block text-ink">Required Build Environment Variables:</strong>
             <ul className="m-0 list-disc space-y-1 pl-4 font-mono text-[11px]">
               <li>VITE_FIREBASE_API_KEY</li>
@@ -141,12 +137,12 @@ export function AdminPage() {
 
   if (!isAdmin || !user) {
     return (
-      <section className="flex min-h-[70vh] items-center justify-center bg-surface px-6 py-14">
-        <div className="w-full max-w-[480px] rounded-2xl border border-border bg-white p-8 shadow-[0_20px_50px_-24px_rgba(17,17,20,0.2)]">
-          <span className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.12em] text-navy uppercase">
+      <section className="flex min-h-[70vh] items-center justify-center bg-gradient-to-b from-white via-[#f4f6f9] to-[#e6ebf2] px-6 py-14">
+        <div className="w-full max-w-[480px] rounded-[8px] border border-border bg-white p-8 shadow-sm">
+          <div className="flex items-center gap-2 text-xs font-semibold text-navy">
             <ShieldCheck className="h-4 w-4" />
-            Google Workspace SSO
-          </span>
+            <span>Google Workspace SSO</span>
+          </div>
           <h1 className="mt-2.5 mb-2 font-serif text-3xl font-medium text-ink">
             GMUNC ITB Admin Console
           </h1>
@@ -159,7 +155,7 @@ export function AdminPage() {
           {authError && (
             <div
               role="alert"
-              className="mb-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-800"
+              className="mb-5 flex items-start gap-2.5 rounded-[6px] border border-red-200 bg-red-50 p-3.5 text-xs text-red-800"
             >
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{authError}</span>
@@ -169,7 +165,7 @@ export function AdminPage() {
           <button
             type="button"
             onClick={() => void signInWithGoogle()}
-            className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[10px] bg-navy px-5 text-sm font-semibold text-white transition hover:bg-navy-hover"
+            className="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-[6px] bg-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-navy-hover"
           >
             Sign in with Google Workspace
           </button>
@@ -179,21 +175,16 @@ export function AdminPage() {
   }
 
   return (
-    <section className="bg-surface py-10 md:py-12">
+    <section className="bg-gradient-to-b from-white via-[#f4f6f9] to-[#e6ebf2] py-10 md:py-12">
       <div className="mx-auto max-w-[1220px] px-6">
         {/* Top Console Header */}
-        <div className="mb-6 flex flex-col justify-between gap-4 rounded-2xl border border-border bg-white p-6 md:flex-row md:items-center">
+        <div className="mb-6 flex flex-col justify-between gap-4 border-b border-navy/12 pb-6 md:flex-row md:items-center">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.1em] text-navy uppercase">
-                <ShieldCheck className="h-4 w-4" />
-                Authenticated Club Admin
-              </span>
-            </div>
-            <h1 className="mt-1.5 mb-0 font-serif text-3xl font-medium text-ink">
+            <h1 className="m-0 font-serif text-[34px] leading-tight font-medium text-ink md:text-[40px]">
               GMUNC ITB Dashboard
             </h1>
-            <p className="mt-1 mb-0 text-xs text-ink-muted">
+            <p className="mt-1 mb-0 flex items-center gap-2 text-xs text-ink-muted">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-600" />
               Signed in as <strong className="text-ink">{user.email}</strong>
             </p>
           </div>
@@ -204,7 +195,7 @@ export function AdminPage() {
                 type="button"
                 disabled={seeding}
                 onClick={() => void handleSeedDefaults()}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-[10px] bg-navy px-4 text-xs font-semibold text-white transition hover:bg-navy-hover disabled:opacity-50"
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-[6px] bg-navy px-4 text-xs font-semibold text-white transition-colors hover:bg-navy-hover disabled:opacity-50"
               >
                 <Database className="h-4 w-4" />
                 {seeding ? 'Seeding...' : 'Initialize Firestore with Defaults'}
@@ -213,7 +204,7 @@ export function AdminPage() {
             <button
               type="button"
               onClick={() => void signOutAdmin()}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-[10px] border border-border bg-white px-4 text-xs font-semibold text-ink transition hover:border-navy hover:text-navy"
+              className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-[6px] border border-border bg-white px-4 text-xs font-semibold text-ink transition-colors hover:border-navy hover:text-navy"
             >
               <LogOut className="h-4 w-4" />
               Sign Out
@@ -224,7 +215,7 @@ export function AdminPage() {
         {(notice || syncError) && (
           <div
             role="status"
-            className={`mb-5 flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs font-medium ${
+            className={`mb-5 flex items-center justify-between gap-3 rounded-[6px] border px-4 py-3 text-xs font-medium ${
               notice?.type === 'error' || (!notice && syncError)
                 ? 'border-red-200 bg-red-50 text-red-800'
                 : 'border-emerald-200 bg-emerald-50 text-emerald-900'
@@ -242,7 +233,7 @@ export function AdminPage() {
               <button
                 type="button"
                 onClick={() => setNotice(null)}
-                className="text-xs font-semibold underline"
+                className="cursor-pointer text-xs font-semibold underline"
               >
                 Dismiss
               </button>
@@ -250,21 +241,21 @@ export function AdminPage() {
           </div>
         )}
 
-        {/* Section Tabs */}
+        {/* Architectural Underline Section Tabs */}
         <div
           role="tablist"
           aria-label="Admin dashboard sections"
-          className="mb-6 flex flex-wrap gap-2"
+          className="mb-7 flex flex-wrap gap-6 border-b border-navy/12"
         >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'administration'}
             onClick={() => selectTab('administration')}
-            className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition ${
+            className={`inline-flex min-h-[44px] cursor-pointer items-center gap-2 border-b-2 pb-2 text-sm font-semibold transition-colors ${
               activeTab === 'administration'
-                ? 'border-navy bg-navy text-cream'
-                : 'border-border bg-white text-ink-muted hover:border-navy hover:text-navy'
+                ? 'border-navy text-navy'
+                : 'border-transparent text-ink-muted hover:text-navy'
             }`}
           >
             <Users className="h-4 w-4" />
@@ -276,10 +267,10 @@ export function AdminPage() {
             role="tab"
             aria-selected={activeTab === 'awards'}
             onClick={() => selectTab('awards')}
-            className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition ${
+            className={`inline-flex min-h-[44px] cursor-pointer items-center gap-2 border-b-2 pb-2 text-sm font-semibold transition-colors ${
               activeTab === 'awards'
-                ? 'border-navy bg-navy text-cream'
-                : 'border-border bg-white text-ink-muted hover:border-navy hover:text-navy'
+                ? 'border-navy text-navy'
+                : 'border-transparent text-ink-muted hover:text-navy'
             }`}
           >
             <AwardIcon className="h-4 w-4" />
@@ -291,10 +282,10 @@ export function AdminPage() {
             role="tab"
             aria-selected={activeTab === 'letters'}
             onClick={() => selectTab('letters')}
-            className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition ${
+            className={`inline-flex min-h-[44px] cursor-pointer items-center gap-2 border-b-2 pb-2 text-sm font-semibold transition-colors ${
               activeTab === 'letters'
-                ? 'border-navy bg-navy text-cream'
-                : 'border-border bg-white text-ink-muted hover:border-navy hover:text-navy'
+                ? 'border-navy text-navy'
+                : 'border-transparent text-ink-muted hover:text-navy'
             }`}
           >
             <FileText className="h-4 w-4" />
@@ -306,10 +297,10 @@ export function AdminPage() {
             role="tab"
             aria-selected={activeTab === 'site'}
             onClick={() => selectTab('site')}
-            className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition ${
+            className={`inline-flex min-h-[44px] cursor-pointer items-center gap-2 border-b-2 pb-2 text-sm font-semibold transition-colors ${
               activeTab === 'site'
-                ? 'border-navy bg-navy text-cream'
-                : 'border-border bg-white text-ink-muted hover:border-navy hover:text-navy'
+                ? 'border-navy text-navy'
+                : 'border-transparent text-ink-muted hover:text-navy'
             }`}
           >
             <Globe className="h-4 w-4" />

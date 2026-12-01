@@ -16,15 +16,15 @@ export function SiteHeader() {
     }`;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-white/95 backdrop-blur-md">
-      <div className="mx-auto grid h-[72px] max-w-[1280px] grid-cols-[1fr_auto_1fr] items-center gap-5 px-4 md:h-[82px] md:px-7">
+    <header className="sticky top-0 z-50 bg-white/88 shadow-[0_1px_0_rgba(20,35,74,0.06)] backdrop-blur-md">
+      <div className="mx-auto grid h-[72px] max-w-[1280px] grid-cols-[1fr_auto_1fr] items-center gap-5 px-4 md:h-[80px] md:px-7">
         <div className="flex items-center gap-3">
           <button
             type="button"
             aria-label="Toggle navigation"
             aria-expanded={drawerOpen}
             onClick={() => setDrawerOpen((prev) => !prev)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-border bg-white text-ink transition-colors hover:border-navy md:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-border bg-white text-ink transition-colors hover:border-navy md:hidden"
           >
             {drawerOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -41,12 +41,12 @@ export function SiteHeader() {
         <Link
           to="/"
           title="Ganesha Model United Nations Club ITB"
-          className="brand-shine h-[62px] w-[62px] md:h-[74px] md:w-[74px]"
+          className="brand-shine h-[54px] w-[54px] md:h-[62px] md:w-[62px]"
         >
           <img
             src="/brand/gmunc-logo.png"
             alt="GMUNC ITB Crest"
-            className="h-[46px] w-[46px] object-contain md:h-[56px] md:w-[56px]"
+            className="h-[38px] w-[38px] object-contain md:h-[44px] md:w-[44px]"
           />
         </Link>
 
@@ -65,7 +65,7 @@ export function SiteHeader() {
               <Link
                 to="/admin"
                 aria-label="Admin Dashboard"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-navy px-3.5 text-[13px] font-semibold whitespace-nowrap text-cream transition-colors hover:bg-navy-hover"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[6px] bg-navy px-3.5 text-[13px] font-semibold whitespace-nowrap text-cream transition-colors hover:bg-navy-hover"
               >
                 <LayoutDashboard className="h-3.5 w-3.5" />
                 <span className="hidden md:inline">Dashboard</span>
@@ -74,7 +74,7 @@ export function SiteHeader() {
                 type="button"
                 aria-label="Sign Out"
                 onClick={() => void signOutAdmin()}
-                className="inline-flex h-[40px] w-[40px] items-center justify-center rounded-full border border-border bg-white text-ink-muted transition-colors hover:border-navy hover:text-navy md:w-auto md:px-3"
+                className="inline-flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-[6px] border border-border bg-white text-ink-muted transition-colors hover:border-navy hover:text-navy md:w-auto md:px-3"
                 title="Sign out of Admin Dashboard"
               >
                 <LogOut className="h-3.5 w-3.5" />
@@ -87,9 +87,9 @@ export function SiteHeader() {
             <Link
               to="/admin"
               aria-label="Admin Login"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-border bg-white px-3.5 text-[13px] font-semibold whitespace-nowrap text-ink transition-colors hover:border-navy hover:bg-surface hover:text-navy"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[6px] border border-border bg-surface/80 px-3.5 text-[13px] font-medium whitespace-nowrap text-ink transition-colors hover:border-navy hover:bg-white hover:text-navy"
             >
-              <Lock className="h-3.5 w-3.5" />
+              <Lock className="h-3.5 w-3.5 text-ink-muted" />
               <span className="hidden md:inline">Admin Login</span>
             </Link>
           )}
@@ -99,7 +99,7 @@ export function SiteHeader() {
       {drawerOpen && (
         <nav
           aria-label="Mobile Navigation"
-          className="border-b border-border bg-white px-6 pt-3 pb-4 md:hidden"
+          className="border-t border-border bg-white px-6 pt-3 pb-4 md:hidden"
         >
           <Link
             to="/"

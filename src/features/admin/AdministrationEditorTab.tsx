@@ -104,7 +104,7 @@ export function AdministrationEditorTab({
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[0.95fr_1.05fr]">
       {/* Photo Manager */}
-      <div className="rounded-2xl border border-border bg-white p-6">
+      <div className="rounded-[8px] border border-border bg-white p-6">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <h2 className="m-0 font-serif text-2xl font-medium text-ink">
@@ -116,13 +116,13 @@ export function AdministrationEditorTab({
             </p>
           </div>
           {pendingMedia && (
-            <span className="shrink-0 rounded-full bg-navy px-2.5 py-1 text-[11px] font-bold text-cream tabular-nums">
-              {Math.round(pendingMedia.byteSize / 1024)} KB Ready
+            <span className="shrink-0 font-mono text-xs font-semibold text-navy tabular-nums">
+              {Math.round(pendingMedia.byteSize / 1024)} KB ready
             </span>
           )}
         </div>
 
-        <div className="mb-4 aspect-[4/3] overflow-hidden rounded-xl border border-border bg-surface">
+        <div className="mb-4 aspect-[4/3] overflow-hidden rounded-[6px] border border-border bg-surface">
           <img
             src={previewSrc}
             alt="Administration cabinet preview"
@@ -131,8 +131,8 @@ export function AdministrationEditorTab({
         </div>
 
         {pendingMedia && (
-          <div className="mb-4 rounded-xl border border-navy/25 bg-surface p-3.5 text-xs text-ink">
-            <p className="m-0 font-semibold text-navy">
+          <div className="mb-4 rounded-[6px] border border-navy/25 bg-surface p-3.5 text-xs text-ink">
+            <p className="m-0 font-semibold text-navy tabular-nums">
               Compressed Preview ({pendingMedia.width}&times;{pendingMedia.height}px &middot;{' '}
               {Math.round(pendingMedia.byteSize / 1024)} KB &middot; {pendingMedia.mimeType})
             </p>
@@ -141,7 +141,7 @@ export function AdministrationEditorTab({
                 type="button"
                 disabled={uploadingPhoto}
                 onClick={() => void handleSaveCompressedPhoto()}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-navy px-4 text-xs font-semibold text-white transition hover:bg-navy-hover disabled:opacity-50"
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[6px] bg-navy px-4 text-xs font-semibold text-white transition-colors hover:bg-navy-hover disabled:opacity-50"
               >
                 <Save className="h-3.5 w-3.5" />
                 {uploadingPhoto ? 'Uploading...' : 'Publish Photo Live'}
@@ -150,7 +150,7 @@ export function AdministrationEditorTab({
                 type="button"
                 disabled={uploadingPhoto}
                 onClick={() => setPendingMedia(null)}
-                className="inline-flex min-h-[40px] items-center rounded-lg border border-border bg-white px-3.5 text-xs font-semibold text-ink hover:border-navy"
+                className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[6px] border border-border bg-white px-3.5 text-xs font-semibold text-ink hover:border-navy"
               >
                 Discard Selection
               </button>
@@ -159,7 +159,7 @@ export function AdministrationEditorTab({
         )}
 
         <div className="flex flex-wrap gap-2.5">
-          <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[10px] bg-navy px-4 text-xs font-semibold text-white transition hover:bg-navy-hover">
+          <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-[6px] bg-navy px-4 text-xs font-semibold text-white transition-colors hover:bg-navy-hover">
             <ImageUp className="h-4 w-4" />
             <span>{processingPhoto ? 'Compressing...' : 'Choose New Cabinet Photo'}</span>
             <input
@@ -175,7 +175,7 @@ export function AdministrationEditorTab({
             type="button"
             disabled={uploadingPhoto}
             onClick={() => void handleRestoreDefault()}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border border-border bg-white px-4 text-xs font-semibold text-ink transition hover:border-navy hover:text-navy disabled:opacity-50"
+            className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-border bg-white px-4 text-xs font-semibold text-ink transition-colors hover:border-navy hover:text-navy disabled:opacity-50"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset to Repo Photo
@@ -186,7 +186,7 @@ export function AdministrationEditorTab({
       {/* Text & Pillars Form */}
       <form
         onSubmit={(e) => void handleSubmitProfile(e)}
-        className="rounded-2xl border border-border bg-white p-6"
+        className="rounded-[8px] border border-border bg-white p-6"
       >
         <h2 className="m-0 mb-1 font-serif text-2xl font-medium text-ink">
           Tenure Details &amp; Core Pillars
@@ -198,35 +198,31 @@ export function AdministrationEditorTab({
 
         <div className="space-y-4">
           <label className="block">
-            <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
-              Tenure Label
-            </span>
+            <span className="mb-1 block text-xs font-semibold text-ink">Tenure Label</span>
             <input
               type="text"
               required
               maxLength={100}
               value={draft.tenureLabel}
               onChange={(e) => setDraft({ ...draft, tenureLabel: e.target.value })}
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+              className="min-h-[42px] w-full rounded-[6px] border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
             />
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
-              Headline
-            </span>
+            <span className="mb-1 block text-xs font-semibold text-ink">Headline</span>
             <input
               type="text"
               required
               maxLength={200}
               value={draft.headline}
               onChange={(e) => setDraft({ ...draft, headline: e.target.value })}
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+              className="min-h-[42px] w-full rounded-[6px] border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
             />
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
+            <span className="mb-1 block text-xs font-semibold text-ink">
               Administration Summary
             </span>
             <textarea
@@ -235,19 +231,19 @@ export function AdministrationEditorTab({
               maxLength={1500}
               value={draft.summary}
               onChange={(e) => setDraft({ ...draft, summary: e.target.value })}
-              className="w-full rounded-lg border border-border bg-surface p-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+              className="w-full rounded-[6px] border border-border bg-surface p-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
             />
           </label>
 
           <div className="border-t border-surface-alt pt-4">
-            <span className="mb-2.5 block text-xs font-bold tracking-wider text-ink-muted uppercase">
+            <span className="mb-2.5 block text-xs font-semibold text-ink">
               Three Administration Pillars
             </span>
             <div className="space-y-3">
               {draft.pillars.map((pillar, idx) => (
-                <div key={pillar.number} className="rounded-xl border border-border bg-surface p-3.5">
+                <div key={pillar.number} className="rounded-[6px] border border-border bg-surface p-3.5">
                   <div className="mb-2 flex items-center gap-2">
-                    <span className="rounded bg-navy px-2 py-0.5 text-[11px] font-bold text-cream">
+                    <span className="font-mono text-xs font-semibold text-navy tabular-nums">
                       {pillar.number}
                     </span>
                     <input
@@ -262,7 +258,7 @@ export function AdministrationEditorTab({
                         );
                         setDraft({ ...draft, pillars: nextPillars });
                       }}
-                      className="min-h-[38px] flex-1 rounded-lg border border-border bg-white px-2.5 text-sm font-semibold text-ink focus:border-navy focus:outline-2 focus:outline-navy/25"
+                      className="min-h-[38px] flex-1 rounded-[6px] border border-border bg-white px-2.5 text-sm font-semibold text-ink focus:border-navy focus:outline-2 focus:outline-navy/25"
                     />
                   </div>
                   <textarea
@@ -277,7 +273,7 @@ export function AdministrationEditorTab({
                       );
                       setDraft({ ...draft, pillars: nextPillars });
                     }}
-                    className="w-full rounded-lg border border-border bg-white p-2.5 text-xs text-ink focus:border-navy focus:outline-2 focus:outline-navy/25"
+                    className="w-full rounded-[6px] border border-border bg-white p-2.5 text-xs text-ink focus:border-navy focus:outline-2 focus:outline-navy/25"
                   />
                 </div>
               ))}
@@ -289,7 +285,7 @@ export function AdministrationEditorTab({
           <button
             type="submit"
             disabled={savingProfile}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] bg-navy px-5 text-sm font-semibold text-white transition hover:bg-navy-hover disabled:opacity-50"
+            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-[6px] bg-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-navy-hover disabled:opacity-50"
           >
             <Save className="h-4 w-4" />
             {savingProfile ? 'Saving...' : 'Save Administration Details'}

@@ -8,7 +8,7 @@ import type { Award } from '../../types/domain';
 import { AwardCertificateCard } from './AwardCertificateCard';
 
 /**
- * Option C Modular Cubby Vitrine Display Cabinet for GMUNC ITB Delegation Honours.
+ * Modular Cubby Vitrine Display Cabinet for GMUNC ITB Delegation Honours.
  * Canonical awards archive ordered newest-first (top-left -> rows going down).
  */
 export function AwardsPage() {
@@ -31,12 +31,12 @@ export function AwardsPage() {
   }, [selectedAward]);
 
   return (
-    <section className="bg-white py-12 md:py-16">
+    <section className="bg-gradient-to-b from-white via-[#f5f7fa] to-[#e6ebf2] py-12 md:py-16">
       <div className="mx-auto max-w-[1220px] px-3 sm:px-6">
         {/* Archive Header + Quiet Search */}
-        <div className="mb-8 flex flex-col justify-between gap-5 border-b border-border pb-6 md:flex-row md:items-end">
+        <div className="mb-8 flex flex-col justify-between gap-5 border-b border-navy/12 pb-6 md:flex-row md:items-end">
           <div>
-            <h1 className="m-0 font-serif text-[34px] leading-[1.08] font-medium text-ink md:text-[44px]">
+            <h1 className="m-0 font-serif text-[38px] leading-[1.06] font-medium tracking-[-0.015em] text-ink md:text-[50px]">
               Delegation Honours
             </h1>
             <p className="mt-2.5 mb-0 max-w-[54ch] text-sm leading-relaxed text-ink-muted">
@@ -53,15 +53,15 @@ export function AwardsPage() {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search delegate, council, conference..."
-                className="min-h-[40px] w-full rounded-lg border border-border bg-surface pr-3 pl-8.5 text-xs text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/20"
+                placeholder="Search delegate, council, conference"
+                className="min-h-[40px] w-full rounded-[6px] border border-border bg-white pr-3 pl-8.5 text-xs text-ink focus:border-navy focus:outline-2 focus:outline-navy/20"
               />
             </label>
 
             {isAdmin && (
               <Link
                 to="/admin?tab=awards"
-                className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-navy px-4 text-xs font-semibold text-white transition-colors hover:bg-navy-hover"
+                className="inline-flex min-h-[40px] items-center justify-center rounded-[6px] bg-navy px-4 text-xs font-semibold text-white transition-colors hover:bg-navy-hover"
               >
                 Manage Cabinet &rarr;
               </Link>
@@ -69,15 +69,15 @@ export function AwardsPage() {
           </div>
         </div>
 
-        {/* Option C: Modular Cubby Vitrine Cabinet */}
+        {/* Modular Cubby Vitrine Cabinet */}
         {visibleAwards.length === 0 ? (
-          <div className="border-t border-b border-border py-14 text-center text-sm text-ink-muted">
+          <div className="border-t border-b border-navy/12 py-14 text-center text-sm text-ink-muted">
             {query.trim()
               ? 'No awards match your search.'
               : 'No award certificates recorded yet.'}
           </div>
         ) : (
-          <div className="relative overflow-hidden border border-navy/25 bg-[#FAF9F6]">
+          <div className="relative overflow-hidden border border-navy/25 bg-[#f7f8fa]">
             {/* Subtle Architectural Corner Joinery Ticks */}
             <span
               aria-hidden="true"
@@ -103,7 +103,7 @@ export function AwardsPage() {
               {visibleAwards.map((award) => (
                 <div
                   key={award.id}
-                  className="border-r border-b-[2px] border-r-border border-b-navy/15 bg-[#F7F7F8]/80 p-1.5 shadow-[inset_0_2px_5px_rgba(20,35,74,0.035)] transition-colors hover:bg-white sm:p-3"
+                  className="border-r border-b-[2px] border-r-border border-b-navy/15 bg-white/60 p-2 shadow-[inset_0_2px_5px_rgba(20,35,74,0.03)] transition-colors hover:bg-white sm:p-3.5"
                 >
                   <button
                     type="button"
@@ -131,17 +131,15 @@ export function AwardsPage() {
               setSelectedAward(null);
             }
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4 backdrop-blur-[2px]"
         >
-          <div className="relative w-full max-w-[440px] border border-border bg-white p-4 shadow-2xl sm:p-5">
+          <div className="relative w-full max-w-[440px] rounded-[8px] border border-border bg-white p-4 shadow-2xl sm:p-5">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold tracking-[0.12em] text-navy uppercase">
-                Delegation Record
-              </span>
+              <span className="text-xs font-semibold text-navy">Delegation Record</span>
               <button
                 type="button"
                 onClick={() => setSelectedAward(null)}
-                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded px-2 text-xs font-semibold text-ink-muted transition-colors hover:text-ink"
+                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-[6px] px-2 text-xs font-semibold text-ink-muted transition-colors hover:text-ink"
               >
                 Close
                 <X className="h-3.5 w-3.5" />

@@ -12,7 +12,7 @@ export const CHAMBER_NAME = 'gmunc-chamber-pov';
 export const CHAMBER_THEME = {
   base: 'mono',
   accent: '#14234A',
-  bg: '#f1f3f7',
+  bg: '#edf1f7',
   halo: 0.14
 } as const;
 

@@ -46,7 +46,7 @@ export class FeatureErrorBoundary extends Component<
     return (
       <div
         role="alert"
-        className="mx-auto my-8 max-w-2xl rounded-2xl border border-border bg-white px-6 py-5 text-center shadow-sm"
+        className="mx-auto my-8 max-w-2xl rounded-[8px] border border-border bg-white px-6 py-5 text-center shadow-xs"
       >
         <p className="m-0 text-sm font-medium text-ink">
           {this.props.featureName} is temporarily unavailable.
@@ -54,7 +54,7 @@ export class FeatureErrorBoundary extends Component<
         <button
           type="button"
           onClick={this.handleRetry}
-          className="mt-3 inline-flex min-h-[38px] cursor-pointer items-center justify-center rounded-lg border border-border bg-surface px-4 text-xs font-semibold text-navy transition hover:border-navy"
+          className="mt-3 inline-flex min-h-[38px] cursor-pointer items-center justify-center rounded-[6px] border border-border bg-surface px-4 text-xs font-semibold text-navy transition-colors hover:border-navy"
         >
           Retry
         </button>

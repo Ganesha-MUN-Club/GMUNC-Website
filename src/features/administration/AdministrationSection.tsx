@@ -7,10 +7,10 @@ interface AdministrationSectionProps {
 
 export function AdministrationSection({ profile }: AdministrationSectionProps) {
   return (
-    <section id="administration" className="border-b border-border bg-white py-14 md:py-20">
+    <section id="administration" className="band-morph-admin py-16 md:py-24">
       <div className="mx-auto grid max-w-[1220px] grid-cols-1 items-start gap-10 px-6 lg:grid-cols-[1.12fr_0.88fr] lg:gap-14">
         <figure className="m-0">
-          <div className="aspect-[4/3] overflow-hidden rounded-xl border border-border bg-surface-alt">
+          <div className="aspect-[4/3] overflow-hidden rounded-[8px] border border-navy/12 bg-surface-alt shadow-[0_14px_34px_-22px_rgba(20,35,74,0.2)]">
             <img
               src={profile.groupPhotoUrl}
               alt={`GMUNC ITB ${profile.tenureLabel} Portrait`}
@@ -24,25 +24,22 @@ export function AdministrationSection({ profile }: AdministrationSectionProps) {
         </figure>
 
         <div>
-          <h2 className="mt-0 mb-3.5 font-serif text-[32px] leading-[1.12] font-medium text-ink md:text-[38px]">
+          <h2 className="mt-0 mb-3.5 font-serif text-[36px] leading-[1.08] font-medium tracking-[-0.015em] text-ink md:text-[44px]">
             {profile.headline}
           </h2>
           <p className="mb-7 max-w-[54ch] text-[15px] leading-relaxed text-ink-muted">
             {profile.summary}
           </p>
 
-          <div className="divide-y divide-border border-t border-b border-border">
+          <div className="divide-y divide-navy/12 border-t border-b border-navy/12">
             {profile.pillars.map((pillar) => (
-              <div key={pillar.number} className="grid grid-cols-[2rem_1fr] gap-4 py-4">
-                <span className="pt-0.5 text-xs font-medium text-ink-muted tabular-nums">
-                  {pillar.number}
-                </span>
-                <div>
-                  <h3 className="m-0 text-[15px] font-semibold text-ink">{pillar.title}</h3>
-                  <p className="mt-1 mb-0 text-sm leading-relaxed text-ink-muted">
-                    {pillar.description}
-                  </p>
-                </div>
+              <div key={pillar.number} className="py-4">
+                <h3 className="m-0 font-serif text-[21px] leading-snug font-medium text-ink">
+                  {pillar.title}
+                </h3>
+                <p className="mt-1 mb-0 text-sm leading-relaxed text-ink-muted">
+                  {pillar.description}
+                </p>
               </div>
             ))}
           </div>

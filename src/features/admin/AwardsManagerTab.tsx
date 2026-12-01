@@ -286,7 +286,7 @@ export function AwardsManagerTab({
       )}
 
       {/* Existing Awards List + Export / Import Controls */}
-      <div className="rounded-2xl border border-border bg-white p-6">
+      <div className="rounded-[8px] border border-border bg-white p-6">
         <div className="mb-4 flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
           <div>
             <h3 className="m-0 font-serif text-xl font-medium text-ink">
@@ -309,7 +309,7 @@ export function AwardsManagerTab({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-navy transition hover:border-navy"
+              className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-border bg-surface px-3 text-xs font-semibold text-navy transition-colors hover:border-navy"
             >
               <Upload className="h-3.5 w-3.5" />
               Import .CSV / .XLSX
@@ -319,7 +319,7 @@ export function AwardsManagerTab({
               type="button"
               disabled={awards.length === 0}
               onClick={() => downloadAwardsCsv(awards)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-border bg-white px-3 text-xs font-semibold text-ink transition hover:border-navy hover:text-navy disabled:opacity-45"
+              className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-border bg-white px-3 text-xs font-semibold text-ink transition-colors hover:border-navy hover:text-navy disabled:opacity-45"
             >
               <Download className="h-3.5 w-3.5" />
               Export .CSV
@@ -329,7 +329,7 @@ export function AwardsManagerTab({
               type="button"
               disabled={awards.length === 0}
               onClick={() => downloadAwardsXlsx(awards)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-navy px-3 text-xs font-semibold text-white transition hover:bg-navy-hover disabled:opacity-45"
+              className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[6px] bg-navy px-3 text-xs font-semibold text-white transition-colors hover:bg-navy-hover disabled:opacity-45"
             >
               <FileSpreadsheet className="h-3.5 w-3.5" />
               Export .XLSX
@@ -340,32 +340,32 @@ export function AwardsManagerTab({
               <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-muted" />
               <input
                 type="search"
-                placeholder="Search stored awards..."
+                placeholder="Search stored awards"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="min-h-[40px] w-full rounded-lg border border-border bg-surface pr-3 pl-9 text-xs text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+                className="min-h-[40px] w-full rounded-[6px] border border-border bg-surface pr-3 pl-9 text-xs text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
               />
             </label>
           </div>
         </div>
 
         {visibleAwards.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border bg-surface px-6 py-10 text-center text-xs text-ink-muted">
+          <div className="rounded-[6px] border border-dashed border-border bg-surface px-6 py-10 text-center text-xs text-ink-muted">
             {awards.length === 0
               ? 'No awards stored in Firebase yet. Add an entry above or click "Import .CSV / .XLSX" to upload a spreadsheet batch.'
               : 'No stored awards match your search filter.'}
           </div>
         ) : (
-          <div className="space-y-2.5">
+          <div className="divide-y divide-border border-y border-border">
             {visibleAwards.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <strong className="text-sm text-ink">{item.fullName}</strong>
-                    <span className="rounded bg-navy px-2 py-0.5 text-[10px] font-bold tracking-wide text-cream uppercase">
+                    <span className="border-y border-navy/25 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-navy uppercase">
                       {item.awardTitle}
                     </span>
                     <span className="text-xs text-ink-muted tabular-nums">
@@ -382,7 +382,7 @@ export function AwardsManagerTab({
                   <button
                     type="button"
                     onClick={() => startEditAward(item)}
-                    className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-border bg-white px-3 text-xs font-semibold text-ink hover:border-navy hover:text-navy"
+                    className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-[6px] border border-border bg-white px-3 text-xs font-semibold text-ink hover:border-navy hover:text-navy"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                     Edit
@@ -394,14 +394,14 @@ export function AwardsManagerTab({
                         type="button"
                         disabled={deletingId === item.id}
                         onClick={() => void handleConfirmDelete(item.id)}
-                        className="inline-flex min-h-[36px] items-center rounded-lg bg-red-700 px-3 text-xs font-semibold text-white hover:bg-red-800 disabled:opacity-50"
+                        className="inline-flex min-h-[36px] cursor-pointer items-center rounded-[6px] bg-red-700 px-3 text-xs font-semibold text-white hover:bg-red-800 disabled:opacity-50"
                       >
                         {deletingId === item.id ? 'Deleting...' : 'Confirm'}
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(null)}
-                        className="inline-flex min-h-[36px] items-center rounded-lg border border-border bg-white px-2.5 text-xs font-semibold text-ink"
+                        className="inline-flex min-h-[36px] cursor-pointer items-center rounded-[6px] border border-border bg-white px-2.5 text-xs font-semibold text-ink"
                       >
                         Cancel
                       </button>
@@ -410,7 +410,7 @@ export function AwardsManagerTab({
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteId(item.id)}
-                      className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-border bg-white px-3 text-xs font-semibold text-red-700 hover:border-red-700"
+                      className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-[6px] border border-border bg-white px-3 text-xs font-semibold text-red-700 hover:border-red-700"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       Delete

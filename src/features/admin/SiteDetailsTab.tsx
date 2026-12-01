@@ -56,7 +56,7 @@ export function SiteDetailsTab({
     <div className="space-y-6">
       <form
         onSubmit={(e) => void handleSaveSettings(e)}
-        className="rounded-2xl border border-border bg-white p-6"
+        className="rounded-[8px] border border-border bg-white p-6"
       >
         <h2 className="m-0 mb-1 font-serif text-2xl font-medium text-ink">
           Hero, ITB Location, B2O &amp; Member Gateway
@@ -68,35 +68,31 @@ export function SiteDetailsTab({
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <label className="block">
-            <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
-              Hero Title
-            </span>
+            <span className="mb-1 block text-xs font-semibold text-ink">Hero Title</span>
             <input
               type="text"
               required
               maxLength={200}
               value={draftSettings.heroTitle}
               onChange={(e) => setDraftSettings({ ...draftSettings, heroTitle: e.target.value })}
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+              className="min-h-[42px] w-full rounded-[6px] border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
             />
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
-              Hero Subtitle
-            </span>
+            <span className="mb-1 block text-xs font-semibold text-ink">Hero Subtitle</span>
             <input
               type="text"
               required
               maxLength={200}
               value={draftSettings.heroSubtitle}
               onChange={(e) => setDraftSettings({ ...draftSettings, heroSubtitle: e.target.value })}
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+              className="min-h-[42px] w-full rounded-[6px] border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
             />
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
+            <span className="mb-1 block text-xs font-semibold text-ink">
               Location University Full Name
             </span>
             <input
@@ -107,12 +103,12 @@ export function SiteDetailsTab({
               onChange={(e) =>
                 setDraftSettings({ ...draftSettings, universityFullName: e.target.value })
               }
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+              className="min-h-[42px] w-full rounded-[6px] border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
             />
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
+            <span className="mb-1 block text-xs font-semibold text-ink">
               Campus Location Label
             </span>
             <input
@@ -121,12 +117,12 @@ export function SiteDetailsTab({
               maxLength={200}
               value={draftSettings.locationName}
               onChange={(e) => setDraftSettings({ ...draftSettings, locationName: e.target.value })}
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+              className="min-h-[42px] w-full rounded-[6px] border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
             />
           </label>
 
           <label className="block md:col-span-2">
-            <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
+            <span className="mb-1 block text-xs font-semibold text-ink">
               Location Address &amp; Description
             </span>
             <textarea
@@ -137,12 +133,12 @@ export function SiteDetailsTab({
               onChange={(e) =>
                 setDraftSettings({ ...draftSettings, locationAddress: e.target.value })
               }
-              className="w-full rounded-lg border border-border bg-surface p-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+              className="w-full rounded-[6px] border border-border bg-surface p-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
             />
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
+            <span className="mb-1 block text-xs font-semibold text-ink">
               Secretariat Room Label
             </span>
             <input
@@ -153,14 +149,12 @@ export function SiteDetailsTab({
               onChange={(e) =>
                 setDraftSettings({ ...draftSettings, secretariatLabel: e.target.value })
               }
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+              className="min-h-[42px] w-full rounded-[6px] border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
             />
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
-              Coordinates
-            </span>
+            <span className="mb-1 block text-xs font-semibold text-ink">Coordinates</span>
             <input
               type="text"
               required
@@ -169,14 +163,12 @@ export function SiteDetailsTab({
               onChange={(e) =>
                 setDraftSettings({ ...draftSettings, locationCoordinates: e.target.value })
               }
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink tabular-nums focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+              className="min-h-[42px] w-full rounded-[6px] border border-border bg-surface px-3 text-sm text-ink tabular-nums focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
             />
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
-              Google Maps URL
-            </span>
+            <span className="mb-1 block text-xs font-semibold text-ink">Google Maps URL</span>
             <input
               type="url"
               required
@@ -185,28 +177,24 @@ export function SiteDetailsTab({
               onChange={(e) =>
                 setDraftSettings({ ...draftSettings, locationMapUrl: e.target.value })
               }
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+              className="min-h-[42px] w-full rounded-[6px] border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
             />
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
-              Public Contact Email
-            </span>
+            <span className="mb-1 block text-xs font-semibold text-ink">Public Contact Email</span>
             <input
               type="email"
               required
               maxLength={200}
               value={draftSettings.contactEmail}
               onChange={(e) => setDraftSettings({ ...draftSettings, contactEmail: e.target.value })}
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+              className="min-h-[42px] w-full rounded-[6px] border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
             />
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
-              Instagram URL
-            </span>
+            <span className="mb-1 block text-xs font-semibold text-ink">Instagram URL</span>
             <input
               type="url"
               required
@@ -218,14 +206,12 @@ export function SiteDetailsTab({
                   socialLinks: { ...draftSettings.socialLinks, instagram: e.target.value }
                 })
               }
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+              className="min-h-[42px] w-full rounded-[6px] border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
             />
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
-              LinkedIn URL
-            </span>
+            <span className="mb-1 block text-xs font-semibold text-ink">LinkedIn URL</span>
             <input
               type="url"
               required
@@ -237,12 +223,12 @@ export function SiteDetailsTab({
                   socialLinks: { ...draftSettings.socialLinks, linkedin: e.target.value }
                 })
               }
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+              className="min-h-[42px] w-full rounded-[6px] border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
             />
           </label>
 
           <label className="block md:col-span-2">
-            <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
+            <span className="mb-1 block text-xs font-semibold text-ink">
               Instagram Behold JSON Feed URL
             </span>
             <input
@@ -256,12 +242,12 @@ export function SiteDetailsTab({
                   instagramFeedUrl: e.target.value
                 })
               }
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+              className="min-h-[42px] w-full rounded-[6px] border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
             />
           </label>
 
           <label className="block md:col-span-2">
-            <span className="mb-1 block text-xs font-bold tracking-wider text-ink-muted uppercase">
+            <span className="mb-1 block text-xs font-semibold text-ink">
               B2O Partnership Summary
             </span>
             <textarea
@@ -270,7 +256,7 @@ export function SiteDetailsTab({
               maxLength={1500}
               value={draftSettings.b2oSummary}
               onChange={(e) => setDraftSettings({ ...draftSettings, b2oSummary: e.target.value })}
-              className="w-full rounded-lg border border-border bg-surface p-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+              className="w-full rounded-[6px] border border-border bg-surface p-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
             />
           </label>
         </div>
@@ -278,13 +264,11 @@ export function SiteDetailsTab({
         {/* Member Gateway Links */}
         <div className="mt-6 border-t border-surface-alt pt-5">
           <div className="mb-3 flex items-center justify-between">
-            <span className="text-xs font-bold tracking-wider text-ink-muted uppercase">
-              Active Member Gateway Links
-            </span>
+            <span className="text-xs font-semibold text-ink">Active Member Gateway Links</span>
             <button
               type="button"
               onClick={addGatewayLink}
-              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-ink hover:border-navy"
+              className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-[6px] border border-border bg-surface px-3 text-xs font-semibold text-ink hover:border-navy"
             >
               <Plus className="h-3.5 w-3.5" />
               Add Link
@@ -295,7 +279,7 @@ export function SiteDetailsTab({
             {draftSettings.memberGatewayLinks.map((item, idx) => (
               <div
                 key={item.id}
-                className="grid grid-cols-1 gap-2.5 rounded-xl border border-border bg-surface p-3 md:grid-cols-[1fr_1.1fr_1.4fr_auto]"
+                className="grid grid-cols-1 gap-2.5 rounded-[6px] border border-border bg-surface p-3 md:grid-cols-[1fr_1.1fr_1.4fr_auto]"
               >
                 <input
                   type="text"
@@ -309,7 +293,7 @@ export function SiteDetailsTab({
                     );
                     setDraftSettings({ ...draftSettings, memberGatewayLinks: next });
                   }}
-                  className="min-h-[40px] rounded-lg border border-border bg-white px-2.5 text-xs font-semibold text-ink"
+                  className="min-h-[40px] rounded-[6px] border border-border bg-white px-2.5 text-xs font-semibold text-ink"
                 />
                 <input
                   type="url"
@@ -323,7 +307,7 @@ export function SiteDetailsTab({
                     );
                     setDraftSettings({ ...draftSettings, memberGatewayLinks: next });
                   }}
-                  className="min-h-[40px] rounded-lg border border-border bg-white px-2.5 text-xs text-ink"
+                  className="min-h-[40px] rounded-[6px] border border-border bg-white px-2.5 text-xs text-ink"
                 />
                 <input
                   type="text"
@@ -336,7 +320,7 @@ export function SiteDetailsTab({
                     );
                     setDraftSettings({ ...draftSettings, memberGatewayLinks: next });
                   }}
-                  className="min-h-[40px] rounded-lg border border-border bg-white px-2.5 text-xs text-ink"
+                  className="min-h-[40px] rounded-[6px] border border-border bg-white px-2.5 text-xs text-ink"
                 />
                 <button
                   type="button"
@@ -345,7 +329,7 @@ export function SiteDetailsTab({
                     const next = draftSettings.memberGatewayLinks.filter((_, i) => i !== idx);
                     setDraftSettings({ ...draftSettings, memberGatewayLinks: next });
                   }}
-                  className="inline-flex h-[40px] w-[40px] items-center justify-center rounded-lg border border-border bg-white text-red-700 hover:border-red-700"
+                  className="inline-flex h-[40px] w-[40px] cursor-pointer items-center justify-center rounded-[6px] border border-border bg-white text-red-700 hover:border-red-700"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -358,7 +342,7 @@ export function SiteDetailsTab({
           <button
             type="submit"
             disabled={savingSettings}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] bg-navy px-5 text-sm font-semibold text-white transition hover:bg-navy-hover disabled:opacity-50"
+            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-[6px] bg-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-navy-hover disabled:opacity-50"
           >
             <Save className="h-4 w-4" />
             {savingSettings ? 'Saving...' : 'Save Site Details & Links'}
