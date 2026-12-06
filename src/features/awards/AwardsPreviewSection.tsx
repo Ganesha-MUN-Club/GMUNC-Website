@@ -5,13 +5,14 @@ import { AwardCertificateCard } from './AwardCertificateCard';
 
 interface AwardsPreviewSectionProps {
   awards: Award[];
+  loading?: boolean;
 }
 
 /**
  * Vertically compact, continuously left-shifting carousel synced directly from `/awards`.
  * Ordered newest-first at the left so older achievements steadily scroll into view.
  */
-export function AwardsPreviewSection({ awards }: AwardsPreviewSectionProps) {
+export function AwardsPreviewSection({ awards, loading = false }: AwardsPreviewSectionProps) {
   const repeatCount = awards.length > 0 && awards.length < 5 ? Math.ceil(5 / awards.length) : 1;
   const loopUnit =
     repeatCount === 1
@@ -35,7 +36,22 @@ export function AwardsPreviewSection({ awards }: AwardsPreviewSectionProps) {
         </Link>
       </div>
 
-      {awards.length === 0 ? (
+      {loading && awards.length === 0 ? (
+        <div
+          aria-busy="true"
+          aria-label="Loading delegation awards"
+          className="mx-auto max-w-[1220px] px-6"
+        >
+          <div className="flex gap-4 overflow-hidden">
+            {[0, 1, 2, 3].map((slot) => (
+              <div
+                key={slot}
+                className="min-h-[204px] w-[232px] shrink-0 animate-pulse border border-navy/10 bg-white/60 sm:min-h-[240px] sm:w-[268px]"
+              />
+            ))}
+          </div>
+        </div>
+      ) : awards.length === 0 ? (
         <div className="mx-auto max-w-[1220px] px-6">
           <div className="border-t border-b border-navy/12 py-8 text-center text-sm text-ink-muted">
             No awards recorded yet.

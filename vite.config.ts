@@ -11,6 +11,12 @@ export default defineConfig({
         manualChunks(id) {
           const normalized = id.replace(/\\/g, '/');
           if (
+            normalized.includes('/node_modules/@firebase/auth') ||
+            normalized.includes('/node_modules/firebase/auth')
+          ) {
+            return 'vendor-firebase-auth';
+          }
+          if (
             normalized.includes('/node_modules/firebase/') ||
             normalized.includes('/node_modules/@firebase/')
           ) {

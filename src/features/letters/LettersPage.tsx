@@ -269,7 +269,7 @@ export function LettersPage() {
           </div>
         )}
 
-        {/* Asymmetric Split Desk (de-boxed left form + bright cream A4 sheet on right) */}
+        {/* Asymmetric Split Desk (de-boxed left form + ivory off-white A4 sheet on right) */}
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)]">
           {/* Left Open Form */}
           <form onSubmit={handleRequestReviewModal} className="space-y-6">

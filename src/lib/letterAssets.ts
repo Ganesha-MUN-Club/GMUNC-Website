@@ -7,7 +7,7 @@ import {
   query,
   setDoc,
   where
-} from 'firebase/firestore';
+} from 'firebase/firestore/lite';
 import { MAX_RAW_IMAGE_BYTES, MAX_STORED_DATA_URL_BYTES } from './imageCompression';
 import { getFirebaseDb } from './firebase';
 import {

@@ -12,7 +12,7 @@ import { AwardCertificateCard } from './AwardCertificateCard';
  * Canonical awards archive ordered newest-first (top-left -> rows going down).
  */
 export function AwardsPage() {
-  const { awards } = useSiteContent();
+  const { awards, loading } = useSiteContent();
   const { isAdmin } = useAuth();
   const [query, setQuery] = useState('');
   const [selectedAward, setSelectedAward] = useState<Award | null>(null);
@@ -70,7 +70,20 @@ export function AwardsPage() {
         </div>
 
         {/* Modular Cubby Vitrine Cabinet */}
-        {visibleAwards.length === 0 ? (
+        {loading && awards.length === 0 ? (
+          <div
+            aria-busy="true"
+            aria-label="Loading delegation awards"
+            className="grid min-h-[440px] grid-cols-2 border border-navy/15 bg-white/60 sm:grid-cols-3 lg:grid-cols-4"
+          >
+            {[0, 1, 2, 3, 4, 5, 6, 7].map((slot) => (
+              <div
+                key={slot}
+                className="min-h-[220px] animate-pulse border-r border-b border-navy/10 bg-white/50 p-4"
+              />
+            ))}
+          </div>
+        ) : visibleAwards.length === 0 ? (
           <div className="border-t border-b border-navy/12 py-14 text-center text-sm text-ink-muted">
             {query.trim()
               ? 'No awards match your search.'

@@ -4,26 +4,22 @@ import { PageShell } from './components/layout/PageShell';
 import { FeatureErrorBoundary } from './components/ui/FeatureErrorBoundary';
 import { AuthProvider } from './context/AuthContext';
 import { SiteContentProvider } from './context/SiteContentContext';
+import {
+  loadAboutPage,
+  loadAdminPage,
+  loadAwardsPage,
+  loadContactPage,
+  loadLetterReviewPage,
+  loadLettersPage
+} from './lib/routePrefetch';
 import { HomePage } from './pages/HomePage';
 
-const AboutPage = lazy(() =>
-  import('./features/about/AboutPage').then((mod) => ({ default: mod.AboutPage }))
-);
-const AwardsPage = lazy(() =>
-  import('./features/awards/AwardsPage').then((mod) => ({ default: mod.AwardsPage }))
-);
-const ContactPage = lazy(() =>
-  import('./features/contact/ContactPage').then((mod) => ({ default: mod.ContactPage }))
-);
-const LettersPage = lazy(() =>
-  import('./features/letters/LettersPage').then((mod) => ({ default: mod.LettersPage }))
-);
-const LetterReviewPage = lazy(() =>
-  import('./features/letters/LetterReviewPage').then((mod) => ({ default: mod.LetterReviewPage }))
-);
-const AdminPage = lazy(() =>
-  import('./features/admin/AdminPage').then((mod) => ({ default: mod.AdminPage }))
-);
+const AboutPage = lazy(loadAboutPage);
+const AwardsPage = lazy(loadAwardsPage);
+const ContactPage = lazy(loadContactPage);
+const LettersPage = lazy(loadLettersPage);
+const LetterReviewPage = lazy(loadLetterReviewPage);
+const AdminPage = lazy(loadAdminPage);
 
 function RouteFallback() {
   return (

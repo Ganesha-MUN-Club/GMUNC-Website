@@ -295,7 +295,10 @@ export function InstagramSection({ feedUrl, instagramProfileUrl }: InstagramSect
                     <img
                       src={post.mediaUrl}
                       alt={post.caption || 'GMUNC ITB Instagram post'}
+                      width={400}
+                      height={400}
                       loading="lazy"
+                      decoding="async"
                       onError={() =>
                         setBrokenImages((prev) => ({
                           ...prev,

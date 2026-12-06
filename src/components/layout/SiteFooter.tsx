@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { useSiteContent } from '../../context/SiteContentContext';
 import { extractInstagramHandle } from '../../lib/contactLinks';
+import { prefetchRoute } from '../../lib/routePrefetch';
+import { BrandCrestImg } from '../ui/BrandCrestImg';
 
 export function SiteFooter() {
   const { settings } = useSiteContent();
@@ -13,9 +15,9 @@ export function SiteFooter() {
           <div>
             <div className="mb-3 flex items-center gap-3">
               <div className="brand-shine h-11 w-11 shrink-0">
-                <img
-                  src="/brand/gmunc-logo.png"
+                <BrandCrestImg
                   alt="GMUNC ITB Crest"
+                  size="sm"
                   className="h-7 w-7 object-contain"
                 />
               </div>
@@ -34,18 +36,24 @@ export function SiteFooter() {
             <Link
               className="block py-1 text-sm text-ink-muted transition-colors hover:text-navy hover:underline"
               to="/about"
+              onMouseEnter={() => prefetchRoute('/about')}
+              onFocus={() => prefetchRoute('/about')}
             >
               About
             </Link>
             <Link
               className="block py-1 text-sm text-ink-muted transition-colors hover:text-navy hover:underline"
               to="/awards"
+              onMouseEnter={() => prefetchRoute('/awards')}
+              onFocus={() => prefetchRoute('/awards')}
             >
               Awards
             </Link>
             <Link
               className="block py-1 text-sm text-ink-muted transition-colors hover:text-navy hover:underline"
               to="/letters"
+              onMouseEnter={() => prefetchRoute('/letters')}
+              onFocus={() => prefetchRoute('/letters')}
             >
               Letter Request
             </Link>
@@ -56,6 +64,8 @@ export function SiteFooter() {
             <Link
               className="block py-1 text-sm text-ink-muted transition-colors hover:text-navy hover:underline"
               to="/contact"
+              onMouseEnter={() => prefetchRoute('/contact')}
+              onFocus={() => prefetchRoute('/contact')}
             >
               Contact &amp; Partnerships
             </Link>

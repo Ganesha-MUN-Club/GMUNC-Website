@@ -1,4 +1,5 @@
 import type { Award } from '../../types/domain';
+import { BrandCrestImg } from '../../components/ui/BrandCrestImg';
 
 interface AwardCertificateCardProps {
   award: Award;
@@ -21,11 +22,7 @@ export function AwardCertificateCard({ award, variant = 'cubby' }: AwardCertific
 
         <div className="mb-3 flex items-center justify-center gap-3">
           <span className="h-px flex-1 bg-navy/25" />
-          <img
-            src="/brand/gmunc-logo.png"
-            alt="GMUNC ITB Seal"
-            className="h-7 w-7 object-contain"
-          />
+          <BrandCrestImg alt="GMUNC ITB Seal" size="sm" className="h-7 w-7 object-contain" />
           <span className="h-px flex-1 bg-navy/25" />
         </div>
 
@@ -63,9 +60,9 @@ export function AwardCertificateCard({ award, variant = 'cubby' }: AwardCertific
 
       <div className="mb-1.5 flex items-center justify-center gap-2">
         <span className="h-px flex-1 bg-navy/25" />
-        <img
-          src="/brand/gmunc-logo.png"
+        <BrandCrestImg
           alt="GMUNC ITB Seal"
+          size="sm"
           className="h-[18px] w-[18px] object-contain sm:h-6 sm:w-6"
         />
         <span className="h-px flex-1 bg-navy/25" />

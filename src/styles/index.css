@@ -4,7 +4,7 @@
   --color-navy: #14234a;
   --color-navy-hover: #1d3368;
   --color-navy-deep: #0c1733;
-  --color-cream: #faf7ef;
+  --color-cream: #f8f7f3;
   --color-ink: #121824;
   --color-ink-muted: #525b6c;
   --color-surface: #f4f6f9;
@@ -81,11 +81,11 @@
 }
 
 .band-morph-instagram {
-  background: linear-gradient(180deg, #f3f5f9 0%, #f6f7fa 45%, #faf7ef 100%);
+  background: linear-gradient(180deg, #f3f5f9 0%, #f6f7fa 48%, #f8f7f3 100%);
 }
 
 .band-morph-awards {
-  background: linear-gradient(180deg, #faf7ef 0%, #f8f5ee 52%, #f0f3f8 100%);
+  background: linear-gradient(180deg, #f8f7f3 0%, #f6f6f3 52%, #f0f3f8 100%);
 }
 
 .band-morph-location {

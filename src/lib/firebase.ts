@@ -1,6 +1,6 @@
 import { getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import type { Auth } from 'firebase/auth';
-import { getFirestore, type Firestore } from 'firebase/firestore';
+import { getFirestore, type Firestore } from 'firebase/firestore/lite';
 
 export const ADMIN_EMAIL = 'gmunc_itb@km.itb.ac.id';
 export const ADMIN_HOSTED_DOMAIN = 'km.itb.ac.id';

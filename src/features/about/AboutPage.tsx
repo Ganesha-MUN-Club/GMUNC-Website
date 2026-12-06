@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { BrandCrestImg } from '../../components/ui/BrandCrestImg';
 import { useSiteContent } from '../../context/SiteContentContext';
 
 const CREST_ELEMENTS = [
@@ -94,12 +95,12 @@ export function AboutPage() {
       </section>
 
       {/* 3. The Official Crest */}
-      <section className="bg-gradient-to-b from-white via-white to-[#faf7ef] py-16 md:py-22">
+      <section className="bg-gradient-to-b from-white via-white to-[#f8f7f3] py-16 md:py-22">
         <div className="mx-auto grid max-w-[1220px] grid-cols-1 items-center gap-12 px-6 lg:grid-cols-[0.8fr_1.2fr]">
           <div className="flex items-center justify-center rounded-[8px] border border-navy/12 bg-surface/70 px-8 py-12 md:py-16">
-            <img
-              src="/brand/gmunc-logo.png"
+            <BrandCrestImg
               alt="Official GMUNC ITB Monochrome Crest"
+              size="lg"
               className="h-44 w-44 object-contain md:h-56 md:w-56"
             />
           </div>
@@ -129,16 +130,23 @@ export function AboutPage() {
       </section>
 
       {/* 4. The GMUNC Half-Zip Jacket & 2026/2027 Cabinet */}
-      <section className="bg-gradient-to-b from-[#faf7ef] via-[#f4f6f9] to-[#e6ebf2] py-16 md:py-22">
+      <section className="bg-gradient-to-b from-[#f8f7f3] via-[#f4f6f9] to-[#e6ebf2] py-16 md:py-22">
         <div className="mx-auto max-w-[1220px] space-y-16 px-6">
           {/* Half-Zip Jacket Showcase */}
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[0.85fr_1.15fr]">
             <div className="flex items-center justify-center rounded-[8px] border border-navy/12 bg-white/90 px-6 py-8">
-              <img
-                src="/images/gmunc-halfzip.png"
-                alt="GMUNC ITB Midnight Navy Half-Zip Jacket with Warm Cream Collar and Left-Chest Crest"
-                className="max-h-[360px] w-auto object-contain"
-              />
+              <picture>
+                <source type="image/webp" srcSet="/images/gmunc-halfzip.webp" />
+                <img
+                  src="/images/gmunc-halfzip.png"
+                  alt="GMUNC ITB Midnight Navy Half-Zip Jacket with Ivory Off-White Collar and Left-Chest Crest"
+                  width={507}
+                  height={691}
+                  loading="lazy"
+                  decoding="async"
+                  className="max-h-[360px] w-auto object-contain"
+                />
+              </picture>
             </div>
 
             <div>
@@ -169,7 +177,7 @@ export function AboutPage() {
                       aria-hidden="true"
                       className="inline-block h-3.5 w-3.5 rounded-[3px] border border-border bg-cream"
                     />
-                    Bright Cream (<span className="font-mono text-xs tabular-nums">#FAF7EF</span>)
+                    Ivory Off-White (<span className="font-mono text-xs tabular-nums">#F8F7F3</span>)
                   </dd>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
@@ -210,11 +218,34 @@ export function AboutPage() {
             </div>
 
             <div className="aspect-[4/3] overflow-hidden rounded-[8px] border border-navy/12 bg-white">
-              <img
-                src={administration.groupPhotoUrl}
-                alt={`GMUNC ITB ${administration.tenureLabel} Cabinet Portrait`}
-                className="h-full w-full object-cover object-[center_22%]"
-              />
+              {administration.groupPhotoUrl === '/images/cabinet-2026-2027.jpg' ? (
+                <picture>
+                  <source
+                    type="image/webp"
+                    srcSet="/images/cabinet-2026-2027-800w.webp 800w, /images/cabinet-2026-2027.webp 1600w"
+                    sizes="(min-width: 1024px) 640px, 94vw"
+                  />
+                  <img
+                    src={administration.groupPhotoUrl}
+                    alt={`GMUNC ITB ${administration.tenureLabel} Cabinet Portrait`}
+                    width={1600}
+                    height={1067}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover object-[center_22%]"
+                  />
+                </picture>
+              ) : (
+                <img
+                  src={administration.groupPhotoUrl}
+                  alt={`GMUNC ITB ${administration.tenureLabel} Cabinet Portrait`}
+                  width={1600}
+                  height={1067}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover object-[center_22%]"
+                />
+              )}
             </div>
           </div>
         </div>

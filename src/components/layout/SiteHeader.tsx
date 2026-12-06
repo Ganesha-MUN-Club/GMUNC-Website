@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { LayoutDashboard, Lock, LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { prefetchRoute } from '../../lib/routePrefetch';
+import { BrandCrestImg } from '../ui/BrandCrestImg';
 
 export function SiteHeader() {
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -29,10 +31,20 @@ export function SiteHeader() {
             {drawerOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
           <nav className="hidden items-center gap-7 md:flex" aria-label="Primary Left">
-            <Link className={linkClass('/about')} to="/about">
+            <Link
+              className={linkClass('/about')}
+              to="/about"
+              onMouseEnter={() => prefetchRoute('/about')}
+              onFocus={() => prefetchRoute('/about')}
+            >
               About
             </Link>
-            <Link className={linkClass('/awards')} to="/awards">
+            <Link
+              className={linkClass('/awards')}
+              to="/awards"
+              onMouseEnter={() => prefetchRoute('/awards')}
+              onFocus={() => prefetchRoute('/awards')}
+            >
               Awards
             </Link>
           </nav>
@@ -43,19 +55,30 @@ export function SiteHeader() {
           title="Ganesha Model United Nations Club ITB"
           className="brand-shine h-[54px] w-[54px] md:h-[62px] md:w-[62px]"
         >
-          <img
-            src="/brand/gmunc-logo.png"
+          <BrandCrestImg
             alt="GMUNC ITB Crest"
+            size="sm"
+            priority={true}
             className="h-[38px] w-[38px] object-contain md:h-[44px] md:w-[44px]"
           />
         </Link>
 
         <div className="flex items-center justify-end gap-4 md:gap-6">
           <nav className="hidden items-center gap-7 md:flex" aria-label="Primary Right">
-            <Link className={linkClass('/letters')} to="/letters">
+            <Link
+              className={linkClass('/letters')}
+              to="/letters"
+              onMouseEnter={() => prefetchRoute('/letters')}
+              onFocus={() => prefetchRoute('/letters')}
+            >
               Letter Request
             </Link>
-            <Link className={linkClass('/contact')} to="/contact">
+            <Link
+              className={linkClass('/contact')}
+              to="/contact"
+              onMouseEnter={() => prefetchRoute('/contact')}
+              onFocus={() => prefetchRoute('/contact')}
+            >
               Contact Us
             </Link>
           </nav>
@@ -65,6 +88,8 @@ export function SiteHeader() {
               <Link
                 to="/admin"
                 aria-label="Admin Dashboard"
+                onMouseEnter={() => prefetchRoute('/admin')}
+                onFocus={() => prefetchRoute('/admin')}
                 className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[6px] bg-navy px-3.5 text-[13px] font-semibold whitespace-nowrap text-cream transition-colors hover:bg-navy-hover"
               >
                 <LayoutDashboard className="h-3.5 w-3.5" />
@@ -87,6 +112,8 @@ export function SiteHeader() {
             <Link
               to="/admin"
               aria-label="Admin Login"
+              onMouseEnter={() => prefetchRoute('/admin')}
+              onFocus={() => prefetchRoute('/admin')}
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[6px] border border-border bg-surface/80 px-3.5 text-[13px] font-medium whitespace-nowrap text-ink transition-colors hover:border-navy hover:bg-white hover:text-navy"
             >
               <Lock className="h-3.5 w-3.5 text-ink-muted" />

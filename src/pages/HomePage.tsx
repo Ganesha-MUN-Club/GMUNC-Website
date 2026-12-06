@@ -38,7 +38,7 @@ function HeroStaticFallback({ title, subtitle }: { title: string; subtitle: stri
  * 5. ITB Campus Location
  */
 export function HomePage() {
-  const { settings, administration, awards } = useSiteContent();
+  const { settings, administration, awards, loading } = useSiteContent();
 
   return (
     <>
@@ -58,7 +58,7 @@ export function HomePage() {
         />
       </FeatureErrorBoundary>
       <FeatureErrorBoundary featureName="Awards Preview">
-        <AwardsPreviewSection awards={awards} />
+        <AwardsPreviewSection awards={awards} loading={loading} />
       </FeatureErrorBoundary>
       <FeatureErrorBoundary featureName="ITB Location Map">
         <LocationSection settings={settings} />

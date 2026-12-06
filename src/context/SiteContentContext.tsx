@@ -22,8 +22,60 @@ import type {
   CabinetMediaAsset,
   CabinetProfile,
   FaqItem,
+  SiteContentSnapshot,
   SiteSettings
 } from '../types/domain';
+
+const SITE_CONTENT_CACHE_KEY = 'gmunc_site_content_v1';
+
+function readCachedSnapshot(): SiteContentSnapshot | null {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+  try {
+    const raw = window.sessionStorage.getItem(SITE_CONTENT_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SiteContentSnapshot>;
+    if (
+      !parsed ||
+      typeof parsed !== 'object' ||
+      !parsed.settings ||
+      !parsed.administration ||
+      !Array.isArray(parsed.awards) ||
+      !Array.isArray(parsed.faqs)
+    ) {
+      return null;
+    }
+    return {
+      settings: parsed.settings,
+      administration: parsed.administration,
+      awards: parsed.awards,
+      faqs: parsed.faqs,
+      source: parsed.source === 'firestore' ? 'firestore' : 'defaults',
+      hasFirestoreDocs: Boolean(parsed.hasFirestoreDocs)
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedSnapshot(snapshot: SiteContentSnapshot): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.setItem(SITE_CONTENT_CACHE_KEY, JSON.stringify(snapshot));
+  } catch {
+    // Ignore storage quota or private-browsing errors cleanly.
+  }
+}
+
+function clearCachedSnapshot(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.removeItem(SITE_CONTENT_CACHE_KEY);
+  } catch {
+    // Ignore storage access errors cleanly.
+  }
+}
 
 interface SiteContentContextValue {
   settings: SiteSettings;
@@ -49,17 +101,26 @@ interface SiteContentContextValue {
 const SiteContentContext = createContext<SiteContentContextValue | null>(null);
 
 export function SiteContentProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
-  const [administration, setAdministration] = useState<CabinetProfile>(DEFAULT_ADMINISTRATION);
-  const [awards, setAwards] = useState<Award[]>([]);
-  const [faqs, setFaqs] = useState<FaqItem[]>(DEFAULT_FAQS);
-  const [source, setSource] = useState<'firestore' | 'defaults'>('defaults');
-  const [hasFirestoreDocs, setHasFirestoreDocs] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [initialCache] = useState<SiteContentSnapshot | null>(() => readCachedSnapshot());
+  const [settings, setSettings] = useState<SiteSettings>(
+    () => initialCache?.settings ?? DEFAULT_SITE_SETTINGS
+  );
+  const [administration, setAdministration] = useState<CabinetProfile>(
+    () => initialCache?.administration ?? DEFAULT_ADMINISTRATION
+  );
+  const [awards, setAwards] = useState<Award[]>(() => initialCache?.awards ?? []);
+  const [faqs, setFaqs] = useState<FaqItem[]>(() => initialCache?.faqs ?? DEFAULT_FAQS);
+  const [source, setSource] = useState<'firestore' | 'defaults'>(
+    () => initialCache?.source ?? 'defaults'
+  );
+  const [hasFirestoreDocs, setHasFirestoreDocs] = useState(
+    () => initialCache?.hasFirestoreDocs ?? false
+  );
+  const [loading, setLoading] = useState(() => initialCache === null);
   const [syncError, setSyncError] = useState<string | null>(null);
 
   const refreshContent = useCallback(async () => {
-    setLoading(true);
+    setLoading((prev) => (initialCache ? prev : true));
     try {
       const snapshot = await fetchSiteContentFromFirestore();
       setSettings(snapshot.settings);
@@ -69,12 +130,13 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
       setSource(snapshot.source);
       setHasFirestoreDocs(snapshot.hasFirestoreDocs);
       setSyncError(null);
+      writeCachedSnapshot(snapshot);
     } catch (err) {
       setSyncError(err instanceof Error ? err.message : 'Could not sync with Firestore.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [initialCache]);
 
   useEffect(() => {
     void refreshContent();
@@ -82,6 +144,7 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
 
   async function updateAdministration(profile: CabinetProfile) {
     await saveAdministrationToFirestore(profile);
+    clearCachedSnapshot();
     setAdministration(profile);
     setSource('firestore');
     setHasFirestoreDocs(true);
@@ -89,6 +152,7 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
 
   async function uploadCabinetPhoto(media: CabinetMediaAsset) {
     const nextProfile = await saveCabinetPhotoToFirestore(media, administration);
+    clearCachedSnapshot();
     setAdministration(nextProfile);
     setSource('firestore');
     setHasFirestoreDocs(true);
@@ -96,6 +160,7 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
 
   async function restoreDefaultCabinetPhoto() {
     const nextProfile = await resetCabinetPhotoToDefault(administration);
+    clearCachedSnapshot();
     setAdministration(nextProfile);
     setSource('firestore');
     setHasFirestoreDocs(true);
@@ -103,6 +168,7 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
 
   async function upsertAward(award: Award): Promise<Award> {
     const saved = await upsertAwardInFirestore(award);
+    clearCachedSnapshot();
     setAwards((prev) => {
       const filtered = prev.filter((item) => item.id !== saved.id);
       return sortAwardsNewestFirst([...filtered, saved]);
@@ -114,11 +180,13 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
 
   async function removeAward(awardId: string) {
     await deleteAwardFromFirestore(awardId);
+    clearCachedSnapshot();
     setAwards((prev) => prev.filter((item) => item.id !== awardId));
   }
 
   async function importAwardsBatch(items: Award[]) {
     const updatedAwards = await importAwardsBatchToFirestore(items);
+    clearCachedSnapshot();
     setAwards(updatedAwards);
     setSource('firestore');
     setHasFirestoreDocs(true);
@@ -126,6 +194,7 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
 
   async function updateSiteSettings(nextSettings: SiteSettings) {
     await saveSiteSettingsToFirestore(nextSettings);
+    clearCachedSnapshot();
     setSettings(nextSettings);
     setSource('firestore');
     setHasFirestoreDocs(true);
@@ -133,6 +202,7 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
 
   async function updateFaqs(nextFaqs: FaqItem[]) {
     const saved = await saveFaqsToFirestore(nextFaqs);
+    clearCachedSnapshot();
     setFaqs(saved);
     setSource('firestore');
     setHasFirestoreDocs(true);
@@ -140,6 +210,7 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
 
   async function initializeFirestoreDefaults() {
     await seedDefaultsToFirestore();
+    clearCachedSnapshot();
     await refreshContent();
   }
 

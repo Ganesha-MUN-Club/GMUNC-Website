@@ -6,7 +6,7 @@ import {
   getDocs,
   setDoc,
   writeBatch
-} from 'firebase/firestore';
+} from 'firebase/firestore/lite';
 import { normalizeInstagramProfileUrl } from './contactLinks';
 import {
   DEFAULT_ADMINISTRATION,
