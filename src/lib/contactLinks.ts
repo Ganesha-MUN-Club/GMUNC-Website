@@ -38,14 +38,41 @@ export function extractInstagramHandle(rawUrlOrHandle: string): string {
 }
 
 /**
- * Ensures stored or fallback Instagram URLs always point to `@gmunc_itb` when empty or legacy.
+ * Validates external links so only explicit `https://` URLs with a valid hostname render.
+ * Rejects `javascript:`, `data:`, `vbscript:`, and unencrypted `http:` schemes.
+ */
+export function sanitizeExternalHttpsUrl(raw: unknown, fallback = ''): string {
+  if (typeof raw !== 'string') {
+    return fallback;
+  }
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return fallback;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' && parsed.hostname) {
+      return trimmed;
+    }
+  } catch {
+    return fallback;
+  }
+  return fallback;
+}
+
+/**
+ * Ensures stored or fallback Instagram URLs always point to `@gmunc_itb` when empty or legacy,
+ * and rejects unsafe non-HTTPS URL schemes.
  */
 export function normalizeInstagramProfileUrl(rawUrl: string): string {
   const trimmed = (rawUrl || '').trim();
   if (!trimmed || /gmunc\.itb/i.test(trimmed)) {
     return DEFAULT_INSTAGRAM_PROFILE_URL;
   }
-  return trimmed;
+  if (trimmed.startsWith('@')) {
+    return buildInstagramProfileUrl(trimmed);
+  }
+  return sanitizeExternalHttpsUrl(trimmed, DEFAULT_INSTAGRAM_PROFILE_URL);
 }
 
 export function buildInstagramProfileUrl(rawUrlOrHandle: string): string {

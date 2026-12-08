@@ -1,50 +1,137 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import type { LetterAttachmentInput } from '../../src/types/domain';
-import { base64ToUint8Array, uint8ArrayToBase64Url } from './firestoreRest';
+import {
+  base64ToUint8Array,
+  base64UrlToUint8Array,
+  uint8ArrayToBase64Url
+} from './firestoreRest';
 import type { LettersWorkerEnv } from './types';
 
 const A4_WIDTH_PT = 595.28;
 const A4_HEIGHT_PT = 841.89;
+const AES_GCM_IV_BYTES = 12;
+const MIN_SEALED_PAYLOAD_BYTES = 30;
 
-export async function signMediaPath(
-  mediaId: string,
-  expEpochSec: number,
-  env: LettersWorkerEnv | undefined
-): Promise<string> {
-  const secret = env?.LETTER_ASSET_SECRET || env?.GOOGLE_CLIENT_SECRET || 'gmunc-ephemeral-media-key';
-  const key = await crypto.subtle.importKey(
+async function deriveAssetAesKey(
+  env: LettersWorkerEnv | undefined,
+  usage: 'encrypt' | 'decrypt'
+): Promise<CryptoKey | null> {
+  const rawSecret = (env?.LETTER_ASSET_SECRET || env?.GOOGLE_CLIENT_SECRET || '').trim();
+  if (!rawSecret) {
+    return null;
+  }
+  const keyMaterial = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(`gmunc-letter-asset-v1:${rawSecret}`)
+  );
+  return crypto.subtle.importKey(
     'raw',
-    new TextEncoder().encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
+    keyMaterial,
+    { name: 'AES-GCM', length: 256 },
     false,
-    ['sign']
+    [usage]
   );
-  const sig = await crypto.subtle.sign(
-    'HMAC',
-    key,
-    new TextEncoder().encode(`${mediaId}:${expEpochSec}`)
-  );
-  return uint8ArrayToBase64Url(new Uint8Array(sig));
 }
 
-export async function verifyMediaSignature(
+/**
+ * Encrypts a short-lived admin bearer token + expiry with AES-256-GCM bound to `mediaId`
+ * via `additionalData` so Google Docs `replaceImage` fetches can authenticate against
+ * admin-locked `site_media` slots without exposing raw signature/stamp PNGs publicly.
+ */
+export async function sealMediaAssetToken(
   mediaId: string,
-  expStr: string | undefined,
-  sigStr: string | undefined,
+  expEpochSec: number,
+  bearerToken: string,
   env: LettersWorkerEnv | undefined
-): Promise<boolean> {
-  if (!expStr || !sigStr) return false;
-  const exp = Number(expStr);
-  if (!Number.isFinite(exp) || exp < Math.floor(Date.now() / 1000)) {
-    return false;
+): Promise<string> {
+  const trimmedBearer = bearerToken.trim();
+  if (!mediaId || !trimmedBearer || !Number.isFinite(expEpochSec)) {
+    throw new Error('Invalid parameters for sealing letter asset token.');
   }
-  const expected = await signMediaPath(mediaId, exp, env);
-  if (expected.length !== sigStr.length) return false;
-  let diff = 0;
-  for (let i = 0; i < expected.length; i += 1) {
-    diff |= expected.charCodeAt(i) ^ sigStr.charCodeAt(i);
+  const key = await deriveAssetAesKey(env, 'encrypt');
+  if (!key) {
+    throw new Error(
+      'Missing LETTER_ASSET_SECRET or GOOGLE_CLIENT_SECRET required to seal letter asset URLs.'
+    );
   }
-  return diff === 0;
+
+  const iv = crypto.getRandomValues(new Uint8Array(AES_GCM_IV_BYTES));
+  const plaintext = new TextEncoder().encode(
+    JSON.stringify({ e: Math.trunc(expEpochSec), t: trimmedBearer })
+  );
+  const ciphertextBuf = await crypto.subtle.encrypt(
+    {
+      name: 'AES-GCM',
+      iv,
+      additionalData: new TextEncoder().encode(mediaId)
+    },
+    key,
+    plaintext
+  );
+
+  const cipherBytes = new Uint8Array(ciphertextBuf);
+  const combined = new Uint8Array(iv.length + cipherBytes.length);
+  combined.set(iv, 0);
+  combined.set(cipherBytes, iv.length);
+  return uint8ArrayToBase64Url(combined);
+}
+
+/**
+ * Decrypts and validates a sealed asset token, failing closed (`null`) if secrets are missing,
+ * ciphertext/AAD was tampered with, or the token TTL has expired.
+ */
+export async function unsealMediaAssetToken(
+  mediaId: string,
+  sealStr: string | undefined,
+  env: LettersWorkerEnv | undefined
+): Promise<{ bearerToken: string; expEpochSec: number } | null> {
+  if (!mediaId || !sealStr || !sealStr.trim()) {
+    return null;
+  }
+  const key = await deriveAssetAesKey(env, 'decrypt');
+  if (!key) {
+    return null;
+  }
+
+  let combined: Uint8Array<ArrayBuffer>;
+  try {
+    combined = base64UrlToUint8Array(sealStr.trim());
+  } catch {
+    return null;
+  }
+  if (combined.byteLength < MIN_SEALED_PAYLOAD_BYTES) {
+    return null;
+  }
+
+  const iv = combined.slice(0, AES_GCM_IV_BYTES);
+  const ciphertext = combined.slice(AES_GCM_IV_BYTES);
+  try {
+    const plainBuf = await crypto.subtle.decrypt(
+      {
+        name: 'AES-GCM',
+        iv,
+        additionalData: new TextEncoder().encode(mediaId)
+      },
+      key,
+      ciphertext
+    );
+    const parsed = JSON.parse(new TextDecoder().decode(plainBuf)) as {
+      e?: unknown;
+      t?: unknown;
+    };
+    if (
+      typeof parsed.e !== 'number' ||
+      !Number.isFinite(parsed.e) ||
+      parsed.e < Math.floor(Date.now() / 1000) ||
+      typeof parsed.t !== 'string' ||
+      !parsed.t.trim()
+    ) {
+      return null;
+    }
+    return { bearerToken: parsed.t.trim(), expEpochSec: parsed.e };
+  } catch {
+    return null;
+  }
 }
 
 export async function countAttachmentPages(attachment: LetterAttachmentInput | null): Promise<number> {

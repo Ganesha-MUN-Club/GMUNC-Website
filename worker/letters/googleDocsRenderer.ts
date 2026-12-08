@@ -1,6 +1,6 @@
 import { buildPlaceholderMap } from '../../src/lib/lettersModel';
 import type { LetterAttachmentInput, LetterRequest, LetterSettingsConfig } from '../../src/types/domain';
-import { appendLampiranToPdf, signMediaPath } from './lampiranPdf';
+import { appendLampiranToPdf, sealMediaAssetToken } from './lampiranPdf';
 import type {
   DocsEmbeddedObjectInfo,
   GoogleDocsObjectContainer,
@@ -146,6 +146,7 @@ async function uploadPdfFlatToDrive(
 export async function renderAndArchiveLetterPdf(params: {
   env: LettersWorkerEnv | undefined;
   googleAccessToken: string;
+  adminBearerToken: string;
   origin: string;
   requestId: string;
   templateId: string;
@@ -165,6 +166,7 @@ export async function renderAndArchiveLetterPdf(params: {
   const {
     env,
     googleAccessToken,
+    adminBearerToken,
     origin,
     requestId,
     templateId,
@@ -254,8 +256,8 @@ export async function renderAndArchiveLetterPdf(params: {
           if (!target.mediaId) continue;
           const objectId = matchImageObjectId(bodyImages, target.slot);
           if (!objectId) continue;
-          const sig = await signMediaPath(target.mediaId, expSec, env);
-          const signedUri = `${origin}/api/letters/assets/${encodeURIComponent(target.mediaId)}?exp=${expSec}&sig=${encodeURIComponent(sig)}`;
+          const seal = await sealMediaAssetToken(target.mediaId, expSec, adminBearerToken, env);
+          const signedUri = `${origin}/api/letters/assets/${encodeURIComponent(target.mediaId)}?seal=${encodeURIComponent(seal)}`;
           batchRequests.push({
             replaceImage: {
               imageObjectId: objectId,

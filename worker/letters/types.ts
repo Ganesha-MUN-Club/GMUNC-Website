@@ -10,6 +10,8 @@ export interface LettersWorkerEnv {
   GOOGLE_DOC_TEMPLATE_IZIN?: string;
   GOOGLE_DRIVE_FOLDER_ID?: string;
   LETTER_ASSET_SECRET?: string;
+  GOOGLE_SERVICE_ACCOUNT_JSON?: string;
+  PUBLIC_SITE_URL?: string;
 }
 
 export type FirestoreValue =

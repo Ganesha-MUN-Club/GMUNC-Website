@@ -7,7 +7,7 @@ import {
   setDoc,
   writeBatch
 } from 'firebase/firestore/lite';
-import { normalizeInstagramProfileUrl } from './contactLinks';
+import { normalizeInstagramProfileUrl, sanitizeExternalHttpsUrl } from './contactLinks';
 import {
   DEFAULT_ADMINISTRATION,
   DEFAULT_AWARDS,
@@ -153,6 +153,33 @@ function serializeAdministrationPayload(profile: CabinetProfile, now: number) {
   };
 }
 
+function sanitizeBeholdFeedUrl(raw: unknown): string {
+  if (typeof raw !== 'string') {
+    return '';
+  }
+  const sliced = raw.trim().slice(0, 300);
+  if (!sliced) {
+    return '';
+  }
+  const safeHttps = sanitizeExternalHttpsUrl(sliced, '');
+  return safeHttps.startsWith('https://feeds.behold.so/') ? safeHttps : '';
+}
+
+function sanitizeAdministrationPhotoUrl(raw: unknown): string {
+  if (typeof raw !== 'string' || !raw.trim()) {
+    return DEFAULT_ADMINISTRATION.groupPhotoUrl;
+  }
+  const trimmed = raw.trim();
+  if (
+    trimmed === CABINET_MEDIA_REF ||
+    /^\/[a-zA-Z0-9_-][a-zA-Z0-9_./-]*$/.test(trimmed) ||
+    /^data:image\/(?:webp|jpeg|png);base64,/.test(trimmed)
+  ) {
+    return trimmed;
+  }
+  return sanitizeExternalHttpsUrl(trimmed, DEFAULT_ADMINISTRATION.groupPhotoUrl);
+}
+
 export function serializeSiteSettingsPayload(settings: SiteSettings, now: number) {
   return {
     heroTitle: settings.heroTitle.trim().slice(0, 200),
@@ -161,19 +188,19 @@ export function serializeSiteSettingsPayload(settings: SiteSettings, now: number
     universityFullName: settings.universityFullName.trim().slice(0, 200),
     locationAddress: settings.locationAddress.trim().slice(0, 1500),
     locationCoordinates: settings.locationCoordinates.trim().slice(0, 200),
-    locationMapUrl: settings.locationMapUrl.trim().slice(0, 1000),
+    locationMapUrl: sanitizeExternalHttpsUrl(settings.locationMapUrl.trim().slice(0, 1000), ''),
     secretariatLabel: settings.secretariatLabel.trim().slice(0, 200),
     contactEmail: settings.contactEmail.trim().slice(0, 200),
     b2oSummary: settings.b2oSummary.trim().slice(0, 1500),
-    instagramFeedUrl: (settings.instagramFeedUrl ?? '').trim().slice(0, 300),
+    instagramFeedUrl: sanitizeBeholdFeedUrl(settings.instagramFeedUrl),
     socialLinks: {
-      instagram: settings.socialLinks.instagram.trim().slice(0, 500),
-      linkedin: settings.socialLinks.linkedin.trim().slice(0, 500)
+      instagram: normalizeInstagramProfileUrl(settings.socialLinks.instagram).slice(0, 500),
+      linkedin: sanitizeExternalHttpsUrl(settings.socialLinks.linkedin.trim().slice(0, 500), '')
     },
     memberGatewayLinks: settings.memberGatewayLinks.slice(0, 12).map((item, idx) => ({
       id: sanitizeDocId(item.id || item.label || `link-${idx + 1}`, 'gateway'),
       label: item.label.trim().slice(0, 120),
-      url: item.url.trim().slice(0, 500),
+      url: sanitizeExternalHttpsUrl(item.url.trim().slice(0, 500), ''),
       description: item.description.trim().slice(0, 300)
     })),
     updatedAt: now
@@ -182,21 +209,33 @@ export function serializeSiteSettingsPayload(settings: SiteSettings, now: number
 
 export function hydrateSiteSettings(data: Partial<SiteSettings>): SiteSettings {
   const rawInstagram = data.socialLinks?.instagram ?? DEFAULT_SITE_SETTINGS.socialLinks.instagram;
+  const rawLinkedin = data.socialLinks?.linkedin ?? DEFAULT_SITE_SETTINGS.socialLinks.linkedin;
+  const rawLocationMapUrl = data.locationMapUrl ?? DEFAULT_SITE_SETTINGS.locationMapUrl;
+  const rawGatewayLinks = Array.isArray(data.memberGatewayLinks)
+    ? data.memberGatewayLinks
+    : DEFAULT_SITE_SETTINGS.memberGatewayLinks;
+
   return {
     ...DEFAULT_SITE_SETTINGS,
     ...data,
+    locationMapUrl: sanitizeExternalHttpsUrl(
+      rawLocationMapUrl,
+      DEFAULT_SITE_SETTINGS.locationMapUrl
+    ),
     instagramFeedUrl:
       typeof data.instagramFeedUrl === 'string'
-        ? data.instagramFeedUrl.trim().slice(0, 300)
+        ? sanitizeBeholdFeedUrl(data.instagramFeedUrl)
         : (DEFAULT_SITE_SETTINGS.instagramFeedUrl ?? ''),
     socialLinks: {
       ...DEFAULT_SITE_SETTINGS.socialLinks,
       ...(data.socialLinks ?? {}),
-      instagram: normalizeInstagramProfileUrl(rawInstagram)
+      instagram: normalizeInstagramProfileUrl(rawInstagram),
+      linkedin: sanitizeExternalHttpsUrl(rawLinkedin, '')
     },
-    memberGatewayLinks: Array.isArray(data.memberGatewayLinks)
-      ? data.memberGatewayLinks
-      : DEFAULT_SITE_SETTINGS.memberGatewayLinks
+    memberGatewayLinks: rawGatewayLinks.map((item) => ({
+      ...item,
+      url: sanitizeExternalHttpsUrl(item.url, '')
+    }))
   };
 }
 
@@ -253,7 +292,7 @@ export async function fetchSiteContentFromFirestore(): Promise<SiteContentSnapsh
     administration = {
       ...DEFAULT_ADMINISTRATION,
       ...data,
-      groupPhotoUrl: resolvedPhotoUrl,
+      groupPhotoUrl: sanitizeAdministrationPhotoUrl(resolvedPhotoUrl),
       pillars:
         Array.isArray(data.pillars) && data.pillars.length > 0
           ? data.pillars

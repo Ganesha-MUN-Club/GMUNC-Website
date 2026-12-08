@@ -62,9 +62,14 @@ async function sendGmailMessage(
   }
 ): Promise<void> {
   let rawMime: string;
+  const safeTo = options.to.replace(/[\r\n]+/g, '').trim();
+  if (!safeTo || !safeTo.includes('@')) {
+    throw new Error('Invalid recipient email address for Gmail delivery.');
+  }
+  const safeSubject = options.subject.replace(/[\r\n]+/g, ' ').trim();
   const headers = [
-    `To: ${options.to}`,
-    `Subject: ${encodeRfc2047Subject(options.subject)}`,
+    `To: ${safeTo}`,
+    `Subject: ${encodeRfc2047Subject(safeSubject)}`,
     'MIME-Version: 1.0'
   ];
 

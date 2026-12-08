@@ -19,7 +19,158 @@ interface JwkEntry extends JsonWebKey {
   kid?: string;
 }
 
+interface GoogleServiceAccountCredentials {
+  client_email: string;
+  private_key: string;
+  token_uri: string;
+}
+
 let cachedJwks: { expiresAt: number; keys: JwkEntry[] } | null = null;
+let cachedServiceAccountToken: {
+  clientEmail: string;
+  accessToken: string;
+  expiresAt: number;
+} | null = null;
+
+function parseServiceAccountJson(
+  env: LettersWorkerEnv | undefined
+): GoogleServiceAccountCredentials | null {
+  const raw = env?.GOOGLE_SERVICE_ACCOUNT_JSON?.trim();
+  if (!raw) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(raw) as Partial<GoogleServiceAccountCredentials>;
+    if (
+      typeof parsed.client_email === 'string' &&
+      parsed.client_email.trim().includes('@') &&
+      typeof parsed.private_key === 'string' &&
+      parsed.private_key.includes('PRIVATE KEY-----')
+    ) {
+      return {
+        client_email: parsed.client_email.trim(),
+        private_key: parsed.private_key,
+        token_uri:
+          typeof parsed.token_uri === 'string' && parsed.token_uri.trim().startsWith('https://')
+            ? parsed.token_uri.trim()
+            : 'https://oauth2.googleapis.com/token'
+      };
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function pemToPkcs8Bytes(pem: string): Uint8Array<ArrayBuffer> {
+  const cleanB64 = pem
+    .replace(/\\n/g, '\n')
+    .replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----/g, '')
+    .replace(/-----END [A-Z ]*PRIVATE KEY-----/g, '')
+    .replace(/\s+/g, '');
+  return base64ToUint8Array(cleanB64);
+}
+
+export function hasServiceAccountConfig(env: LettersWorkerEnv | undefined): boolean {
+  return parseServiceAccountJson(env) !== null;
+}
+
+export function resetServiceAccountTokenCacheForTests(): void {
+  cachedServiceAccountToken = null;
+}
+
+/**
+ * Mints and caches a 55-minute Google Cloud IAM OAuth2 bearer token
+ * (`https://www.googleapis.com/auth/datastore`) from `GOOGLE_SERVICE_ACCOUNT_JSON`
+ * so Worker writes bypass public Firestore client rules while direct REST spam is blocked.
+ * Returns `undefined` when `GOOGLE_SERVICE_ACCOUNT_JSON` is unset.
+ */
+export async function getServiceAccountAccessToken(
+  env: LettersWorkerEnv | undefined
+): Promise<string | undefined> {
+  const raw = env?.GOOGLE_SERVICE_ACCOUNT_JSON?.trim();
+  if (!raw) {
+    return undefined;
+  }
+
+  const creds = parseServiceAccountJson(env);
+  if (!creds) {
+    throw new Error('Invalid GOOGLE_SERVICE_ACCOUNT_JSON secret format.');
+  }
+
+  if (
+    cachedServiceAccountToken &&
+    cachedServiceAccountToken.clientEmail === creds.client_email &&
+    cachedServiceAccountToken.expiresAt > Date.now()
+  ) {
+    return cachedServiceAccountToken.accessToken;
+  }
+
+  const privateKey = await crypto.subtle.importKey(
+    'pkcs8',
+    pemToPkcs8Bytes(creds.private_key),
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  const headerB64 = uint8ArrayToBase64Url(
+    new TextEncoder().encode(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))
+  );
+  const payloadB64 = uint8ArrayToBase64Url(
+    new TextEncoder().encode(
+      JSON.stringify({
+        iss: creds.client_email,
+        scope: 'https://www.googleapis.com/auth/datastore',
+        aud: creds.token_uri,
+        iat: nowSec,
+        exp: nowSec + 3600
+      })
+    )
+  );
+
+  const sigBuf = await crypto.subtle.sign(
+    'RSASSA-PKCS1-v1_5',
+    privateKey,
+    new TextEncoder().encode(`${headerB64}.${payloadB64}`)
+  );
+  const assertion = `${headerB64}.${payloadB64}.${uint8ArrayToBase64Url(new Uint8Array(sigBuf))}`;
+
+  const form = new URLSearchParams();
+  form.set('grant_type', 'urn:ietf:params:oauth:grant-type:jwt-bearer');
+  form.set('assertion', assertion);
+
+  const res = await fetch(creds.token_uri, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: form,
+    signal: AbortSignal.timeout(8000)
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Service Account OAuth token exchange failed (${res.status}): ${errText}`);
+  }
+
+  const data = (await res.json()) as { access_token?: string; expires_in?: number };
+  if (!data.access_token) {
+    throw new Error('Service Account OAuth response omitted access_token.');
+  }
+
+  const ttlSeconds =
+    typeof data.expires_in === 'number' && Number.isFinite(data.expires_in)
+      ? Math.max(60, data.expires_in - 300)
+      : 55 * 60;
+
+  cachedServiceAccountToken = {
+    clientEmail: creds.client_email,
+    accessToken: data.access_token,
+    expiresAt: Date.now() + ttlSeconds * 1000
+  };
+
+  return data.access_token;
+}
 
 export function base64UrlToUint8Array(input: string): Uint8Array<ArrayBuffer> {
   const padded = input.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(input.length / 4) * 4, '=');

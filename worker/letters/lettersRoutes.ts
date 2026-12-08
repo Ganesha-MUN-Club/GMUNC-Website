@@ -17,6 +17,8 @@ import {
   firestorePatchDoc,
   firestoreQueryByRequestId,
   getProjectId,
+  getServiceAccountAccessToken,
+  hasServiceAccountConfig,
   hydrateLetterRequest,
   hydrateLetterSettings,
   incrementLetterCounterAtomically,
@@ -24,7 +26,7 @@ import {
   verifyAdminBearerToken
 } from './firestoreRest';
 import { renderAndArchiveLetterPdf } from './googleDocsRenderer';
-import { countAttachmentPages, verifyMediaSignature } from './lampiranPdf';
+import { countAttachmentPages, unsealMediaAssetToken } from './lampiranPdf';
 import {
   exchangeGoogleAccessToken,
   hasGoogleOAuthConfig,
@@ -35,14 +37,103 @@ import {
 import type { LettersWorkerEnv } from './types';
 
 const CHUNK_CHAR_SIZE = 600_000;
+const SUBMIT_RATE_WINDOW_MS = 10 * 60 * 1000;
+const SUBMIT_RATE_MAX_REQUESTS = 5;
+const TRUSTED_EXACT_ORIGINS = new Set([
+  'https://gmuncitb.org',
+  'https://www.gmuncitb.org',
+  'https://gmunc.gmunc-itb.workers.dev'
+]);
 
-async function verifyTurnstile(token: string | undefined, secret: string): Promise<boolean> {
+const submitRateBuckets = new Map<string, number[]>();
+
+export function resetSubmitRateLimiterForTests(): void {
+  submitRateBuckets.clear();
+}
+
+function checkSubmitRateLimit(
+  clientIp: string | undefined,
+  nowMs = Date.now()
+): { allowed: true } | { allowed: false; retryAfterSec: number } {
+  const ip = (clientIp ?? '').trim();
+  if (!ip) {
+    return { allowed: true };
+  }
+
+  if (submitRateBuckets.size > 500) {
+    for (const [key, timestamps] of submitRateBuckets.entries()) {
+      const active = timestamps.filter((ts) => nowMs - ts < SUBMIT_RATE_WINDOW_MS);
+      if (active.length === 0) {
+        submitRateBuckets.delete(key);
+      } else {
+        submitRateBuckets.set(key, active);
+      }
+    }
+  }
+
+  const recent = (submitRateBuckets.get(ip) ?? []).filter(
+    (ts) => nowMs - ts < SUBMIT_RATE_WINDOW_MS
+  );
+  if (recent.length >= SUBMIT_RATE_MAX_REQUESTS) {
+    const oldest = recent[0] ?? nowMs;
+    const retryAfterSec = Math.max(1, Math.ceil((oldest + SUBMIT_RATE_WINDOW_MS - nowMs) / 1000));
+    submitRateBuckets.set(ip, recent);
+    return { allowed: false, retryAfterSec };
+  }
+
+  recent.push(nowMs);
+  submitRateBuckets.set(ip, recent);
+  return { allowed: true };
+}
+
+export function resolveTrustedOrigin(
+  reqUrl: string,
+  env: LettersWorkerEnv | undefined
+): string {
+  const configured = env?.PUBLIC_SITE_URL?.trim();
+  if (configured) {
+    try {
+      const parsedConfig = new URL(configured);
+      if (parsedConfig.protocol === 'https:') {
+        return parsedConfig.origin;
+      }
+    } catch {
+      // Fall through to allowlisted origin resolution
+    }
+  }
+
+  try {
+    const parsedReq = new URL(reqUrl);
+    if (TRUSTED_EXACT_ORIGINS.has(parsedReq.origin)) {
+      return parsedReq.origin;
+    }
+    if (
+      parsedReq.protocol === 'http:' &&
+      (parsedReq.hostname === 'localhost' || parsedReq.hostname === '127.0.0.1')
+    ) {
+      return parsedReq.origin;
+    }
+  } catch {
+    // Fall through to canonical production origin
+  }
+
+  return 'https://gmuncitb.org';
+}
+
+async function verifyTurnstile(
+  token: string | undefined,
+  secret: string,
+  remoteIp?: string
+): Promise<boolean> {
   if (!token || !token.trim()) {
     return false;
   }
   const form = new URLSearchParams();
   form.set('secret', secret);
   form.set('response', token.trim());
+  if (remoteIp && remoteIp.trim()) {
+    form.set('remoteip', remoteIp.trim());
+  }
 
   const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
     method: 'POST',
@@ -62,6 +153,7 @@ lettersRoutes.get('/status', (c) => {
   return c.json({
     turnstileEnabled: Boolean(c.env?.TURNSTILE_SECRET_KEY?.trim()),
     googleOAuthConfigured: hasGoogleOAuthConfig(c.env),
+    firestoreServiceAccountConfigured: hasServiceAccountConfig(c.env),
     envTemplates: {
       aktif: Boolean(extractGoogleResourceId(c.env?.GOOGLE_DOC_TEMPLATE_AKTIF ?? '')),
       skpi: Boolean(extractGoogleResourceId(c.env?.GOOGLE_DOC_TEMPLATE_SKPI ?? '')),
@@ -77,18 +169,13 @@ lettersRoutes.get('/assets/:mediaId', async (c) => {
     return c.json({ error: 'Invalid media ID' }, 400);
   }
 
-  const validSig = await verifyMediaSignature(
-    mediaId,
-    c.req.query('exp'),
-    c.req.query('sig'),
-    c.env
-  );
-  if (!validSig) {
+  const unsealed = await unsealMediaAssetToken(mediaId, c.req.query('seal'), c.env);
+  if (!unsealed) {
     return c.json({ error: 'Invalid or expired asset signature' }, 403);
   }
 
   const projectId = getProjectId(c.env);
-  const doc = await firestoreGetDoc(projectId, `site_media/${mediaId}`);
+  const doc = await firestoreGetDoc(projectId, `site_media/${mediaId}`, unsealed.bearerToken);
   if (!doc) {
     return c.json({ error: 'Asset not found' }, 404);
   }
@@ -111,6 +198,19 @@ lettersRoutes.get('/assets/:mediaId', async (c) => {
 });
 
 lettersRoutes.post('/submit', async (c) => {
+  const clientIp = c.req.header('CF-Connecting-IP');
+  const rateCheck = checkSubmitRateLimit(clientIp);
+  if (!rateCheck.allowed) {
+    return c.json(
+      {
+        error:
+          'Too many letter requests from this network. Please wait 10 minutes before submitting again.'
+      },
+      429,
+      { 'Retry-After': String(rateCheck.retryAfterSec) }
+    );
+  }
+
   let payload: LetterSubmissionInput;
   try {
     payload = (await c.req.json()) as LetterSubmissionInput;
@@ -120,7 +220,7 @@ lettersRoutes.post('/submit', async (c) => {
 
   const turnstileSecret = c.env?.TURNSTILE_SECRET_KEY?.trim();
   if (turnstileSecret) {
-    const turnstileOk = await verifyTurnstile(payload.turnstileToken, turnstileSecret);
+    const turnstileOk = await verifyTurnstile(payload.turnstileToken, turnstileSecret, clientIp);
     if (!turnstileOk) {
       return c.json({ error: 'Human verification failed. Please complete the captcha check.' }, 400);
     }
@@ -138,8 +238,9 @@ lettersRoutes.post('/submit', async (c) => {
   const attachment = payload.letterType === 'izin' ? payload.attachment ?? null : null;
 
   let attachmentCount = 0;
+  let chunks: string[] = [];
   if (attachment) {
-    const chunks: string[] = [];
+    chunks = [];
     for (let i = 0; i < attachment.base64Data.length; i += CHUNK_CHAR_SIZE) {
       chunks.push(attachment.base64Data.slice(i, i + CHUNK_CHAR_SIZE));
     }
@@ -147,61 +248,76 @@ lettersRoutes.post('/submit', async (c) => {
       return c.json({ error: 'Lampiran exceeds maximum supported chunk count (6).' }, 400);
     }
     attachmentCount = chunks.length;
-
-    for (let idx = 0; idx < chunks.length; idx += 1) {
-      const chunkId = `${requestId}_${idx}`;
-      await firestorePatchDoc(
-        projectId,
-        `letter_attachments/${chunkId}`,
-        {
-          requestId,
-          chunkIndex: idx,
-          totalChunks: chunks.length,
-          mimeType: attachment.mimeType,
-          fileName: attachment.fileName.slice(0, 160),
-          base64Data: chunks[idx],
-          createdAt: now
-        },
-        { mustNotExist: true }
-      );
-    }
   }
 
-  await firestorePatchDoc(
-    projectId,
-    `letter_requests/${requestId}`,
-    {
-      letterType: payload.letterType,
-      status: 'pending',
-      requesterEmail: payload.requesterEmail.trim(),
-      nama: payload.nama.trim(),
-      nim: payload.nim.trim(),
-      fakultas: payload.letterType === 'izin' ? '' : payload.fakultas.trim(),
-      programStudi: payload.programStudi.trim(),
-      roles: payload.letterType === 'izin' ? [] : roles,
-      tujuanSurat: payload.letterType === 'izin' ? payload.tujuanSurat.trim() : '',
-      namaKompetisi: payload.letterType === 'izin' ? payload.namaKompetisi.trim() : '',
-      tanggalKompetisi: payload.letterType === 'izin' ? payload.tanggalKompetisi.trim() : '',
-      namaKegiatanIzin: payload.letterType === 'izin' ? payload.namaKegiatanIzin.trim() : '',
-      tanggalKegiatanIzin: payload.letterType === 'izin' ? payload.tanggalKegiatanIzin.trim() : '',
-      attachmentCount,
-      attachmentMimeType: attachment?.mimeType ?? '',
-      attachmentFileName: attachment ? attachment.fileName.slice(0, 160) : '',
-      letterNumber: '',
-      driveFileId: '',
-      driveWebViewLink: '',
-      rejectionReason: '',
-      createdAt: now,
-      updatedAt: now
-    },
-    { mustNotExist: true }
-  );
+  try {
+    const serviceBearer = await getServiceAccountAccessToken(c.env);
+
+    if (attachment && chunks.length > 0) {
+      for (let idx = 0; idx < chunks.length; idx += 1) {
+        const chunkId = `${requestId}_${idx}`;
+        await firestorePatchDoc(
+          projectId,
+          `letter_attachments/${chunkId}`,
+          {
+            requestId,
+            chunkIndex: idx,
+            totalChunks: chunks.length,
+            mimeType: attachment.mimeType,
+            fileName: attachment.fileName.slice(0, 160),
+            base64Data: chunks[idx],
+            createdAt: now
+          },
+          { mustNotExist: true, bearerToken: serviceBearer }
+        );
+      }
+    }
+
+    await firestorePatchDoc(
+      projectId,
+      `letter_requests/${requestId}`,
+      {
+        letterType: payload.letterType,
+        status: 'pending',
+        requesterEmail: payload.requesterEmail.trim(),
+        nama: payload.nama.trim(),
+        nim: payload.nim.trim(),
+        fakultas: payload.letterType === 'izin' ? '' : payload.fakultas.trim(),
+        programStudi: payload.programStudi.trim(),
+        roles: payload.letterType === 'izin' ? [] : roles,
+        tujuanSurat: payload.letterType === 'izin' ? payload.tujuanSurat.trim() : '',
+        namaKompetisi: payload.letterType === 'izin' ? payload.namaKompetisi.trim() : '',
+        tanggalKompetisi: payload.letterType === 'izin' ? payload.tanggalKompetisi.trim() : '',
+        namaKegiatanIzin: payload.letterType === 'izin' ? payload.namaKegiatanIzin.trim() : '',
+        tanggalKegiatanIzin: payload.letterType === 'izin' ? payload.tanggalKegiatanIzin.trim() : '',
+        attachmentCount,
+        attachmentMimeType: attachment?.mimeType ?? '',
+        attachmentFileName: attachment ? attachment.fileName.slice(0, 160) : '',
+        letterNumber: '',
+        driveFileId: '',
+        driveWebViewLink: '',
+        rejectionReason: '',
+        createdAt: now,
+        updatedAt: now
+      },
+      { mustNotExist: true, bearerToken: serviceBearer }
+    );
+  } catch (err) {
+    console.error(
+      'Letter submission persistence failed:',
+      err instanceof Error ? err.message : err
+    );
+    return c.json(
+      { error: 'Failed to record letter submission. Please try again shortly.' },
+      500
+    );
+  }
 
   let adminEmailNotified = false;
   if (hasGoogleOAuthConfig(c.env)) {
     try {
       await sendSubmissionAlertEmail(c.env, {
-        origin: new URL(c.req.url).origin,
+        origin: resolveTrustedOrigin(c.req.url, c.env),
         requestId,
         letterType: payload.letterType,
         nama: payload.nama.trim(),
@@ -320,6 +436,7 @@ lettersRoutes.post('/:id/approve', async (c) => {
     const lampiranPageCount = await countAttachmentPages(attachment);
     const lampiranLabel = formatLampiranLabel(lampiranPageCount);
     const googleAccessToken = await exchangeGoogleAccessToken(c.env);
+    const assetBearerToken = (await getServiceAccountAccessToken(c.env)) || adminAuth.token;
 
     const nowDate = new Date();
     const seq = await incrementLetterCounterAtomically(
@@ -334,7 +451,8 @@ lettersRoutes.post('/:id/approve', async (c) => {
     const { finalPdfBytes, uploadedDriveFile } = await renderAndArchiveLetterPdf({
       env: c.env,
       googleAccessToken,
-      origin: new URL(c.req.url).origin,
+      adminBearerToken: assetBearerToken,
+      origin: resolveTrustedOrigin(c.req.url, c.env),
       requestId,
       templateId,
       driveFolderId,

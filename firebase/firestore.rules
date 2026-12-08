@@ -37,6 +37,7 @@ rules_version = '2';
 //
 // Collection: site_media
 // Document ID: ^[a-z0-9_-]{3,40}$
+// Access: public read ONLY for 'cabinet_current'; signatory signatures & stamp require isGmuncAdmin()
 // Fields:
 //   - dataUrl: string (required, <= 680000 chars, data:image/(webp|jpeg|png);base64,...)
 //   - mimeType: string (required, 'image/webp' | 'image/jpeg' | 'image/png')
@@ -95,6 +96,7 @@ rules_version = '2';
 //
 // Collection: letter_requests
 // Document ID: ^[a-zA-Z0-9_-]{8,64}$
+// Access: admin-only client access (public intake writes via Cloudflare Worker GCP Service Account IAM)
 // Fields:
 //   - letterType: string (required, 'aktif' | 'skpi' | 'izin')
 //   - status: string (required, 'pending' on create; 'pending' | 'approved' | 'rejected' on update)
@@ -123,6 +125,7 @@ rules_version = '2';
 //
 // Collection: letter_attachments
 // Document ID: ^[a-zA-Z0-9_-]{8,80}$
+// Access: admin-only client access (public intake writes via Cloudflare Worker GCP Service Account IAM)
 // Fields:
 //   - requestId: string (required, 8..64 chars)
 //   - chunkIndex: int (required, 0..5)
@@ -175,6 +178,12 @@ service cloud.firestore {
       return !(field in data) || (data[field] is number);
     }
 
+    // Validate an optional external HTTPS URL (empty string or https://...)
+    function isOptionalHttpsUrl(val, maxLen) {
+      return isBoundedString(val, 0, maxLen)
+        && (val.size() == 0 || val.matches('^https://.+'));
+    }
+
     // Validate an individual MemberGatewayLink map inside site_settings.memberGatewayLinks
     function isValidGatewayLink(item) {
       return item is map
@@ -182,7 +191,7 @@ service cloud.firestore {
         && hasRequiredFields(item, ['id', 'label', 'url', 'description'])
         && isBoundedString(item.id, 0, 80)
         && isBoundedString(item.label, 0, 120)
-        && isBoundedString(item.url, 0, 1000)
+        && isOptionalHttpsUrl(item.url, 1000)
         && isBoundedString(item.description, 0, 500);
     }
 
@@ -309,16 +318,25 @@ service cloud.firestore {
         && isBoundedString(data.universityFullName, 0, 200)
         && isBoundedString(data.locationAddress, 0, 1500)
         && isBoundedString(data.locationCoordinates, 0, 200)
-        && isBoundedString(data.locationMapUrl, 0, 1000)
+        && isOptionalHttpsUrl(data.locationMapUrl, 1000)
         && isBoundedString(data.secretariatLabel, 0, 200)
         && isBoundedString(data.contactEmail, 0, 200)
         && isBoundedString(data.b2oSummary, 0, 1500)
-        && (!('instagramFeedUrl' in data) || isBoundedString(data.instagramFeedUrl, 0, 300))
+        && (
+          !('instagramFeedUrl' in data)
+          || (
+            isBoundedString(data.instagramFeedUrl, 0, 300)
+            && (
+              data.instagramFeedUrl.size() == 0
+              || data.instagramFeedUrl.matches('^https://feeds\\.behold\\.so/[a-zA-Z0-9_-]{4,64}$')
+            )
+          )
+        )
         && data.socialLinks is map
         && hasOnlyAllowedFields(data.socialLinks, ['instagram', 'linkedin'])
         && hasRequiredFields(data.socialLinks, ['instagram', 'linkedin'])
-        && isBoundedString(data.socialLinks.instagram, 0, 500)
-        && isBoundedString(data.socialLinks.linkedin, 0, 500)
+        && isOptionalHttpsUrl(data.socialLinks.instagram, 500)
+        && isOptionalHttpsUrl(data.socialLinks.linkedin, 500)
         && isValidGatewayLinksList(data.memberGatewayLinks)
         && isOptionalNumber(data, 'updatedAt');
     }
@@ -343,6 +361,11 @@ service cloud.firestore {
         && isBoundedString(data.headline, 1, 200)
         && isBoundedString(data.summary, 0, 1500)
         && isBoundedString(data.groupPhotoUrl, 1, 2048)
+        && (
+          data.groupPhotoUrl == 'firestore://site_media/cabinet_current'
+          || data.groupPhotoUrl.matches('^/[a-zA-Z0-9_-][a-zA-Z0-9_./-]*$')
+          || data.groupPhotoUrl.matches('^https://.+')
+        )
         && isValidPillarsList(data.pillars)
         && isOptionalNumber(data, 'updatedAt');
     }
@@ -660,9 +683,10 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Public inline image media slots (admin-managed, bounded base64 data URLs)
+    // Inline image media slots: only 'cabinet_current' is public; signatory signatures & stamp are admin-only
     match /site_media/{mediaId} {
-      allow read: if mediaId.matches('^[a-z0-9_-]{3,40}$');
+      allow read: if mediaId == 'cabinet_current'
+        || (mediaId.matches('^[a-z0-9_-]{3,40}$') && isGmuncAdmin());
       allow create, update: if mediaId.matches('^[a-z0-9_-]{3,40}$')
         && isGmuncAdmin()
         && isValidSiteMedia(request.resource.data);
@@ -706,10 +730,11 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Phase 4: Official letter requests (public intake creates pending only; admin reads/updates/deletes)
+    // Phase 4: Official letter requests (Worker writes via GCP Service Account IAM; client access is admin-only)
     match /letter_requests/{requestId} {
       allow read, delete: if isGmuncAdmin();
       allow create: if requestId.matches('^[a-zA-Z0-9_-]{8,64}$')
+        && isGmuncAdmin()
         && isValidPendingLetterRequest(request.resource.data);
       allow update: if requestId.matches('^[a-zA-Z0-9_-]{8,64}$')
         && isGmuncAdmin()
@@ -717,10 +742,11 @@ service cloud.firestore {
         && request.resource.data.createdAt == resource.data.createdAt;
     }
 
-    // Phase 4: Chunked letter request attachments (public intake creates once; admin reads/deletes)
+    // Phase 4: Chunked letter request attachments (Worker writes via GCP Service Account IAM; client access is admin-only)
     match /letter_attachments/{chunkId} {
       allow read, delete: if isGmuncAdmin();
       allow create: if chunkId.matches('^[a-zA-Z0-9_-]{8,80}$')
+        && isGmuncAdmin()
         && isValidLetterAttachmentChunk(request.resource.data);
       allow update: if false;
     }
