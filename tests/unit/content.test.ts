@@ -188,4 +188,13 @@ describe('contentRepo', () => {
     });
     expect(hydratedLegacy.socialLinks.instagram).toBe('https://www.instagram.com/gmunc_itb/');
   });
+
+  it('documents Bridging as the semester-long orientation required before inauguration', () => {
+    const faqs = getFaqItems();
+    const recruitmentFaq = faqs.find((f) => f.id === 'recruitment');
+    const trainingFaq = faqs.find((f) => f.id === 'training');
+    expect(recruitmentFaq?.answer).toContain('Bridging');
+    expect(recruitmentFaq?.answer).toContain('inaugurated');
+    expect(trainingFaq?.answer).toContain('Bridging');
+  });
 });

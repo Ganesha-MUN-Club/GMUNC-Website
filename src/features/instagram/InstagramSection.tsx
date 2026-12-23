@@ -35,7 +35,7 @@ const CURATED_POSTS: InstagramPost[] = [
     mediaType: 'CAROUSEL_ALBUM',
     caption:
       'Closing remarks from our delegation at Harvard WorldMUN after four days of committee debate in DISEC and ECOSOC.',
-    timestamp: '2026-03-22T10:00:00Z',
+    timestamp: '',
     artworkKey: 'gavel-dais'
   },
   {
@@ -44,8 +44,8 @@ const CURATED_POSTS: InstagramPost[] = [
     mediaUrl: '',
     mediaType: 'VIDEO',
     caption:
-      'Thursday council simulation at Ganesha Campus focusing on moderated caucus strategy and rapid policy framing.',
-    timestamp: '2026-03-14T13:30:00Z',
+      'Bi-weekly council simulation at Ganesha Campus approaching MUN conferences, focusing on moderated caucus strategy and rapid policy framing.',
+    timestamp: '',
     artworkKey: 'placard-raised'
   },
   {
@@ -55,7 +55,7 @@ const CURATED_POSTS: InstagramPost[] = [
     mediaType: 'IMAGE',
     caption:
       'Position paper and operative clause clinic with ITB delegates preparing for the upcoming national circuit.',
-    timestamp: '2026-03-04T09:15:00Z',
+    timestamp: '',
     artworkKey: 'diplomatic-resolution'
   },
   {
@@ -65,7 +65,7 @@ const CURATED_POSTS: InstagramPost[] = [
     mediaType: 'CAROUSEL_ALBUM',
     caption:
       'GMUNC ITB delegates representing France in the Security Council during Indonesia MUN committee sessions.',
-    timestamp: '2026-02-19T16:45:00Z',
+    timestamp: '',
     artworkKey: 'auditorium-semicircle'
   },
   {
@@ -74,8 +74,8 @@ const CURATED_POSTS: InstagramPost[] = [
     mediaUrl: '',
     mediaType: 'IMAGE',
     caption:
-      'The 2026/2027 cabinet introducing the midnight navy half-zip alongside our executive board orientation.',
-    timestamp: '2026-02-07T11:20:00Z',
+      'Inaugurated GMUNC ITB members wearing the midnight navy half-zip across Ganesha Campus and conference floors.',
+    timestamp: '',
     artworkKey: 'gmunc-blazer-crest'
   },
   {
@@ -84,8 +84,8 @@ const CURATED_POSTS: InstagramPost[] = [
     mediaUrl: '',
     mediaType: 'VIDEO',
     caption:
-      'First-year Sanctuary workshop welcoming new ITB members across engineering, science, art, and business.',
-    timestamp: '2026-01-25T14:00:00Z',
+      'Bridging orientation workshop welcoming prospective ITB members across engineering, science, art, and business after OHU ITB.',
+    timestamp: '',
     artworkKey: 'ganesha-arch'
   }
 ];
@@ -202,9 +202,9 @@ function MediaTypeCornerIcon({ mediaType }: { mediaType: InstagramMediaType }) {
     return (
       <span
         aria-label="Reel"
-        className="pointer-events-none absolute top-2.5 right-2.5 inline-flex h-6 w-6 items-center justify-center rounded-[5px] border border-navy/15 bg-white/90 text-navy shadow-xs"
+        className="pointer-events-none absolute top-2.5 right-2.5 inline-flex h-7 w-7 items-center justify-center rounded-[5px] border border-navy/15 bg-white/90 text-navy shadow-xs"
       >
-        <Film className="h-3.5 w-3.5" />
+        <Film className="h-4 w-4 stroke-[1.5]" />
       </span>
     );
   }
@@ -213,9 +213,9 @@ function MediaTypeCornerIcon({ mediaType }: { mediaType: InstagramMediaType }) {
     return (
       <span
         aria-label="Carousel"
-        className="pointer-events-none absolute top-2.5 right-2.5 inline-flex h-6 w-6 items-center justify-center rounded-[5px] border border-navy/15 bg-white/90 text-navy shadow-xs"
+        className="pointer-events-none absolute top-2.5 right-2.5 inline-flex h-7 w-7 items-center justify-center rounded-[5px] border border-navy/15 bg-white/90 text-navy shadow-xs"
       >
-        <Layers className="h-3.5 w-3.5" />
+        <Layers className="h-4 w-4 stroke-[1.5]" />
       </span>
     );
   }
@@ -260,10 +260,10 @@ export function InstagramSection({ feedUrl, instagramProfileUrl }: InstagramSect
   }, [feedUrl]);
 
   return (
-    <section id="instagram" className="band-morph-instagram py-14 md:py-20">
-      <div className="mx-auto max-w-[1220px] px-6">
-        <div className="mb-7 flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className="m-0 font-serif text-[32px] leading-tight font-medium tracking-[-0.015em] text-ink md:text-[38px]">
+    <section id="instagram" className="py-16 md:py-20">
+      <div className="page-container">
+        <div className="mb-8 flex flex-wrap items-baseline justify-between gap-3">
+          <h2 className="m-0 font-serif text-[32px] leading-tight font-medium text-ink md:text-[38px]">
             Dispatches from @{igHandle}
           </h2>
           <a
@@ -290,7 +290,7 @@ export function InstagramSection({ feedUrl, instagramProfileUrl }: InstagramSect
                 rel="noopener noreferrer"
                 className="group flex w-[212px] shrink-0 snap-start flex-col lg:w-auto"
               >
-                <div className="relative aspect-square w-full overflow-hidden rounded-[6px] bg-white ring-1 ring-navy/12 transition-[transform,box-shadow] duration-200 group-hover:ring-navy/35">
+                <div className="relative aspect-square w-full overflow-hidden rounded-[6px] bg-white ring-1 ring-navy/12 transition-colors duration-150 group-hover:ring-navy/35">
                   {showRemoteImage ? (
                     <img
                       src={post.mediaUrl}
@@ -305,7 +305,7 @@ export function InstagramSection({ feedUrl, instagramProfileUrl }: InstagramSect
                           [post.id]: true
                         }))
                       }
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      className="h-full w-full object-cover"
                     />
                   ) : (
                     <MunArtwork variant={post.artworkKey ?? fallbackVariant} />
@@ -313,14 +313,14 @@ export function InstagramSection({ feedUrl, instagramProfileUrl }: InstagramSect
                   <MediaTypeCornerIcon mediaType={post.mediaType} />
                 </div>
 
-                <div className="flex flex-1 flex-col justify-between pt-2.5">
+                <div className="flex flex-1 flex-col justify-between pt-3">
                   <p className="m-0 line-clamp-3 text-[12px] leading-[1.45] text-ink group-hover:text-navy">
                     {post.caption}
                   </p>
                   {dateText && (
                     <time
                       dateTime={post.timestamp}
-                      className="mt-1.5 block text-[11px] text-ink-muted tabular-nums"
+                      className="mt-2 block text-[11px] text-ink-muted tabular-nums"
                     >
                       {dateText}
                     </time>

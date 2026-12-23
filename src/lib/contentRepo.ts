@@ -21,6 +21,8 @@ import type {
   CabinetMediaAsset,
   CabinetProfile,
   FaqItem,
+  PastCabinetEntry,
+  PillarItem,
   SiteContentSnapshot,
   SiteSettings
 } from '../types/domain';
@@ -134,12 +136,55 @@ function serializeAwardPayload(award: Award, now: number) {
   };
 }
 
+export function buildPastCabinetMediaId(cabinetId: string): string {
+  const rawSlug = cabinetId
+    .toLowerCase()
+    .replace(/^cabinet[_-]+/, '')
+    .replace(/[^a-z0-9_-]+/g, '_')
+    .replace(/^[_-]+|[_-]+$/g, '')
+    .slice(0, 30);
+  const safeSlug = rawSlug.length >= 2 ? rawSlug : `past_${Date.now().toString(36).slice(-6)}`;
+  return `cabinet_${safeSlug}`;
+}
+
+export function buildPastCabinetMediaRef(cabinetId: string): string {
+  return `firestore://site_media/${buildPastCabinetMediaId(cabinetId)}`;
+}
+
+function serializePastCabinetEntry(entry: PastCabinetEntry, idx: number): PastCabinetEntry {
+  const safeId = sanitizeDocId(entry.id || entry.tenureLabel || `past-${idx + 1}`, `past-${idx + 1}`);
+  const rawPhoto = (entry.groupPhotoUrl ?? '').trim();
+  const storedPhotoUrl = rawPhoto.startsWith('data:')
+    ? buildPastCabinetMediaRef(safeId)
+    : rawPhoto.slice(0, 2048);
+
+  const serializedPillars: PillarItem[] | undefined = Array.isArray(entry.pillars)
+    ? entry.pillars
+        .filter((p) => p.title.trim() || p.description.trim())
+        .slice(0, 6)
+        .map((pillar, pIdx) => ({
+          number: (pillar.number || String(pIdx + 1).padStart(2, '0')).trim().slice(0, 10),
+          title: pillar.title.trim().slice(0, 80),
+          description: pillar.description.trim().slice(0, 400)
+        }))
+    : undefined;
+
+  return {
+    id: safeId,
+    tenureLabel: entry.tenureLabel.trim().slice(0, 100) || `Past Administration ${idx + 1}`,
+    headline: entry.headline.trim().slice(0, 200) || 'Previous GMUNC ITB Cabinet',
+    summary: entry.summary.trim().slice(0, 1500),
+    groupPhotoUrl: storedPhotoUrl,
+    ...(serializedPillars && serializedPillars.length > 0 ? { pillars: serializedPillars } : {})
+  };
+}
+
 function serializeAdministrationPayload(profile: CabinetProfile, now: number) {
   const storedPhotoUrl = profile.groupPhotoUrl.startsWith('data:')
     ? CABINET_MEDIA_REF
     : profile.groupPhotoUrl.trim().slice(0, 2048) || DEFAULT_ADMINISTRATION.groupPhotoUrl;
 
-  return {
+  const basePayload: Record<string, unknown> = {
     tenureLabel: profile.tenureLabel.trim().slice(0, 100),
     headline: profile.headline.trim().slice(0, 200),
     summary: profile.summary.trim().slice(0, 1500),
@@ -151,6 +196,14 @@ function serializeAdministrationPayload(profile: CabinetProfile, now: number) {
     })),
     updatedAt: now
   };
+
+  if (Array.isArray(profile.pastCabinets)) {
+    basePayload.pastCabinets = profile.pastCabinets
+      .slice(0, 10)
+      .map((item, idx) => serializePastCabinetEntry(item, idx));
+  }
+
+  return basePayload;
 }
 
 function sanitizeBeholdFeedUrl(raw: unknown): string {
@@ -289,6 +342,63 @@ export async function fetchSiteContentFromFirestore(): Promise<SiteContentSnapsh
           : DEFAULT_ADMINISTRATION.groupPhotoUrl;
     }
 
+    const rawPastCabinets = Array.isArray(data.pastCabinets)
+      ? data.pastCabinets
+      : (DEFAULT_ADMINISTRATION.pastCabinets ?? []);
+
+    const resolvedPastCabinets = await Promise.all(
+      rawPastCabinets.slice(0, 10).map(async (item, idx): Promise<PastCabinetEntry> => {
+        const rawUrl = typeof item.groupPhotoUrl === 'string' ? item.groupPhotoUrl.trim() : '';
+        let resolvedUrl = '';
+        const mediaMatch = /^firestore:\/\/site_media\/(cabinet_[a-z0-9_-]{2,32})$/.exec(rawUrl);
+        if (mediaMatch) {
+          try {
+            const pastSnap = await getDoc(doc(db, 'site_media', mediaMatch[1]));
+            const pastMedia = pastSnap.exists()
+              ? (pastSnap.data() as Partial<CabinetMediaAsset>)
+              : null;
+            resolvedUrl =
+              pastMedia?.dataUrl && typeof pastMedia.dataUrl === 'string'
+                ? pastMedia.dataUrl
+                : '';
+          } catch {
+            resolvedUrl = '';
+          }
+        } else if (rawUrl) {
+          resolvedUrl = sanitizeAdministrationPhotoUrl(rawUrl);
+        }
+
+        const rawPillars = Array.isArray(item.pillars)
+          ? item.pillars
+              .slice(0, 6)
+              .map((p, pIdx) => ({
+                number:
+                  typeof p.number === 'string' && p.number.trim()
+                    ? p.number.trim()
+                    : String(pIdx + 1).padStart(2, '0'),
+                title: typeof p.title === 'string' ? p.title.trim() : '',
+                description: typeof p.description === 'string' ? p.description.trim() : ''
+              }))
+              .filter((p) => p.title || p.description)
+          : undefined;
+
+        return {
+          id: typeof item.id === 'string' && item.id.trim() ? item.id.trim() : `past-${idx + 1}`,
+          tenureLabel:
+            typeof item.tenureLabel === 'string' && item.tenureLabel.trim()
+              ? item.tenureLabel.trim()
+              : `Past Administration ${idx + 1}`,
+          headline:
+            typeof item.headline === 'string' && item.headline.trim()
+              ? item.headline.trim()
+              : 'Previous GMUNC ITB Cabinet',
+          summary: typeof item.summary === 'string' ? item.summary.trim() : '',
+          groupPhotoUrl: resolvedUrl,
+          ...(rawPillars && rawPillars.length > 0 ? { pillars: rawPillars } : {})
+        };
+      })
+    );
+
     administration = {
       ...DEFAULT_ADMINISTRATION,
       ...data,
@@ -296,7 +406,8 @@ export async function fetchSiteContentFromFirestore(): Promise<SiteContentSnapsh
       pillars:
         Array.isArray(data.pillars) && data.pillars.length > 0
           ? data.pillars
-          : DEFAULT_ADMINISTRATION.pillars
+          : DEFAULT_ADMINISTRATION.pillars,
+      pastCabinets: resolvedPastCabinets
     };
   }
 
@@ -391,6 +502,49 @@ export async function saveCabinetPhotoToFirestore(
   return {
     ...currentProfile,
     groupPhotoUrl: media.dataUrl
+  };
+}
+
+export async function savePastCabinetPhotoToFirestore(
+  cabinetId: string,
+  media: CabinetMediaAsset,
+  currentProfile: CabinetProfile
+): Promise<CabinetProfile> {
+  const db = getFirebaseDb();
+  if (!db) throw new Error('Firebase is not configured in this environment.');
+  const now = Date.now();
+  const mediaId = buildPastCabinetMediaId(cabinetId);
+  const mediaRef = `firestore://site_media/${mediaId}`;
+  const batch = writeBatch(db);
+
+  batch.set(doc(db, 'site_media', mediaId), {
+    dataUrl: media.dataUrl,
+    mimeType: media.mimeType,
+    width: Math.trunc(media.width),
+    height: Math.trunc(media.height),
+    byteSize: Math.trunc(media.byteSize),
+    updatedAt: now
+  });
+
+  const nextPastCabinetsForStore = (currentProfile.pastCabinets ?? []).map((item) =>
+    item.id === cabinetId ? { ...item, groupPhotoUrl: mediaRef } : item
+  );
+  const nextProfileForStore: CabinetProfile = {
+    ...currentProfile,
+    pastCabinets: nextPastCabinetsForStore
+  };
+
+  batch.set(
+    doc(db, 'administration', 'current'),
+    serializeAdministrationPayload(nextProfileForStore, now)
+  );
+  await batch.commit();
+
+  return {
+    ...currentProfile,
+    pastCabinets: (currentProfile.pastCabinets ?? []).map((item) =>
+      item.id === cabinetId ? { ...item, groupPhotoUrl: media.dataUrl } : item
+    )
   };
 }
 

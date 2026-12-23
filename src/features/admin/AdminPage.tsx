@@ -33,6 +33,7 @@ export function AdminPage() {
     syncError,
     updateAdministration,
     uploadCabinetPhoto,
+    uploadPastCabinetPhoto,
     restoreDefaultCabinetPhoto,
     upsertAward,
     removeAward,
@@ -95,7 +96,7 @@ export function AdminPage() {
 
   if (authLoading) {
     return (
-      <section className="flex min-h-[70vh] items-center justify-center bg-gradient-to-b from-white via-[#f4f6f9] to-[#e6ebf2] px-6 py-14">
+      <section className="flex min-h-[70vh] items-center justify-center px-5 py-14">
         <div className="rounded-[8px] border border-border bg-white px-8 py-6 text-sm text-ink-muted">
           Checking Google Workspace admin session...
         </div>
@@ -105,7 +106,7 @@ export function AdminPage() {
 
   if (!configured) {
     return (
-      <section className="flex min-h-[70vh] items-center justify-center bg-gradient-to-b from-white via-[#f4f6f9] to-[#e6ebf2] px-6 py-14">
+      <section className="flex min-h-[70vh] items-center justify-center px-5 py-14">
         <div className="w-full max-w-[540px] rounded-[8px] border border-border bg-white p-8 shadow-sm">
           <h1 className="m-0 font-serif text-3xl font-medium text-ink">
             GMUNC ITB Admin Console
@@ -137,7 +138,7 @@ export function AdminPage() {
 
   if (!isAdmin || !user) {
     return (
-      <section className="flex min-h-[70vh] items-center justify-center bg-gradient-to-b from-white via-[#f4f6f9] to-[#e6ebf2] px-6 py-14">
+      <section className="flex min-h-[70vh] items-center justify-center px-5 py-14">
         <div className="w-full max-w-[480px] rounded-[8px] border border-border bg-white p-8 shadow-sm">
           <div className="flex items-center gap-2 text-xs font-semibold text-navy">
             <ShieldCheck className="h-4 w-4" />
@@ -175,8 +176,8 @@ export function AdminPage() {
   }
 
   return (
-    <section className="bg-gradient-to-b from-white via-[#f4f6f9] to-[#e6ebf2] py-10 md:py-12">
-      <div className="mx-auto max-w-[1220px] px-6">
+    <section className="py-10 md:py-12">
+      <div className="page-container">
         {/* Top Console Header */}
         <div className="mb-6 flex flex-col justify-between gap-4 border-b border-navy/12 pb-6 md:flex-row md:items-center">
           <div>
@@ -314,6 +315,7 @@ export function AdminPage() {
               profile={administration}
               onSaveProfile={updateAdministration}
               onUploadPhoto={uploadCabinetPhoto}
+              onUploadPastCabinetPhoto={uploadPastCabinetPhoto}
               onRestoreDefaultPhoto={restoreDefaultCabinetPhoto}
               onNotify={notify}
             />

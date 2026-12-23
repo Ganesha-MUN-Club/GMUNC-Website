@@ -184,14 +184,14 @@ export function LettersPage() {
   }
 
   return (
-    <section className="bg-gradient-to-b from-white via-[#f4f6f9] to-[#e6ebf2] py-12 md:py-16">
-      <div className="mx-auto max-w-[1140px] px-4 sm:px-6">
+    <section className="py-12 md:py-16">
+      <div className="page-container">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="m-0 font-serif text-[38px] leading-[1.06] font-medium tracking-[-0.015em] text-ink md:text-[50px]">
+          <h1 className="m-0 font-serif text-[38px] leading-[1.06] font-medium text-ink md:text-[50px] md:tracking-[-0.015em]">
             Official Letter Requests
           </h1>
-          <p className="mt-2.5 mb-0 max-w-[66ch] text-sm leading-relaxed text-ink-muted">
+          <p className="mt-3 mb-0 max-w-[66ch] text-sm leading-relaxed text-ink-muted">
             Select your letter type, fill in your exact details, and inspect the live document
             draft beside your form before submitting.
           </p>
@@ -232,7 +232,7 @@ export function LettersPage() {
               );
             })}
           </div>
-          <p className="mt-2.5 mb-0 text-xs text-ink-muted">
+          <p className="mt-3 mb-0 text-xs text-ink-muted">
             Need a different type of letter? Please contact the current Secretary General or
             Secretaries directly.
           </p>
@@ -293,7 +293,7 @@ export function LettersPage() {
                     value={requesterEmail}
                     onChange={(e) => setRequesterEmail(e.target.value)}
                     placeholder="name@gmail.com"
-                    className="w-full rounded-[6px] border border-border bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-zinc-400 focus:border-navy focus:outline-none"
+                    className="min-h-[40px] w-full rounded-[6px] border border-border bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-muted/60 focus:border-navy focus:outline-none"
                   />
                 </div>
 
@@ -308,7 +308,7 @@ export function LettersPage() {
                     value={nama}
                     onChange={(e) => setNama(e.target.value)}
                     placeholder="e.g. Budi Santoso"
-                    className="w-full rounded-[6px] border border-border bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-zinc-400 focus:border-navy focus:outline-none"
+                    className="min-h-[40px] w-full rounded-[6px] border border-border bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-muted/60 focus:border-navy focus:outline-none"
                   />
                 </div>
 
@@ -323,7 +323,7 @@ export function LettersPage() {
                     value={nim}
                     onChange={(e) => setNim(e.target.value)}
                     placeholder="e.g. 15025131"
-                    className="w-full rounded-[6px] border border-border bg-white px-3.5 py-2.5 text-sm text-ink tabular-nums placeholder:text-zinc-400 focus:border-navy focus:outline-none"
+                    className="min-h-[40px] w-full rounded-[6px] border border-border bg-white px-3 py-2 text-sm text-ink tabular-nums placeholder:text-ink-muted/60 focus:border-navy focus:outline-none"
                   />
                 </div>
 
@@ -342,7 +342,7 @@ export function LettersPage() {
                       value={fakultas}
                       onChange={(e) => setFakultas(e.target.value)}
                       placeholder="e.g. STEI-K / FTSL / SBM"
-                      className="w-full rounded-[6px] border border-border bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-zinc-400 focus:border-navy focus:outline-none"
+                      className="min-h-[40px] w-full rounded-[6px] border border-border bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-muted/60 focus:border-navy focus:outline-none"
                     />
                   </div>
                 )}
@@ -358,16 +358,16 @@ export function LettersPage() {
                     value={programStudi}
                     onChange={(e) => setProgramStudi(e.target.value)}
                     placeholder="e.g. Teknik Sipil / Teknik Informatika"
-                    className="w-full rounded-[6px] border border-border bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-zinc-400 focus:border-navy focus:outline-none"
+                    className="min-h-[40px] w-full rounded-[6px] border border-border bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-muted/60 focus:border-navy focus:outline-none"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="req-needed-by"
-                    className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-ink"
+                    className="mb-1 flex items-center gap-2 text-xs font-semibold text-ink"
                   >
-                    <CalendarClock className="h-3.5 w-3.5 text-navy" aria-hidden="true" />
+                    <CalendarClock className="h-4 w-4 stroke-[1.5] text-navy" aria-hidden="true" />
                     Needed By Date (Optional)
                   </label>
                   <input
@@ -375,7 +375,7 @@ export function LettersPage() {
                     type="date"
                     value={neededByDate}
                     onChange={(e) => setNeededByDate(e.target.value)}
-                    className="w-full rounded-[6px] border border-border bg-white px-3.5 py-2.5 text-sm text-ink tabular-nums focus:border-navy focus:outline-none sm:max-w-[260px]"
+                    className="min-h-[40px] w-full rounded-[6px] border border-border bg-white px-3 py-2 text-sm text-ink tabular-nums focus:border-navy focus:outline-none sm:max-w-[260px]"
                   />
                   <p className="mt-1 mb-0 text-[11px] text-ink-muted">
                     Included only in the notification email to GMUNC Secretariat &mdash; not
@@ -401,9 +401,9 @@ export function LettersPage() {
                   <button
                     type="button"
                     onClick={handleAddRole}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-[6px] border border-navy/35 bg-white px-3 py-1.5 text-xs font-semibold text-navy hover:border-navy"
+                    className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-navy/35 bg-white px-3 text-xs font-semibold text-navy hover:border-navy"
                   >
-                    <Plus className="h-3.5 w-3.5" />
+                    <Plus className="h-4 w-4 stroke-[1.5]" />
                     Add Role
                   </button>
                 </div>
@@ -420,15 +420,15 @@ export function LettersPage() {
                         onChange={(e) => handleRoleChange(idx, e.target.value)}
                         onBlur={(e) => handleRoleChange(idx, cleanRoleLine(e.target.value))}
                         placeholder="e.g. Staf External Relations GMUNC ITB (2025/2026)"
-                        className="w-full rounded-[6px] border border-border bg-white px-3 py-2 text-sm text-ink placeholder:text-zinc-400 focus:border-navy focus:outline-none"
+                        className="min-h-[40px] w-full rounded-[6px] border border-border bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-muted/60 focus:border-navy focus:outline-none"
                       />
                       <button
                         type="button"
                         aria-label={`Remove role ${idx + 1}`}
                         onClick={() => handleRemoveRole(idx)}
-                        className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[6px] border border-border bg-white text-ink-muted hover:border-red-300 hover:text-red-700"
+                        className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[6px] border border-border bg-white text-ink-muted hover:border-red-300 hover:text-red-700"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4 stroke-[1.5]" />
                       </button>
                     </div>
                   ))}
@@ -458,7 +458,7 @@ export function LettersPage() {
                       value={tujuanSurat}
                       onChange={(e) => setTujuanSurat(e.target.value)}
                       placeholder="e.g. Panitia Kaderisasi Pasif Awal HMS ITB"
-                      className="w-full rounded-[6px] border border-border bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-zinc-400 focus:border-navy focus:outline-none"
+                      className="min-h-[40px] w-full rounded-[6px] border border-border bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-muted/60 focus:border-navy focus:outline-none"
                     />
                   </div>
 
@@ -476,7 +476,7 @@ export function LettersPage() {
                       value={namaKompetisi}
                       onChange={(e) => setNamaKompetisi(e.target.value)}
                       placeholder="e.g. Jakarta Model United Nations (JMUN 2026)"
-                      className="w-full rounded-[6px] border border-border bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-zinc-400 focus:border-navy focus:outline-none"
+                      className="min-h-[40px] w-full rounded-[6px] border border-border bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-muted/60 focus:border-navy focus:outline-none"
                     />
                   </div>
 
@@ -494,7 +494,7 @@ export function LettersPage() {
                       value={tanggalKompetisi}
                       onChange={(e) => setTanggalKompetisi(e.target.value)}
                       placeholder="e.g. 21 Agustus 2026 - 23 Agustus 2026"
-                      className="w-full rounded-[6px] border border-border bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-zinc-400 focus:border-navy focus:outline-none"
+                      className="min-h-[40px] w-full rounded-[6px] border border-border bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-muted/60 focus:border-navy focus:outline-none"
                     />
                   </div>
 
@@ -512,7 +512,7 @@ export function LettersPage() {
                       value={namaKegiatanIzin}
                       onChange={(e) => setNamaKegiatanIzin(e.target.value)}
                       placeholder="e.g. day 2 kaderisasi pasif awal HMS ITB"
-                      className="w-full rounded-[6px] border border-border bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-zinc-400 focus:border-navy focus:outline-none"
+                      className="min-h-[40px] w-full rounded-[6px] border border-border bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-muted/60 focus:border-navy focus:outline-none"
                     />
                   </div>
 
@@ -530,7 +530,7 @@ export function LettersPage() {
                       value={tanggalKegiatanIzin}
                       onChange={(e) => setTanggalKegiatanIzin(e.target.value)}
                       placeholder="e.g. 23 Agustus 2026"
-                      className="w-full rounded-[6px] border border-border bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-zinc-400 focus:border-navy focus:outline-none"
+                      className="min-h-[40px] w-full rounded-[6px] border border-border bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-muted/60 focus:border-navy focus:outline-none"
                     />
                   </div>
 
@@ -538,9 +538,9 @@ export function LettersPage() {
                     <span className="mb-1 block text-xs font-semibold text-ink">
                       Supporting Attachment / Rundown (Optional — PDF, PNG, JPG, max 2.4 MB)
                     </span>
-                    <div className="flex flex-wrap items-center gap-3 rounded-[8px] border border-dashed border-navy/25 bg-white/80 p-3.5">
-                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[6px] bg-navy px-3.5 py-2 text-xs font-semibold text-white hover:bg-navy-hover">
-                        <Paperclip className="h-3.5 w-3.5" />
+                    <div className="flex flex-wrap items-center gap-3 rounded-[8px] border border-dashed border-navy/25 bg-white/80 p-4">
+                      <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 rounded-[6px] bg-navy px-4 py-2 text-xs font-semibold text-white hover:bg-navy-hover">
+                        <Paperclip className="h-4 w-4 stroke-[1.5]" />
                         {preparingFile
                           ? 'Preparing...'
                           : attachment
@@ -590,9 +590,9 @@ export function LettersPage() {
               <button
                 type="submit"
                 disabled={submitting || preparingFile}
-                className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-[6px] bg-navy px-6 text-sm font-semibold text-white transition-colors hover:bg-navy-hover disabled:opacity-50"
+                className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[6px] bg-navy px-6 text-sm font-semibold text-white transition-colors hover:bg-navy-hover disabled:opacity-50"
               >
-                <Send className="h-4 w-4" />
+                <Send className="h-4 w-4 stroke-[1.5]" />
                 Submit Letter Request
               </button>
             </div>

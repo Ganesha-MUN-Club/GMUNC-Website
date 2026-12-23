@@ -119,7 +119,7 @@ export function LetterReviewPage() {
 
   if (authLoading) {
     return (
-      <section className="flex min-h-[70vh] items-center justify-center bg-gradient-to-b from-white via-[#f4f6f9] to-[#e6ebf2] px-6 py-14">
+      <section className="flex min-h-[70vh] items-center justify-center px-5 py-14">
         <div className="rounded-[8px] border border-border bg-white px-8 py-6 text-sm text-ink-muted">
           Checking admin session...
         </div>
@@ -129,7 +129,7 @@ export function LetterReviewPage() {
 
   if (!configured || !isAdmin || !user) {
     return (
-      <section className="flex min-h-[70vh] items-center justify-center bg-gradient-to-b from-white via-[#f4f6f9] to-[#e6ebf2] px-6 py-14">
+      <section className="flex min-h-[70vh] items-center justify-center px-5 py-14">
         <div className="w-full max-w-[480px] rounded-[8px] border border-border bg-white p-8 shadow-sm">
           <h1 className="m-0 font-serif text-3xl font-medium text-ink">
             Review Letter Request
@@ -164,8 +164,9 @@ export function LetterReviewPage() {
         : 'bg-amber-600';
 
   return (
-    <section className="bg-gradient-to-b from-white via-[#f4f6f9] to-[#e6ebf2] py-12">
-      <div className="mx-auto max-w-[780px] px-6">
+    <section className="py-12">
+      <div className="page-container">
+        <div className="mx-auto max-w-[920px]">
         <div className="mb-4 flex items-center justify-between gap-4">
           <Link to="/admin?tab=letters" className="text-xs font-semibold text-navy underline">
             &larr; Open Full Letters Queue in Admin
@@ -385,6 +386,7 @@ export function LetterReviewPage() {
               )}
             </div>
           )}
+        </div>
         </div>
       </div>
     </section>

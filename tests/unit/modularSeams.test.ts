@@ -1,10 +1,10 @@
 import { createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
 import { FeatureErrorBoundary } from '../../src/components/ui/FeatureErrorBoundary';
-import { CHAMBER_NAME } from '../../src/features/hero/diorama/chamberConfig';
-import type { DioramaEngine, DioramaFigureSpec } from '../../src/features/hero/diorama/diorama.cjs';
-import { registerGmuncChamber } from '../../src/features/hero/diorama/gmuncChamberPov';
+import { CouncilChamberHero } from '../../src/features/hero/CouncilChamberHero';
+import { tickCouncilWorld, type SimulatableWorld } from '../../src/features/hero/scene/simulation';
 
 describe('Modular isolation seams', () => {
   it('renders children normally through FeatureErrorBoundary and renders safe fallback on error state', () => {
@@ -41,39 +41,46 @@ describe('Modular isolation seams', () => {
     expect(customFallbackMarkup).not.toContain('temporarily unavailable');
   });
 
-  it('replaces previously registered chamber figure on HMR instead of keeping stale cache', () => {
-    const figures: Array<DioramaFigureSpec<unknown>> = [
-      {
-        name: CHAMBER_NAME,
-        size: 'hero',
-        title: 'Stale Figure',
-        means: 'Stale figure',
-        build: () => ({}),
-        tick: () => undefined
-      }
-    ];
-    let buildVersion = 0;
+  it('renders CouncilChamberHero safely in SSR without requiring WebGL and ticks autonomous debate simulation', () => {
+    const heroMarkup = renderToStaticMarkup(
+      createElement(CouncilChamberHero, {
+        title: 'Ganesha Model United Nations Club',
+        subtitle: 'ITB'
+      })
+    );
+    expect(heroMarkup).toContain('Ganesha Model United Nations Club');
+    expect(heroMarkup).toContain('ITB');
+    expect(heroMarkup).toContain('heroDioramaStage');
 
-    const mockEngine = {
-      figures,
-      figure<TParts>(spec: DioramaFigureSpec<TParts>) {
-        buildVersion += 1;
-        const registered = { ...spec, version: buildVersion } as DioramaFigureSpec<TParts> & {
-          version: number;
-        };
-        figures.push(registered as DioramaFigureSpec<unknown>);
-        return registered;
-      }
-    } as unknown as DioramaEngine;
+    const makeMockRig = () => ({
+      root: new THREE.Group(),
+      body: new THREE.Group(),
+      chest: new THREE.Group(),
+      head: new THREE.Group(),
+      leftArm: new THREE.Group(),
+      rightArm: new THREE.Group(),
+      leftForearm: new THREE.Group(),
+      rightForearm: new THREE.Group(),
+      leftLeg: new THREE.Group(),
+      rightLeg: new THREE.Group(),
+      leftShin: new THREE.Group(),
+      rightShin: new THREE.Group(),
+      placardMesh: new THREE.Group(),
+      countryCode: 'IDN'
+    });
 
-    const first = registerGmuncChamber(mockEngine) as unknown as { name: string; version: number };
-    expect(figures).toHaveLength(1);
-    expect(first.name).toBe(CHAMBER_NAME);
-    expect(first.version).toBe(1);
+    const micLedMat = new THREE.MeshStandardMaterial();
+    const mockWorld: SimulatableWorld = {
+      delegates: [
+        { person: makeMockRig(), desk: { micLedMat }, x: -2, z: 0, row: 0, seed: 1 },
+        { person: makeMockRig(), desk: { micLedMat: new THREE.MeshStandardMaterial() }, x: 2, z: 0, row: 0, seed: 6 }
+      ],
+      chairs: [makeMockRig(), makeMockRig(), makeMockRig()],
+      flags: [new THREE.Group()]
+    };
 
-    const second = registerGmuncChamber(mockEngine) as unknown as { name: string; version: number };
-    expect(figures).toHaveLength(1);
-    expect(second).not.toBe(first);
-    expect(second.version).toBe(2);
+    tickCouncilWorld(mockWorld, 2.8);
+    expect(mockWorld.flags[0].rotation.y).not.toBe(0);
+    expect(mockWorld.delegates[0].person.rightArm.rotation.x).not.toBe(0);
   });
 });

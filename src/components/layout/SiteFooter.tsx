@@ -9,8 +9,8 @@ export function SiteFooter() {
   const igHandle = extractInstagramHandle(settings.socialLinks.instagram);
 
   return (
-    <footer className="band-morph-footer pt-14 pb-10 text-ink">
-      <div className="mx-auto max-w-[1220px] px-6">
+    <footer className="band-morph-footer pt-16 pb-12 text-ink">
+      <div className="page-container">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <div className="mb-3 flex items-center gap-3">
@@ -25,9 +25,8 @@ export function SiteFooter() {
                 Ganesha Model United Nations Club ITB
               </strong>
             </div>
-            <p className="m-0 max-w-[34ch] text-[13px] leading-relaxed text-ink-muted">
-              Sanctuary, Substance, and Agility. Official institutional hub for the 2026/2027 ITB
-              administration.
+            <p className="m-0 max-w-[36ch] text-[13px] leading-relaxed text-ink-muted">
+              Est. 2011. Student-run Model United Nations &amp; diplomacy society (UKM) at ITB.
             </p>
           </div>
 
@@ -48,6 +47,14 @@ export function SiteFooter() {
               onFocus={() => prefetchRoute('/awards')}
             >
               Awards
+            </Link>
+            <Link
+              className="block py-1 text-sm text-ink-muted transition-colors hover:text-navy hover:underline"
+              to="/about#faq"
+              onMouseEnter={() => prefetchRoute('/about')}
+              onFocus={() => prefetchRoute('/about')}
+            >
+              FAQ
             </Link>
             <Link
               className="block py-1 text-sm text-ink-muted transition-colors hover:text-navy hover:underline"
@@ -101,8 +108,11 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col justify-between gap-2 border-t border-navy/10 pt-6 text-xs text-ink-muted tabular-nums sm:flex-row sm:items-center">
-          <span>Ganesha Model United Nations Club ITB</span>
+        <div className="mt-12 flex flex-col justify-between gap-2 border-t border-navy/10 pt-6 text-xs text-ink-muted tabular-nums sm:flex-row sm:items-center">
+          <span>
+            Ganesha Model United Nations Club ITB &middot; Student-run UKM under KM ITB, operated
+            independently of university administration.
+          </span>
           <span>gmuncitb.org &middot; Ganesha Campus, Bandung</span>
         </div>
       </div>

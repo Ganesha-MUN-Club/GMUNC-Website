@@ -1,92 +1,88 @@
-import { useEffect, useRef, useState } from 'react';
-import { CHAMBER_THEME } from './diorama/chamberConfig';
-import type { DioramaMountInstance } from './diorama/diorama.cjs';
+import { useEffect, useRef } from 'react';
+import type { HeroLayoutVariant } from './scene/heroWorld';
+import type { HeroDioramaHandle } from './scene/mountHeroDiorama';
 
 interface CouncilChamberHeroProps {
   title: string;
   subtitle: string;
+  /** Default: 'axis-boulevard' (Option B). Backup: 'heritage-ring' (Option A). */
+  layout?: HeroLayoutVariant;
 }
 
 /**
- * Isolated Hero module seam: lazily loads and mounts the Chair's-POV council diorama
- * backdrop so non-home routes never download or execute diorama code.
+ * Isolated Hero module seam: lazily loads and mounts the autonomous 3D WebGL
+ * ITB Labtek Kembar × MUN Council diorama so non-home routes never download Three.js.
  */
-export function CouncilChamberHero({ title, subtitle }: CouncilChamberHeroProps) {
+export function CouncilChamberHero({
+  title,
+  subtitle,
+  layout = 'axis-boulevard'
+}: CouncilChamberHeroProps) {
   const stageRef = useRef<HTMLDivElement>(null);
-  const [inspecting, setInspecting] = useState(false);
 
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
 
     let cancelled = false;
-    let instance: DioramaMountInstance | null = null;
+    let handle: HeroDioramaHandle | null = null;
 
-    void Promise.all([
-      import('./diorama/diorama.cjs'),
-      import('./diorama/gmuncChamberPov')
-    ])
-      .then(([dioramaMod, chamberMod]) => {
+    void import('./scene/mountHeroDiorama')
+      .then(({ mountHeroDiorama }) => {
         if (cancelled || !stageRef.current) return;
-        const Diorama = dioramaMod.default;
-        const figure = chamberMod.registerGmuncChamber(Diorama);
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        instance = Diorama.mount(figure, {
-          el: stageRef.current,
-          theme: { ...CHAMBER_THEME },
-          reduced
-        });
+        handle = mountHeroDiorama(stageRef.current, layout);
       })
       .catch((err) => {
-        console.error('Failed to mount GMUNC Council Chamber diorama:', err);
+        console.error('Failed to mount GMUNC 3D Hero diorama:', err);
       });
 
     return () => {
       cancelled = true;
-      instance?.destroy();
+      handle?.destroy();
     };
-  }, []);
+  }, [layout]);
 
   return (
     <section
       id="top"
-      aria-label="GMUNC Council Chamber Hero"
-      onMouseMove={() => {
-        if (!inspecting) setInspecting(true);
-      }}
-      onMouseLeave={() => setInspecting(false)}
-      className="relative flex h-[430px] w-full items-center justify-center overflow-hidden bg-[#edf1f7] md:h-[clamp(460px,63vh,560px)]"
+      aria-label="GMUNC ITB Council Chamber Hero"
+      className="relative h-[500px] w-full overflow-hidden bg-[#f8f7f3] sm:h-[580px] md:h-[clamp(560px,74vh,720px)]"
     >
-      <div className="relative z-[2] mx-auto w-full max-w-[1220px] pt-[56px] md:translate-y-4 md:pt-0">
-        <div ref={stageRef} id="heroDioramaStage" className="aspect-[3/2] w-full" />
-      </div>
+      {/* Full-bleed edge-to-edge autonomous 3D WebGL diorama canvas */}
+      <div ref={stageRef} id="heroDioramaStage" className="h-full w-full" />
 
-      {/* Floating Editorial Title — de-carded over soft radial scrim, fades when inspecting delegates */}
-      <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center px-5 md:top-4">
-        <div
-          id="heroTitleCard"
-          className={`relative max-w-[820px] px-10 py-3.5 text-center transition-[transform,opacity] duration-300 ${
-            inspecting ? '-translate-y-1.5 opacity-15' : 'opacity-100'
-          }`}
-        >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_74%_68%_at_50%_48%,rgba(255,255,255,0.9)_0%,rgba(237,241,247,0.62)_48%,rgba(237,241,247,0)_78%)]"
-          />
-          <h1 className="m-0 font-serif text-[clamp(28px,3.6vw,48px)] leading-[1.04] font-medium tracking-[-0.02em] text-ink">
+      {/* Seamless edge-dissolve gradients into ivory navbar above, page canvas below, and far flanks */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-[4] h-24 bg-gradient-to-b from-[#f8f7f3] via-[#f8f7f3]/70 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-28 bg-gradient-to-t from-[#f8f7f3] via-[#f8f7f3]/75 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 z-[4] w-12 bg-gradient-to-r from-[#f8f7f3] to-transparent sm:w-20"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 right-0 z-[4] w-12 bg-gradient-to-l from-[#f8f7f3] to-transparent sm:w-20"
+      />
+
+      {/* Floating Editorial Title sitting in the clear sky zone above Labtek Kembar */}
+      <div className="pointer-events-none absolute inset-x-0 top-5 z-10 flex justify-center px-4 sm:top-7">
+        <div id="heroTitleCard" className="max-w-[820px] text-center">
+          <h1 className="m-0 font-serif text-[clamp(26px,4.4vw,48px)] leading-[1.06] font-medium tracking-[-0.02em] text-ink">
             {title}
           </h1>
-          <p className="mt-1.5 pl-[0.26em] text-[clamp(11px,1.05vw,14px)] font-semibold tracking-[0.26em] text-navy uppercase">
+          <p className="mt-2 mb-0 text-xs font-semibold tracking-[0.08em] text-navy sm:text-[13px]">
             {subtitle}
+          </p>
+          <p className="mt-1 mb-0 text-xs font-medium text-ink-muted tabular-nums">
+            Est. 2011
           </p>
         </div>
       </div>
-
-      {/* Seamless vertical color morph into Administration white */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-24 bg-gradient-to-b from-transparent via-[#f6f8fb]/80 to-white"
-      />
     </section>
   );
 }

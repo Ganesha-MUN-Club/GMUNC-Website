@@ -6,7 +6,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   locationName: 'Ganesha Campus',
   universityFullName: 'Institut Teknologi Bandung',
   locationAddress:
-    'Jl. Ganesa No. 10, Lebak Siliwangi, Coblong, Bandung 40132, Jawa Barat. Weekly council training and institutional partnerships open to all faculties.',
+    'Jl. Ganesa No. 10, Lebak Siliwangi, Coblong, Bandung 40132, Jawa Barat. Bi-weekly council training approaching MUN conferences and institutional partnerships open to all faculties.',
   locationCoordinates: '-6.8915°, 107.6107°',
   locationMapUrl: 'https://maps.google.com/?q=Institut+Teknologi+Bandung+Ganesha',
   secretariatLabel: 'Student Center, Ganesha Campus',
@@ -41,17 +41,17 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
 };
 
 export const DEFAULT_ADMINISTRATION: CabinetProfile = {
-  tenureLabel: '2026 / 2027 ADMINISTRATION',
-  headline: 'Built for Continuity Across Every Tenure',
+  tenureLabel: '2026 / 2027 Administration',
+  headline: 'Principled Diplomacy Across Every Faculty',
   summary:
-    'Our monochrome and midnight-navy identity stays evergreen while each ITB cabinet brings its portrait, executive leadership, and delegation milestones.',
+    'Led by ITB undergraduates from across faculties, the 2026/2027 cabinet runs bi-weekly council training approaching MUN conferences, delegation preparation, and diplomatic workshops.',
   groupPhotoUrl: '/images/cabinet-2026-2027.jpg',
   pillars: [
     {
       number: '01',
       title: 'Sanctuary',
       description:
-        'A psychologically safe entry point welcoming ITB freshmen with zero prior MUN experience.'
+        'A welcoming entry point where ITB students with zero prior MUN experience build fundamentals together through our semester-long Bridging orientation.'
     },
     {
       number: '02',
@@ -63,7 +63,25 @@ export const DEFAULT_ADMINISTRATION: CabinetProfile = {
       number: '03',
       title: 'Agility',
       description:
-        'Lightweight CMS tools built for frictionless annual handovers without coding overhead.'
+        'Adaptable leadership and fast-moving committee training that prepares delegates to think on their feet in crisis councils, shifting blocs, and real-world policy debates.'
+    }
+  ],
+  pastCabinets: [
+    {
+      id: 'cabinet_2025_2026',
+      tenureLabel: '2025 / 2026 Administration',
+      headline: 'Expanding ITB’s Voice Across Regional & Global Circuits',
+      summary:
+        'Strengthened bi-weekly conference preparation and guided GMUNC ITB delegations across national and international Model UN circuits.',
+      groupPhotoUrl: ''
+    },
+    {
+      id: 'cabinet_2024_2025',
+      tenureLabel: '2024 / 2025 Administration',
+      headline: 'Deepening Research Rigour & Freshman Mentorship',
+      summary:
+        'Built structured mentorship pairing first-time ITB delegates with seasoned chairs ahead of national and regional MUN conferences.',
+      groupPhotoUrl: ''
     }
   ]
 };
@@ -77,26 +95,38 @@ export const DEFAULT_AWARDS: Award[] = [];
 export const DEFAULT_FAQS: FaqItem[] = [
   {
     id: 'no-experience',
-    question: 'Do I need prior Model UN or debate experience to join GMUNC ITB?',
+    question: 'Do I need prior Model UN, debate, or English-competition experience to join GMUNC ITB?',
     answer:
-      'Not at all. Under our Sanctuary pillar, GMUNC ITB is designed as a welcoming space for first-time freshmen from any engineering, science, art, or business faculty at ITB.'
+      'No prior MUN or debate experience is required. Through Bridging — our semester-long orientation covering MUN fundamentals, speech and research skills, organizational skills, and simulations — beginners learn from the ground up. English proficiency is helpful to have, but not required to join.'
+  },
+  {
+    id: 'recruitment',
+    question: 'When does open recruitment happen, and who can apply?',
+    answer:
+      'Open recruitment usually takes place after OSKM ITB in August or September during Open House Unit (OHU ITB). Freshmen, sophomores, and older cohorts across all faculties register and enter Bridging, our semester-long orientation period. Everyone must pass Bridging first to be inaugurated as an official member of GMUNC ITB.'
   },
   {
     id: 'training',
-    question: 'What happens during weekly training sessions?',
+    question: 'What happens during bi-weekly training sessions approaching MUN conferences?',
     answer:
-      'Members practice structured policy research, diplomatic negotiation, public speaking, and resolution drafting in supportive mock-council simulations.'
+      'Prospective members first complete Bridging throughout their orientation semester, learning MUN fundamentals, speech and research skills, organizational skills, and simulations. Once inaugurated, members continue with general training and bi-weekly conference-specific simulations approaching the MUN circuits and councils they are joining.'
   },
   {
     id: 'conferences',
-    question: 'How do members join national and international MUN conferences?',
+    question: 'How do members join national and international MUN delegations, and is funding available?',
     answer:
-      'Once you feel ready, you can apply for subsidized club delegations to Indonesian and overseas conferences alongside experienced chairs and mentors.'
+      'Registrations are coordinated through GMUNC so members can compete together as a delegation group or as individual delegates. ITB Ditmawa occasionally provides post-conference reimbursement upon submission of a full expense report, and additional fee or expense support can be discussed with GMUNC for eligible delegates.'
+  },
+  {
+    id: 'campuses',
+    question: 'Can students from any ITB faculty or campus (Ganesha, Jatinangor, or Cirebon) join?',
+    answer:
+      'Yes. GMUNC ITB is open to undergraduates across all faculties and all ITB campuses — Ganesha, Jatinangor, and Cirebon — from freshmen and sophomores to older cohorts.'
   },
   {
     id: 'partnerships',
-    question: 'How can companies or NGOs collaborate with Ganesha MUN?',
+    question: 'How can companies, NGOs, or other universities collaborate with or sponsor GMUNC ITB?',
     answer:
-      'External partners can reach our cabinet directly at gmunc_itb@km.itb.ac.id for CSR sponsorship, speaker invitations, and policy event collaborations.'
+      'External partners can sponsor GMUNC delegations competing at national and international MUN conferences, or partner as sponsors for our flagship conference, ITBMUN. Reach our cabinet directly at gmunc_itb@km.itb.ac.id or via @gmunc_itb.'
   }
 ];

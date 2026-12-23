@@ -1,60 +1,155 @@
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { BrandCrestImg } from '../../components/ui/BrandCrestImg';
 import { useSiteContent } from '../../context/SiteContentContext';
+import { DEFAULT_FAQS } from '../../lib/defaultContent';
+import { MemberJourneySection } from './MemberJourneySection';
 
-const CREST_ELEMENTS = [
+interface CrestElement {
+  code: string;
+  title: string;
+  leadIn: string;
+  description: string;
+  pinPosition: { top: string; left: string };
+}
+
+const CREST_ELEMENTS: CrestElement[] = [
   {
+    code: '01',
     title: 'Ganesha',
+    leadIn: 'ITB scholarly heritage.',
     description:
-      'Symbolizes intellectual scholarship, clarity of judgment, and our institutional roots at ITB.'
+      'Symbolizes intellectual scholarship, clarity of judgment, and our institutional roots at ITB.',
+    pinPosition: { top: '54%', left: '50%' }
   },
   {
+    code: '02',
     title: 'UN Azimuthal World Map',
+    leadIn: 'Global multilateral lens.',
     description:
-      'Represents multilateralism, cross-border perspective, and disciplined engagement with global affairs.'
+      'Represents multilateralism, cross-border perspective, and disciplined engagement with global affairs.',
+    pinPosition: { top: '21%', left: '50%' }
   },
   {
+    code: '03',
     title: 'Olive Laurels',
+    leadIn: 'Principled diplomacy.',
     description:
-      'Stands for diplomatic consensus, peaceful resolution, and principled representation across circuits.'
+      'Stands for diplomatic consensus, peaceful resolution, and principled representation across circuits.',
+    pinPosition: { top: '73%', left: '18%' }
   }
 ];
 
+const FLAGSHIP_CIRCUITS = [
+  'Harvard WorldMUN',
+  'Singapore MUN (SMUN)',
+  'JMUN',
+  'JOINMUN',
+  'IMUN',
+  'NTUMUN'
+];
+
+function formatTenureLabel(label: string): string {
+  return label.replace(/\bADMINISTRATION\b/g, 'Administration');
+}
+
 export function AboutPage() {
   const { administration, settings } = useSiteContent();
+  const [openFaqId, setOpenFaqId] = useState<string | null>(null);
+  const [cabinetIdx, setCabinetIdx] = useState(0);
+  const [activeCrestIdx, setActiveCrestIdx] = useState(0);
+  const faqs = DEFAULT_FAQS;
+
+  const cabinetSlides = useMemo(
+    () => [
+      {
+        id: 'current',
+        tenureLabel: formatTenureLabel(administration.tenureLabel),
+        headline: administration.headline,
+        summary: administration.summary,
+        groupPhotoUrl: administration.groupPhotoUrl,
+        pillars: administration.pillars,
+        isCurrent: true
+      },
+      ...(administration.pastCabinets ?? []).map((item) => ({
+        ...item,
+        tenureLabel: formatTenureLabel(item.tenureLabel),
+        pillars: item.pillars ?? [],
+        isCurrent: false
+      }))
+    ],
+    [administration]
+  );
+
+  const safeCabinetIdx = cabinetIdx < cabinetSlides.length ? cabinetIdx : 0;
+
+  const faqSchemaJson = useMemo(() => {
+    if (faqs.length === 0) return null;
+    const schema = {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer
+        }
+      }))
+    };
+    return JSON.stringify(schema).replace(/</g, '\\u003c');
+  }, [faqs]);
 
   return (
-    <div className="bg-white text-ink">
+    <div className="text-ink">
+      {faqSchemaJson && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: faqSchemaJson }}
+        />
+      )}
+
       {/* 1. Opening Institutional Statement */}
-      <section className="bg-gradient-to-b from-white via-white to-[#f4f6f9] py-16 md:py-22">
-        <div className="mx-auto max-w-[1220px] px-6">
+      <section className="py-16 md:py-20">
+        <div className="page-container">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
             <div>
+              <p className="m-0 mb-3 text-xs font-medium text-navy tabular-nums">
+                Est. 2011 &middot; ITB Ganesha Campus
+              </p>
               <h1 className="m-0 font-serif text-[40px] leading-[1.04] font-medium tracking-[-0.02em] text-ink md:text-[56px]">
                 Ganesha Model United Nations Club ITB
               </h1>
               <p className="mt-5 mb-0 max-w-[62ch] text-base leading-[1.7] text-ink-muted md:text-[17px]">
                 Known as <strong className="font-semibold text-ink">GMUNC</strong> or{' '}
-                <strong className="font-semibold text-ink">Ganesha MUN</strong>, the society is a
-                student-run international relations and diplomacy organization at ITB. It brings
-                undergraduates across engineering, science, art, and business faculties into
-                structured Model UN training and competitive national and international delegations.
+                <strong className="font-semibold text-ink">Ganesha MUN</strong>, we are ITB&apos;s
+                student-run Model United Nations and diplomacy society (UKM under KM ITB). Since
+                2011, we have trained students across every engineering, science, art, and business
+                faculty to research global policy, negotiate under pressure, and represent ITB at
+                national and international MUN conferences.
               </p>
             </div>
 
             <div className="border-t border-navy/15 pt-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
               <dl className="m-0 divide-y divide-navy/12 border-y border-navy/12 text-sm">
                 <div className="flex items-baseline justify-between gap-4 py-3">
-                  <dt className="text-xs font-semibold text-ink-muted">Short Forms</dt>
+                  <dt className="text-xs font-semibold text-ink-muted">Founded</dt>
+                  <dd className="m-0 font-medium text-ink tabular-nums">2011</dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-4 py-3">
+                  <dt className="text-xs font-semibold text-ink-muted">Short forms</dt>
                   <dd className="m-0 font-medium text-ink">GMUNC &middot; Ganesha MUN</dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-4 py-3">
-                  <dt className="text-xs font-semibold text-ink-muted">Institution</dt>
-                  <dd className="m-0 font-medium text-ink">ITB Ganesha Campus</dd>
+                  <dt className="text-xs font-semibold text-ink-muted">Campuses</dt>
+                  <dd className="m-0 font-medium text-ink">All ITB campuses</dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-4 py-3">
-                  <dt className="text-xs font-semibold text-ink-muted">Membership</dt>
-                  <dd className="m-0 font-medium text-ink">All ITB Faculties</dd>
+                  <dt className="text-xs font-semibold text-ink-muted">Open to</dt>
+                  <dd className="m-0 font-medium text-ink">
+                    Freshmen, sophomores &amp; older cohorts
+                  </dd>
                 </div>
               </dl>
             </div>
@@ -62,76 +157,123 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* 2. History & Core Identity (Three Pillars) */}
-      <section className="bg-gradient-to-b from-[#f4f6f9] via-[#f6f7fa] to-white py-16 md:py-22">
-        <div className="mx-auto grid max-w-[1220px] grid-cols-1 gap-12 px-6 lg:grid-cols-[0.9fr_1.1fr]">
-          <div>
-            <h2 className="m-0 font-serif text-[34px] leading-[1.08] font-medium tracking-[-0.015em] text-ink md:text-[42px]">
-              History &amp; Core Identity
-            </h2>
-            <p className="mt-4 mb-0 text-[15px] leading-[1.7] text-ink-muted">
-              Founded to give students in technical and creative disciplines a disciplined forum
-              for global policy, GMUNC connects ITB undergraduates with weekly council simulations,
-              diplomatic negotiation workshops, and mentorship from experienced chairs.
-            </p>
-            <p className="mt-4 mb-0 text-[15px] leading-[1.7] text-ink-muted">
-              Across every annual tenure, our work rests on three institutional commitments built
-              to outlast any single cabinet.
+      {/* 2. How We Train & Compete (4-Stage Architectural Timeline) */}
+      <section className="py-16 md:py-20">
+        <div className="page-container space-y-12">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-end lg:gap-16">
+            <div>
+              <h2 className="m-0 font-serif text-[34px] leading-[1.08] font-medium text-ink md:text-[42px] md:tracking-[-0.015em]">
+                How We Train &amp; Compete
+              </h2>
+              <p className="mt-4 mb-0 text-[15px] leading-[1.7] text-ink-muted">
+                <strong className="font-semibold text-ink">Bridging before inauguration.</strong>{' '}
+                Prospective members begin with Bridging, a semester-long orientation teaching MUN
+                fundamentals, speech and research skills, organizational skills, and council
+                simulations. Every registrant must pass Bridging to be inaugurated as an official
+                GMUNC member, then continue into bi-weekly conference training.
+              </p>
+            </div>
+
+            <p className="m-0 text-[15px] leading-[1.7] text-ink-muted">
+              <strong className="font-semibold text-ink">From campus to global circuits.</strong>{' '}
+              Our delegates represent ITB across national and international circuits including{' '}
+              <strong className="font-medium text-ink">{FLAGSHIP_CIRCUITS.join(', ')}</strong>,
+              alongside hosting our flagship conference{' '}
+              <strong className="font-medium text-ink">ITBMUN</strong>, open across all faculties
+              and cohorts.
             </p>
           </div>
 
-          <div className="divide-y divide-navy/12 border-y border-navy/12">
-            {administration.pillars.map((pillar) => (
-              <div
-                key={pillar.number}
-                className="grid grid-cols-1 items-baseline gap-2 py-5 md:grid-cols-[170px_1fr] md:gap-6"
-              >
-                <h3 className="m-0 font-serif text-[23px] font-medium text-ink">{pillar.title}</h3>
-                <p className="m-0 text-sm leading-[1.65] text-ink-muted">{pillar.description}</p>
-              </div>
-            ))}
-          </div>
+          <MemberJourneySection />
         </div>
       </section>
 
-      {/* 3. The Official Crest */}
-      <section className="bg-gradient-to-b from-white via-white to-[#f8f7f3] py-16 md:py-22">
-        <div className="mx-auto grid max-w-[1220px] grid-cols-1 items-center gap-12 px-6 lg:grid-cols-[0.8fr_1.2fr]">
+      {/* 3. The Official Crest (Interactive Anatomy Callouts) */}
+      <section className="py-16 md:py-20">
+        <div className="page-container grid grid-cols-1 items-center gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div className="flex items-center justify-center rounded-[8px] border border-navy/12 bg-surface/70 px-8 py-12 md:py-16">
-            <BrandCrestImg
-              alt="Official GMUNC ITB Monochrome Crest"
-              size="lg"
-              className="h-44 w-44 object-contain md:h-56 md:w-56"
-            />
+            <div className="relative h-52 w-52 select-none md:h-60 md:w-60">
+              <BrandCrestImg
+                alt="Official GMUNC ITB Monochrome Crest"
+                size="lg"
+                className="h-full w-full object-contain"
+              />
+              {CREST_ELEMENTS.map((item, idx) => {
+                const active = idx === activeCrestIdx;
+                return (
+                  <button
+                    key={item.code}
+                    type="button"
+                    aria-label={`Inspect crest element ${item.code}: ${item.title}`}
+                    aria-pressed={active}
+                    onClick={() => setActiveCrestIdx(idx)}
+                    onMouseEnter={() => setActiveCrestIdx(idx)}
+                    onFocus={() => setActiveCrestIdx(idx)}
+                    style={item.pinPosition}
+                    className="absolute flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-navy"
+                  >
+                    <span
+                      className={`inline-flex h-6 w-6 items-center justify-center rounded-full font-mono text-[11px] font-semibold tabular-nums transition-colors duration-150 ${
+                        active
+                          ? 'border border-navy bg-navy text-cream ring-3 ring-white'
+                          : 'border border-navy/45 bg-white/95 text-navy hover:border-navy'
+                      }`}
+                    >
+                      {item.code}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div>
-            <h2 className="m-0 font-serif text-[34px] leading-[1.08] font-medium tracking-[-0.015em] text-ink md:text-[42px]">
+            <h2 className="m-0 font-serif text-[34px] leading-[1.08] font-medium text-ink md:text-[42px] md:tracking-[-0.015em]">
               The Official Crest
             </h2>
-            <p className="mt-3.5 mb-6 max-w-[58ch] text-[15px] leading-[1.7] text-ink-muted">
-              Rendered in timeless monochrome linework, the GMUNC seal pairs the heritage of ITB
-              with the classic emblem of international multilateral diplomacy.
+            <p className="mt-4 mb-6 max-w-[58ch] text-[15px] leading-[1.7] text-ink-muted">
+              <strong className="font-semibold text-ink">ITB heritage meets UN diplomacy.</strong>{' '}
+              Rendered in monochrome linework, the GMUNC seal pairs Ganesha with the classic emblem
+              of international multilateralism. Select a marker to inspect each detail.
             </p>
 
             <div className="divide-y divide-navy/12 border-y border-navy/12">
-              {CREST_ELEMENTS.map((item) => (
-                <div
-                  key={item.title}
-                  className="grid grid-cols-1 items-baseline gap-2 py-4 md:grid-cols-[210px_1fr] md:gap-6"
-                >
-                  <h3 className="m-0 text-[15px] font-semibold text-ink">{item.title}</h3>
-                  <p className="m-0 text-sm leading-[1.6] text-ink-muted">{item.description}</p>
-                </div>
-              ))}
+              {CREST_ELEMENTS.map((item, idx) => {
+                const active = idx === activeCrestIdx;
+                return (
+                  <button
+                    key={item.title}
+                    type="button"
+                    onClick={() => setActiveCrestIdx(idx)}
+                    onMouseEnter={() => setActiveCrestIdx(idx)}
+                    onFocus={() => setActiveCrestIdx(idx)}
+                    className={`grid w-full cursor-pointer grid-cols-1 items-baseline gap-2 border-l-2 py-4 pr-3 pl-4 text-left transition-colors duration-150 md:grid-cols-[210px_1fr] md:gap-6 ${
+                      active
+                        ? 'border-l-navy bg-white/70'
+                        : 'border-l-transparent hover:bg-white/40'
+                    }`}
+                  >
+                    <span className="flex items-baseline gap-2.5 text-[15px] font-semibold text-ink">
+                      <span className="font-mono text-xs font-semibold text-navy/75 tabular-nums">
+                        {item.code}
+                      </span>
+                      <span>{item.title}</span>
+                    </span>
+                    <span className="text-sm leading-[1.6] text-ink-muted">
+                      <strong className="font-semibold text-ink">{item.leadIn}</strong>{' '}
+                      {item.description}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
       </section>
 
-      {/* 4. The GMUNC Half-Zip Jacket & 2026/2027 Cabinet */}
-      <section className="bg-gradient-to-b from-[#f8f7f3] via-[#f4f6f9] to-[#e6ebf2] py-16 md:py-22">
-        <div className="mx-auto max-w-[1220px] space-y-16 px-6">
+      {/* 4. The GMUNC Half-Zip Jacket, Executive Cabinets Archive & FAQ */}
+      <section className="py-16 md:py-20">
+        <div className="page-container space-y-16">
           {/* Half-Zip Jacket Showcase */}
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[0.85fr_1.15fr]">
             <div className="flex items-center justify-center rounded-[8px] border border-navy/12 bg-white/90 px-6 py-8">
@@ -150,37 +292,42 @@ export function AboutPage() {
             </div>
 
             <div>
-              <h2 className="m-0 font-serif text-[34px] leading-[1.08] font-medium tracking-[-0.015em] text-ink md:text-[42px]">
+              <h2 className="m-0 font-serif text-[34px] leading-[1.08] font-medium text-ink md:text-[42px] md:tracking-[-0.015em]">
                 The GMUNC Half-Zip Jacket
               </h2>
-              <p className="mt-3.5 mb-6 max-w-[58ch] text-[15px] leading-[1.7] text-ink-muted">
-                The club&apos;s signature delegation uniform pairs restrained tailoring with subtle
-                institutional insignia, uniting ITB delegates across training rooms and conference
-                floors.
+              <p className="mt-4 mb-6 max-w-[58ch] text-[15px] leading-[1.7] text-ink-muted">
+                <strong className="font-semibold text-ink">Earned by passing Bridging.</strong>{' '}
+                Worn exclusively by inaugurated members who have completed GMUNC&apos;s
+                semester-long orientation, the midnight-navy half-zip marks our shared identity
+                across ITB campuses and conference floors.
               </p>
 
               <dl className="m-0 divide-y divide-navy/12 border-y border-navy/12 text-sm">
-                <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
-                  <dt className="font-semibold text-ink">Outer Shell</dt>
-                  <dd className="m-0 flex items-center gap-2.5 text-ink-muted">
+                <div className="flex flex-wrap items-center justify-between gap-3 py-4">
+                  <dt className="font-semibold text-ink">Eligibility</dt>
+                  <dd className="m-0 text-ink-muted">
+                    Inaugurated members who have passed Bridging
+                  </dd>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-3 py-4">
+                  <dt className="font-semibold text-ink">Outer &amp; collar</dt>
+                  <dd className="m-0 flex items-center gap-2 text-ink-muted">
                     <span
                       aria-hidden="true"
                       className="inline-block h-3.5 w-3.5 rounded-[3px] border border-border bg-navy"
                     />
-                    Midnight Navy (<span className="font-mono text-xs tabular-nums">#14234A</span>)
-                  </dd>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
-                  <dt className="font-semibold text-ink">Interior Collar</dt>
-                  <dd className="m-0 flex items-center gap-2.5 text-ink-muted">
+                    <span>Midnight Navy</span>
+                    <span aria-hidden="true" className="text-ink-muted/50">
+                      &middot;
+                    </span>
                     <span
                       aria-hidden="true"
                       className="inline-block h-3.5 w-3.5 rounded-[3px] border border-border bg-cream"
                     />
-                    Ivory Off-White (<span className="font-mono text-xs tabular-nums">#F8F7F3</span>)
+                    <span>Ivory Off-White</span>
                   </dd>
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-3 py-4">
                   <dt className="font-semibold text-ink">Insignia</dt>
                   <dd className="m-0 text-ink-muted">Embroidered left-chest GMUNC crest</dd>
                 </div>
@@ -188,64 +335,285 @@ export function AboutPage() {
             </div>
           </div>
 
-          {/* Current Administration Portrait */}
-          <div className="grid grid-cols-1 items-center gap-10 border-t border-navy/12 pt-14 lg:grid-cols-[0.9fr_1.1fr]">
-            <div>
-              <p className="m-0 text-xs font-medium text-navy tabular-nums">
-                {administration.tenureLabel}
-              </p>
-              <h2 className="mt-2 mb-3.5 font-serif text-[32px] leading-[1.1] font-medium text-ink md:text-[38px]">
-                {administration.headline}
-              </h2>
-              <p className="m-0 max-w-[54ch] text-[15px] leading-[1.7] text-ink-muted">
-                {administration.summary}
-              </p>
-
-              <div className="mt-7 flex flex-wrap items-center gap-5 border-t border-navy/12 pt-5 text-sm">
-                <Link
-                  to="/awards"
-                  className="font-semibold text-navy underline-offset-4 hover:underline"
-                >
-                  Explore Delegation Honours &rarr;
-                </Link>
-                <a
-                  href={`mailto:${settings.contactEmail}`}
-                  className="font-medium text-ink-muted underline-offset-4 hover:text-navy hover:underline"
-                >
-                  {settings.contactEmail}
-                </a>
+          {/* 5. Executive Cabinets Archive (Option B — Per-Tenure Vision, Summary & Values) */}
+          <div id="cabinets" className="scroll-mt-24 border-t border-navy/12 pt-14">
+            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="m-0 text-xs font-medium text-navy">Leadership continuity</p>
+                <h2 className="mt-2 mb-0 font-serif text-[32px] leading-[1.1] font-medium text-ink md:text-[38px]">
+                  Executive Cabinets Archive
+                </h2>
+                <p className="mt-2 mb-0 max-w-[56ch] text-sm text-ink-muted">
+                  Each cabinet tenure defines its own vision, mission, and core commitments for
+                  GMUNC ITB.
+                </p>
               </div>
+
+              {cabinetSlides.length > 1 && (
+                <div className="flex flex-wrap items-center gap-3">
+                  <div
+                    role="tablist"
+                    aria-label="GMUNC ITB cabinet archive"
+                    className="flex flex-wrap items-center gap-2"
+                  >
+                    {cabinetSlides.map((slide, idx) => {
+                      const active = idx === safeCabinetIdx;
+                      const years =
+                        slide.tenureLabel.match(/\d{4}\s*\/\s*\d{4}/)?.[0]?.replace(/\s+/g, '') ||
+                        slide.tenureLabel;
+                      return (
+                        <button
+                          key={slide.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setCabinetIdx(idx)}
+                          className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-[6px] border px-3.5 text-xs font-semibold tabular-nums transition-colors ${
+                            active
+                              ? 'border-navy bg-navy text-white'
+                              : 'border-navy/15 bg-white/75 text-ink-muted hover:border-navy hover:text-navy'
+                          }`}
+                        >
+                          <span>{years}</span>
+                          {slide.isCurrent && (
+                            <span
+                              className={`text-[10px] font-medium ${
+                                active ? 'text-white/80' : 'text-navy/75'
+                              }`}
+                            >
+                              Current
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-medium text-ink-muted tabular-nums">
+                      {safeCabinetIdx + 1} / {cabinetSlides.length}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCabinetIdx(
+                          (prev) => (prev - 1 + cabinetSlides.length) % cabinetSlides.length
+                        )
+                      }
+                      aria-label="Previous cabinet"
+                      className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[6px] border border-navy/18 bg-white/85 text-ink transition-colors hover:border-navy hover:text-navy"
+                    >
+                      <ChevronLeft className="h-4 w-4 stroke-[1.5]" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCabinetIdx((prev) => (prev + 1) % cabinetSlides.length)}
+                      aria-label="Next cabinet"
+                      className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[6px] border border-navy/18 bg-white/85 text-ink transition-colors hover:border-navy hover:text-navy"
+                    >
+                      <ChevronRight className="h-4 w-4 stroke-[1.5]" />
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
-            <div className="aspect-[4/3] overflow-hidden rounded-[8px] border border-navy/12 bg-white">
-              {administration.groupPhotoUrl === '/images/cabinet-2026-2027.jpg' ? (
-                <picture>
-                  <source
-                    type="image/webp"
-                    srcSet="/images/cabinet-2026-2027-800w.webp 800w, /images/cabinet-2026-2027.webp 1600w"
-                    sizes="(min-width: 1024px) 640px, 94vw"
-                  />
-                  <img
-                    src={administration.groupPhotoUrl}
-                    alt={`GMUNC ITB ${administration.tenureLabel} Cabinet Portrait`}
-                    width={1600}
-                    height={1067}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover object-[center_22%]"
-                  />
-                </picture>
-              ) : (
-                <img
-                  src={administration.groupPhotoUrl}
-                  alt={`GMUNC ITB ${administration.tenureLabel} Cabinet Portrait`}
-                  width={1600}
-                  height={1067}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover object-[center_22%]"
-                />
-              )}
+            <div className="overflow-hidden" aria-live="polite">
+              <div
+                className="flex transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                style={{ transform: `translate3d(-${safeCabinetIdx * 100}%, 0, 0)` }}
+              >
+                {cabinetSlides.map((slide, idx) => (
+                  <div key={slide.id} aria-hidden={idx !== safeCabinetIdx} className="w-full shrink-0">
+                    <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+                      <div>
+                        <p className="m-0 text-xs font-medium text-navy tabular-nums">
+                          {slide.tenureLabel}
+                        </p>
+                        <h3 className="mt-2 mb-4 font-serif text-[28px] leading-[1.12] font-medium text-ink md:text-[34px]">
+                          {slide.headline}
+                        </h3>
+                        <p className="m-0 max-w-[54ch] text-[15px] leading-[1.7] text-ink-muted">
+                          {slide.summary}
+                        </p>
+
+                        <div className="mt-8 flex flex-wrap items-center gap-5 border-t border-navy/12 pt-5 text-sm">
+                          <Link
+                            to="/awards"
+                            className="font-semibold text-navy underline-offset-4 hover:underline"
+                          >
+                            Explore delegation honours &rarr;
+                          </Link>
+                          <Link
+                            to="/contact"
+                            className="font-medium text-ink-muted underline-offset-4 hover:text-navy hover:underline"
+                          >
+                            Contact cabinet
+                          </Link>
+                        </div>
+                      </div>
+
+                      <div className="aspect-[4/3] overflow-hidden rounded-[8px] border border-navy/12 bg-white">
+                        {slide.groupPhotoUrl === '/images/cabinet-2026-2027.jpg' ? (
+                          <picture>
+                            <source
+                              type="image/webp"
+                              srcSet="/images/cabinet-2026-2027-800w.webp 800w, /images/cabinet-2026-2027.webp 1600w"
+                              sizes="(min-width: 1024px) 52vw, 94vw"
+                            />
+                            <img
+                              src={slide.groupPhotoUrl}
+                              alt={`GMUNC ITB ${slide.tenureLabel} Cabinet Portrait`}
+                              width={1600}
+                              height={1067}
+                              loading="lazy"
+                              decoding="async"
+                              className="h-full w-full object-cover object-[center_22%]"
+                            />
+                          </picture>
+                        ) : slide.groupPhotoUrl ? (
+                          <img
+                            src={slide.groupPhotoUrl}
+                            alt={`GMUNC ITB ${slide.tenureLabel} Cabinet Portrait`}
+                            width={1600}
+                            height={1067}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover object-[center_22%]"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#f8f7f3] via-[#f2f4f8] to-[#e6ebf2] px-6 text-center">
+                            <BrandCrestImg
+                              alt={`GMUNC ITB ${slide.tenureLabel} Archive Crest`}
+                              size="lg"
+                              className="h-24 w-24 object-contain opacity-85"
+                            />
+                            <p className="mt-4 mb-0 text-xs font-medium text-navy tabular-nums">
+                              {slide.tenureLabel}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {slide.pillars.length > 0 && (
+                      <div className="mt-8 grid grid-cols-1 divide-y divide-navy/12 border-y border-navy/12 md:grid-cols-3 md:divide-x md:divide-y-0">
+                        {slide.pillars.map((pillar) => (
+                          <div
+                            key={pillar.number}
+                            className="py-5 md:px-6 md:first:pl-0 md:last:pr-0"
+                          >
+                            <div className="flex items-baseline gap-2.5">
+                              <span className="font-mono text-xs font-semibold text-navy/70 tabular-nums">
+                                {pillar.number}
+                              </span>
+                              <h4 className="m-0 font-serif text-[21px] leading-snug font-medium text-ink">
+                                {pillar.title}
+                              </h4>
+                            </div>
+                            <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-muted">
+                              {pillar.description}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* 6. Frequently Asked Questions */}
+          {faqs.length > 0 && (
+            <div
+              id="faq"
+              className="scroll-mt-24 grid grid-cols-1 gap-8 border-t border-navy/12 pt-14 lg:grid-cols-[0.8fr_1.2fr]"
+            >
+              <div>
+                <h2 className="m-0 font-serif text-[32px] leading-[1.1] font-medium text-ink md:text-[38px]">
+                  Frequently Asked Questions
+                </h2>
+                <p className="mt-3 mb-0 max-w-[44ch] text-sm leading-relaxed text-ink-muted">
+                  Common questions from ITB students exploring Model United Nations at OHU ITB and
+                  external partners looking to sponsor delegations or ITBMUN.
+                </p>
+              </div>
+
+              <div className="divide-y divide-navy/12 border-y border-navy/12">
+                {faqs.map((faq) => {
+                  const isOpen = openFaqId === faq.id;
+                  return (
+                    <div key={faq.id}>
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        onClick={() => setOpenFaqId((prev) => (prev === faq.id ? null : faq.id))}
+                        className="flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-4 py-4 text-left text-[15px] font-semibold text-ink transition-colors hover:text-navy"
+                      >
+                        <span>{faq.question}</span>
+                        <ChevronDown
+                          aria-hidden="true"
+                          className={`h-4 w-4 shrink-0 stroke-[1.5] text-navy transition-transform duration-200 ${
+                            isOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </button>
+                      {isOpen && (
+                        <p className="mt-0 pb-4 text-sm leading-[1.68] text-ink-muted">
+                          {faq.answer}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* 7. Dual-Audience Next Steps */}
+          <div className="grid grid-cols-1 divide-y divide-navy/12 border-t border-navy/12 pt-12 md:grid-cols-2 md:divide-x md:divide-y-0">
+            <div className="pb-6 md:pr-10 md:pb-0">
+              <p className="m-0 text-xs font-semibold text-navy">For ITB students</p>
+              <h3 className="mt-2 mb-2 font-serif text-[26px] font-medium text-ink">
+                Start with Zero Prior MUN Experience
+              </h3>
+              <p className="m-0 max-w-[46ch] text-sm leading-relaxed text-ink-muted">
+                <strong className="font-semibold text-ink">
+                  Register at OHU ITB, learn in Bridging.
+                </strong>{' '}
+                Follow our Instagram for open recruitment schedules, Bridging orientation
+                timelines, and bi-weekly pre-conference training announcements.
+              </p>
+              <a
+                href={settings.socialLinks.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-navy underline-offset-4 hover:underline"
+              >
+                Follow @gmunc_itb &rarr;
+              </a>
+            </div>
+
+            <div className="pt-6 md:pt-0 md:pl-10">
+              <p className="m-0 text-xs font-semibold text-navy">For sponsors &amp; partners</p>
+              <h3 className="mt-2 mb-2 font-serif text-[26px] font-medium text-ink">
+                Sponsor Delegations or ITBMUN
+              </h3>
+              <p className="m-0 max-w-[46ch] text-sm leading-relaxed text-ink-muted">
+                <strong className="font-semibold text-ink">
+                  Support ITB delegates or ITBMUN.
+                </strong>{' '}
+                Partner with our cabinet to sponsor GMUNC delegations competing on national and
+                international circuits, support our flagship conference ITBMUN, or host diplomatic
+                workshops.
+              </p>
+              <Link
+                to="/contact"
+                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-navy underline-offset-4 hover:underline"
+              >
+                Contact &amp; partnerships &rarr;
+              </Link>
             </div>
           </div>
         </div>

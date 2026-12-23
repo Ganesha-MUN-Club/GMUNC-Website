@@ -50,7 +50,7 @@ export function LetterSubmissionModal({
       }}
     >
       <div
-        className="w-full max-w-[490px] rounded-[8px] border border-border bg-white p-6 shadow-2xl"
+        className="w-full max-w-[490px] rounded-[12px] border border-border bg-white p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {modalPhase === 'confirm' ? (
@@ -67,13 +67,13 @@ export function LetterSubmissionModal({
                 aria-label="Close confirmation dialog"
                 disabled={submitting}
                 onClick={onClose}
-                className="cursor-pointer rounded-[6px] p-1.5 text-ink-muted hover:bg-surface hover:text-ink"
+                className="cursor-pointer rounded-[6px] p-2 text-ink-muted hover:bg-surface hover:text-ink"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4 stroke-[1.5]" />
               </button>
             </div>
 
-            <dl className="mt-4 grid grid-cols-2 gap-3 rounded-[6px] border border-border bg-surface p-3.5 text-xs">
+            <dl className="mt-4 grid grid-cols-2 gap-3 rounded-[6px] border border-border bg-surface p-4 text-xs">
               <div className="col-span-2">
                 <dt className="font-semibold text-ink-muted">Letter Type</dt>
                 <dd className="m-0 mt-0.5 font-semibold text-ink">{letterLabel}</dd>
@@ -96,8 +96,8 @@ export function LetterSubmissionModal({
               </div>
             </dl>
 
-            <div className="mt-4 flex items-start gap-2.5 rounded-[6px] border border-navy/20 bg-cream p-3.5 text-xs leading-relaxed text-navy">
-              <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <div className="mt-4 flex items-start gap-3 rounded-[6px] border border-navy/20 bg-cream p-4 text-xs leading-relaxed text-navy">
+              <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0 stroke-[1.5]" aria-hidden="true" />
               <span>
                 <strong>Important:</strong> After submitting, please contact the current{' '}
                 <strong>Secretary General or Secretary</strong> directly to confirm that you have
@@ -110,7 +110,7 @@ export function LetterSubmissionModal({
                 type="button"
                 disabled={submitting}
                 onClick={onClose}
-                className="min-h-[42px] cursor-pointer rounded-[6px] border border-border bg-white px-4 text-xs font-semibold text-ink hover:border-navy hover:text-navy"
+                className="min-h-[40px] cursor-pointer rounded-[6px] border border-border bg-white px-4 text-xs font-semibold text-ink hover:border-navy hover:text-navy"
               >
                 Back to Edit
               </button>
@@ -118,9 +118,9 @@ export function LetterSubmissionModal({
                 type="button"
                 disabled={submitting}
                 onClick={onConfirmSubmit}
-                className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-[6px] bg-navy px-5 text-xs font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-[6px] bg-navy px-5 text-xs font-semibold text-white hover:bg-navy-hover disabled:opacity-50"
               >
-                <Send className="h-3.5 w-3.5" />
+                <Send className="h-4 w-4 stroke-[1.5]" />
                 {submitting ? 'Sending Request...' : 'Confirm & Send Request'}
               </button>
             </div>
@@ -141,9 +141,9 @@ export function LetterSubmissionModal({
                 type="button"
                 aria-label="Close submitted dialog"
                 onClick={onClose}
-                className="cursor-pointer rounded-[6px] p-1.5 text-ink-muted hover:bg-surface hover:text-ink"
+                className="cursor-pointer rounded-[6px] p-2 text-ink-muted hover:bg-surface hover:text-ink"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4 stroke-[1.5]" />
               </button>
             </div>
 
@@ -157,8 +157,8 @@ export function LetterSubmissionModal({
               </p>
             )}
 
-            <div className="mt-4 flex items-start gap-2.5 rounded-[6px] border border-amber-300 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-950">
-              <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0 text-amber-800" />
+            <div className="mt-4 flex items-start gap-3 rounded-[6px] border border-amber-300 bg-amber-50 p-4 text-xs leading-relaxed text-amber-950">
+              <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0 stroke-[1.5] text-amber-800" />
               <span>
                 <strong>Next Step:</strong> Please contact the current{' '}
                 <strong>Secretary General or Secretary</strong> now to confirm that you have
@@ -170,7 +170,7 @@ export function LetterSubmissionModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[42px] cursor-pointer rounded-[6px] bg-navy px-6 text-xs font-semibold text-white hover:bg-navy-hover"
+                className="min-h-[40px] cursor-pointer rounded-[6px] bg-navy px-6 text-xs font-semibold text-white hover:bg-navy-hover"
               >
                 Done
               </button>

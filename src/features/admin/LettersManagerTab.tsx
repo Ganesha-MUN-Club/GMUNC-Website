@@ -205,7 +205,7 @@ export function LettersManagerTab({ onNotify }: LettersManagerTabProps) {
       onNotify(
         'success',
         action === 'approve'
-          ? `Approved! Issued ${data.letterNumber ?? 'letter'}, saved PDF flat to Drive, and emailed ${request.requesterEmail}.`
+          ? `Approved. Issued ${data.letterNumber ?? 'letter'}, saved PDF flat to Drive, and emailed ${request.requesterEmail}.`
           : `Rejected request for ${request.nama} and emailed notice.`
       );
       setRejectionNote('');

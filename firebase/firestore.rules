@@ -33,11 +33,12 @@ rules_version = '2';
 //   - summary: string (required, <= 1500 chars)
 //   - groupPhotoUrl: string (required, 1..2048 chars)
 //   - pillars: list of maps { number, title, description } (required, <= 6 items)
+//   - pastCabinets: list of maps { id, tenureLabel, headline, summary, groupPhotoUrl, pillars? (<= 6 items) } (optional, <= 10 items)
 //   - updatedAt: number (optional, epoch ms)
 //
 // Collection: site_media
 // Document ID: ^[a-z0-9_-]{3,40}$
-// Access: public read ONLY for 'cabinet_current'; signatory signatures & stamp require isGmuncAdmin()
+// Access: public read ONLY for 'cabinet_current' and 'cabinet_*' slots; signatory signatures & stamp require isGmuncAdmin()
 // Fields:
 //   - dataUrl: string (required, <= 680000 chars, data:image/(webp|jpeg|png);base64,...)
 //   - mimeType: string (required, 'image/webp' | 'image/jpeg' | 'image/png')
@@ -235,6 +236,41 @@ service cloud.firestore {
         && (pillars.size() < 6 || isValidPillarItem(pillars[5]));
     }
 
+    // Validate an individual PastCabinetItem map inside administration.pastCabinets
+    function isValidPastCabinetItem(item) {
+      return item is map
+        && hasOnlyAllowedFields(item, ['id', 'tenureLabel', 'headline', 'summary', 'groupPhotoUrl', 'pillars'])
+        && hasRequiredFields(item, ['id', 'tenureLabel', 'headline', 'summary', 'groupPhotoUrl'])
+        && isBoundedString(item.id, 1, 64)
+        && isBoundedString(item.tenureLabel, 1, 100)
+        && isBoundedString(item.headline, 1, 200)
+        && isBoundedString(item.summary, 0, 1500)
+        && isBoundedString(item.groupPhotoUrl, 0, 2048)
+        && (
+          item.groupPhotoUrl.size() == 0
+          || item.groupPhotoUrl.matches('^firestore://site_media/cabinet_[a-z0-9_-]{2,32}$')
+          || item.groupPhotoUrl.matches('^/[a-zA-Z0-9_-][a-zA-Z0-9_./-]*$')
+          || item.groupPhotoUrl.matches('^https://.+')
+        )
+        && (!('pillars' in item) || isValidPillarsList(item.pillars));
+    }
+
+    // Deep inspection of administration.pastCabinets (max 10 entries)
+    function isValidPastCabinetsList(items) {
+      return items is list
+        && items.size() <= 10
+        && (items.size() < 1 || isValidPastCabinetItem(items[0]))
+        && (items.size() < 2 || isValidPastCabinetItem(items[1]))
+        && (items.size() < 3 || isValidPastCabinetItem(items[2]))
+        && (items.size() < 4 || isValidPastCabinetItem(items[3]))
+        && (items.size() < 5 || isValidPastCabinetItem(items[4]))
+        && (items.size() < 6 || isValidPastCabinetItem(items[5]))
+        && (items.size() < 7 || isValidPastCabinetItem(items[6]))
+        && (items.size() < 8 || isValidPastCabinetItem(items[7]))
+        && (items.size() < 9 || isValidPastCabinetItem(items[8]))
+        && (items.size() < 10 || isValidPastCabinetItem(items[9]));
+    }
+
     // Deep inspection of awards.delegates (max 10 entries)
     function isValidDelegatesList(delegates) {
       return delegates is list
@@ -348,6 +384,7 @@ service cloud.firestore {
           'summary',
           'groupPhotoUrl',
           'pillars',
+          'pastCabinets',
           'updatedAt'
         ])
         && hasRequiredFields(data, [
@@ -367,6 +404,7 @@ service cloud.firestore {
           || data.groupPhotoUrl.matches('^https://.+')
         )
         && isValidPillarsList(data.pillars)
+        && (!('pastCabinets' in data) || isValidPastCabinetsList(data.pastCabinets))
         && isOptionalNumber(data, 'updatedAt');
     }
 
@@ -683,9 +721,10 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Inline image media slots: only 'cabinet_current' is public; signatory signatures & stamp are admin-only
+    // Inline image media slots: only 'cabinet_current' and 'cabinet_*' are public; signatory signatures & stamp are admin-only
     match /site_media/{mediaId} {
       allow read: if mediaId == 'cabinet_current'
+        || mediaId.matches('^cabinet_[a-z0-9_-]{2,32}$')
         || (mediaId.matches('^[a-z0-9_-]{3,40}$') && isGmuncAdmin());
       allow create, update: if mediaId.matches('^[a-z0-9_-]{3,40}$')
         && isGmuncAdmin()

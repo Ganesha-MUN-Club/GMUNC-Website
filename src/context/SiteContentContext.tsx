@@ -7,6 +7,7 @@ import {
   saveAdministrationToFirestore,
   saveCabinetPhotoToFirestore,
   saveFaqsToFirestore,
+  savePastCabinetPhotoToFirestore,
   saveSiteSettingsToFirestore,
   seedDefaultsToFirestore,
   sortAwardsNewestFirst,
@@ -89,6 +90,7 @@ interface SiteContentContextValue {
   refreshContent: () => Promise<void>;
   updateAdministration: (profile: CabinetProfile) => Promise<void>;
   uploadCabinetPhoto: (media: CabinetMediaAsset) => Promise<void>;
+  uploadPastCabinetPhoto: (cabinetId: string, media: CabinetMediaAsset) => Promise<void>;
   restoreDefaultCabinetPhoto: () => Promise<void>;
   upsertAward: (award: Award) => Promise<Award>;
   removeAward: (awardId: string) => Promise<void>;
@@ -152,6 +154,14 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
 
   async function uploadCabinetPhoto(media: CabinetMediaAsset) {
     const nextProfile = await saveCabinetPhotoToFirestore(media, administration);
+    clearCachedSnapshot();
+    setAdministration(nextProfile);
+    setSource('firestore');
+    setHasFirestoreDocs(true);
+  }
+
+  async function uploadPastCabinetPhoto(cabinetId: string, media: CabinetMediaAsset) {
+    const nextProfile = await savePastCabinetPhotoToFirestore(cabinetId, media, administration);
     clearCachedSnapshot();
     setAdministration(nextProfile);
     setSource('firestore');
@@ -228,6 +238,7 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
         refreshContent,
         updateAdministration,
         uploadCabinetPhoto,
+        uploadPastCabinetPhoto,
         restoreDefaultCabinetPhoto,
         upsertAward,
         removeAward,

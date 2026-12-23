@@ -27,8 +27,8 @@ export function AwardCertificateCard({ award, variant = 'cubby' }: AwardCertific
         </div>
 
         <div>
-          <p className="mb-1 text-[10px] tracking-[0.16em] text-ink-muted uppercase">
-            Awarded To
+          <p className="mb-1 text-[10px] font-medium text-ink-muted">
+            Awarded to
           </p>
           <h3 className="mt-1 mb-2.5 text-balance font-serif text-[25px] leading-[1.12] font-semibold break-words text-ink">
             {award.fullName || 'Delegate Full Name'}
@@ -36,7 +36,7 @@ export function AwardCertificateCard({ award, variant = 'cubby' }: AwardCertific
           <div className="mx-auto mb-2.5 inline-block max-w-full border-y border-navy/25 px-3 py-1 text-[10.5px] leading-[1.2] font-semibold tracking-[0.1em] text-navy uppercase text-balance">
             {award.awardTitle || 'Award Rank'}
           </div>
-          <p className="my-0.5 text-balance font-serif text-[15px] italic text-ink">
+          <p className="my-0.5 text-balance font-serif text-[15px] text-ink">
             {award.countryOrRole || 'Delegate / Council Role'}
           </p>
           <p className="mt-0.5 mb-0 text-balance text-xs font-medium text-ink-muted">
@@ -69,8 +69,8 @@ export function AwardCertificateCard({ award, variant = 'cubby' }: AwardCertific
       </div>
 
       <div className="px-0.5 sm:px-1">
-        <p className="mb-0.5 text-[7.5px] tracking-[0.13em] text-ink-muted uppercase sm:text-[9px]">
-          Awarded To
+        <p className="mb-0.5 text-[8px] font-medium text-ink-muted sm:text-[9px]">
+          Awarded to
         </p>
         <h3 className="mt-0.5 mb-1.5 line-clamp-3 text-balance font-serif text-[14.5px] leading-[1.12] font-semibold text-ink sm:mb-2 sm:line-clamp-2 sm:text-[20px]">
           {award.fullName || 'Delegate Full Name'}
@@ -78,7 +78,7 @@ export function AwardCertificateCard({ award, variant = 'cubby' }: AwardCertific
         <div className="mx-auto mb-1.5 inline-block max-w-full border-y border-navy/25 px-2 py-0.5 text-[8px] leading-[1.2] font-semibold tracking-[0.08em] text-navy uppercase text-balance sm:px-3 sm:py-1 sm:text-[9.5px] sm:tracking-[0.1em]">
           {award.awardTitle || 'Award Rank'}
         </div>
-        <p className="my-0 line-clamp-2 text-balance font-serif text-[11.5px] leading-[1.2] italic text-ink sm:text-[13.5px]">
+        <p className="my-0 line-clamp-2 text-balance font-serif text-[11.5px] leading-[1.2] text-ink sm:text-[13.5px]">
           {award.countryOrRole || 'Delegate / Council Role'}
         </p>
         {award.council && (

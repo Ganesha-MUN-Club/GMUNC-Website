@@ -18,8 +18,8 @@ export function SiteHeader() {
     }`;
 
   return (
-    <header className="sticky top-0 z-50 bg-white/88 shadow-[0_1px_0_rgba(20,35,74,0.06)] backdrop-blur-md">
-      <div className="mx-auto grid h-[72px] max-w-[1280px] grid-cols-[1fr_auto_1fr] items-center gap-5 px-4 md:h-[80px] md:px-7">
+    <header className="sticky top-0 z-50 bg-[#f8f7f3]/88 shadow-[0_1px_0_rgba(20,35,74,0.06)] backdrop-blur-md">
+      <div className="page-container grid h-[72px] grid-cols-[1fr_auto_1fr] items-center gap-5 md:h-[80px]">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -28,7 +28,11 @@ export function SiteHeader() {
             onClick={() => setDrawerOpen((prev) => !prev)}
             className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-border bg-white text-ink transition-colors hover:border-navy md:hidden"
           >
-            {drawerOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {drawerOpen ? (
+              <X className="h-5 w-5 stroke-[1.5]" />
+            ) : (
+              <Menu className="h-5 w-5 stroke-[1.5]" />
+            )}
           </button>
           <nav className="hidden items-center gap-7 md:flex" aria-label="Primary Left">
             <Link
@@ -90,19 +94,19 @@ export function SiteHeader() {
                 aria-label="Admin Dashboard"
                 onMouseEnter={() => prefetchRoute('/admin')}
                 onFocus={() => prefetchRoute('/admin')}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[6px] bg-navy px-3.5 text-[13px] font-semibold whitespace-nowrap text-cream transition-colors hover:bg-navy-hover"
+                className="inline-flex min-h-[36px] items-center gap-2 rounded-[6px] bg-navy px-4 text-[13px] font-semibold whitespace-nowrap text-cream transition-colors hover:bg-navy-hover"
               >
-                <LayoutDashboard className="h-3.5 w-3.5" />
+                <LayoutDashboard className="h-4 w-4 stroke-[1.5]" />
                 <span className="hidden md:inline">Dashboard</span>
               </Link>
               <button
                 type="button"
                 aria-label="Sign Out"
                 onClick={() => void signOutAdmin()}
-                className="inline-flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-[6px] border border-border bg-white text-ink-muted transition-colors hover:border-navy hover:text-navy md:w-auto md:px-3"
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[6px] border border-border bg-white text-ink-muted transition-colors hover:border-navy hover:text-navy md:w-auto md:px-3"
                 title="Sign out of Admin Dashboard"
               >
-                <LogOut className="h-3.5 w-3.5" />
+                <LogOut className="h-4 w-4 stroke-[1.5]" />
                 <span className="sr-only md:not-sr-only md:ml-1.5 md:text-xs md:font-semibold">
                   Sign Out
                 </span>
@@ -111,12 +115,13 @@ export function SiteHeader() {
           ) : (
             <Link
               to="/admin"
+              rel="nofollow"
               aria-label="Admin Login"
               onMouseEnter={() => prefetchRoute('/admin')}
               onFocus={() => prefetchRoute('/admin')}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[6px] border border-border bg-surface/80 px-3.5 text-[13px] font-medium whitespace-nowrap text-ink transition-colors hover:border-navy hover:bg-white hover:text-navy"
+              className="inline-flex min-h-[36px] items-center gap-2 rounded-[6px] border border-border bg-surface/80 px-4 text-[13px] font-medium whitespace-nowrap text-ink transition-colors hover:border-navy hover:bg-white hover:text-navy"
             >
-              <Lock className="h-3.5 w-3.5 text-ink-muted" />
+              <Lock className="h-4 w-4 stroke-[1.5] text-ink-muted" />
               <span className="hidden md:inline">Admin Login</span>
             </Link>
           )}
@@ -126,7 +131,7 @@ export function SiteHeader() {
       {drawerOpen && (
         <nav
           aria-label="Mobile Navigation"
-          className="border-t border-border bg-white px-6 pt-3 pb-4 md:hidden"
+          className="border-t border-border bg-[#f8f7f3] px-5 pt-3 pb-4 md:hidden"
         >
           <Link
             to="/"
@@ -165,6 +170,7 @@ export function SiteHeader() {
           </Link>
           <Link
             to="/admin"
+            rel="nofollow"
             onClick={() => setDrawerOpen(false)}
             className="block py-3 text-[15px] font-semibold text-navy"
           >

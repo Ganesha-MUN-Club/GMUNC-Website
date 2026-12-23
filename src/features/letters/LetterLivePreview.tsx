@@ -63,7 +63,7 @@ export function LetterLivePreview({
               Sekretariat GMUNC ITB &middot; Bandung
             </span>
           </div>
-          <span className="font-sans text-[9px] font-bold text-navy">KOP SURAT</span>
+          <span className="font-sans text-[9px] font-semibold text-navy">KOP SURAT</span>
         </div>
 
         <div className="mb-1.5 text-right">
@@ -138,7 +138,7 @@ export function LetterLivePreview({
                 Hormat kami,
                 <br />
                 <i>Secretary General</i> of Ganesha MUN Club
-                <div className="my-2 font-sans text-[9px] italic text-zinc-400">
+                <div className="my-2 font-sans text-[9px] text-ink-muted">
                   [SecGen Signature + GMUNC Stamp]
                 </div>
                 <u className="font-bold">Christian Wilfredo Pakpahan</u>
@@ -200,7 +200,7 @@ export function LetterLivePreview({
                 Mengetahui,
                 <br />
                 Ketua Divisi Academics Ganesha MUN Club
-                <div className="my-2 font-sans text-[9px] italic text-zinc-400">
+                <div className="my-2 font-sans text-[9px] text-ink-muted">
                   [Kadiv Signature]
                 </div>
                 <u className="font-bold">Samuel Lorenzo Simanjuntak</u>
@@ -211,7 +211,7 @@ export function LetterLivePreview({
                 Hormat kami,
                 <br />
                 <i>Secretary General</i> of Ganesha MUN Club
-                <div className="my-2 font-sans text-[9px] italic text-zinc-400">
+                <div className="my-2 font-sans text-[9px] text-ink-muted">
                   [SecGen Signature + Stamp]
                 </div>
                 <u className="font-bold">Christian Wilfredo Pakpahan</u>

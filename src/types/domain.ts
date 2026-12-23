@@ -23,12 +23,22 @@ export interface PillarItem {
   description: string;
 }
 
+export interface PastCabinetEntry {
+  id: string;
+  tenureLabel: string;
+  headline: string;
+  summary: string;
+  groupPhotoUrl: string;
+  pillars?: PillarItem[];
+}
+
 export interface CabinetProfile {
   tenureLabel: string;
   headline: string;
   summary: string;
   groupPhotoUrl: string;
   pillars: PillarItem[];
+  pastCabinets?: PastCabinetEntry[];
 }
 
 export interface CabinetMediaAsset {

@@ -1,3 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /letters/review
+Disallow: /api/
+
+Sitemap: https://gmuncitb.org/sitemap.xml

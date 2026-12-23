@@ -22,9 +22,9 @@ export function AwardsPreviewSection({ awards, loading = false }: AwardsPreviewS
   const trackStyle = { '--marquee-duration': `${durationSeconds}s` } as CSSProperties;
 
   return (
-    <section id="awards" className="band-morph-awards py-12 md:py-16">
-      <div className="mx-auto mb-6 flex max-w-[1220px] flex-wrap items-baseline justify-between gap-3 px-6">
-        <h2 className="m-0 font-serif text-[32px] leading-tight font-medium tracking-[-0.015em] text-ink md:text-[38px]">
+    <section id="awards" className="py-12 md:py-16">
+      <div className="page-container mb-6 flex flex-wrap items-baseline justify-between gap-3">
+        <h2 className="m-0 font-serif text-[32px] leading-tight font-medium text-ink md:text-[38px]">
           Delegation Honours
         </h2>
 
@@ -32,7 +32,7 @@ export function AwardsPreviewSection({ awards, loading = false }: AwardsPreviewS
           to="/awards"
           className="text-sm font-semibold text-navy transition-colors hover:text-navy-hover hover:underline"
         >
-          View All &rarr;
+          View all &rarr;
         </Link>
       </div>
 
@@ -40,7 +40,7 @@ export function AwardsPreviewSection({ awards, loading = false }: AwardsPreviewS
         <div
           aria-busy="true"
           aria-label="Loading delegation awards"
-          className="mx-auto max-w-[1220px] px-6"
+          className="page-container"
         >
           <div className="flex gap-4 overflow-hidden">
             {[0, 1, 2, 3].map((slot) => (
@@ -52,14 +52,14 @@ export function AwardsPreviewSection({ awards, loading = false }: AwardsPreviewS
           </div>
         </div>
       ) : awards.length === 0 ? (
-        <div className="mx-auto max-w-[1220px] px-6">
+        <div className="page-container">
           <div className="border-t border-b border-navy/12 py-8 text-center text-sm text-ink-muted">
             No awards recorded yet.
           </div>
         </div>
       ) : (
         <div
-          className="awards-marquee-viewport mx-auto max-w-[1440px]"
+          className="awards-marquee-viewport w-full"
           aria-label="GMUNC ITB award certificates carousel"
         >
           <div className="awards-marquee-track" style={trackStyle}>

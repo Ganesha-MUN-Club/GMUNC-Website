@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { BrandCrestImg } from '../../src/components/ui/BrandCrestImg';
+import { MemberJourneySection } from '../../src/features/about/MemberJourneySection';
 import { AwardsPreviewSection } from '../../src/features/awards/AwardsPreviewSection';
 import { prefetchRoute } from '../../src/lib/routePrefetch';
 
@@ -69,5 +70,16 @@ describe('Performance optimizations', () => {
     expect(() => prefetchRoute('/about')).not.toThrow();
     expect(() => prefetchRoute('/awards?filter=best')).not.toThrow();
     expect(() => prefetchRoute('/non-existent-route')).not.toThrow();
+  });
+
+  it('renders MemberJourneySection safely in SSR as a 4-stage Bridging timeline without coded card artifacts', () => {
+    const journeyMarkup = renderToStaticMarkup(createElement(MemberJourneySection));
+    expect(journeyMarkup).toContain('Open Registration');
+    expect(journeyMarkup).toContain('Bridging Orientation');
+    expect(journeyMarkup).toContain('Inauguration &amp; Bi-Weekly Prep');
+    expect(journeyMarkup).toContain('Delegations &amp; ITBMUN');
+    expect(journeyMarkup).toContain('Zero prior MUN needed');
+    expect(journeyMarkup).not.toContain('OHU-01');
+    expect(journeyMarkup).not.toContain('Specimen 01 / 04');
   });
 });
