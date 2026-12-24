@@ -23,6 +23,7 @@ rules_version = '2';
 //   - contactEmail: string (required, <= 200 chars)
 //   - b2oSummary: string (required, <= 1500 chars)
 //   - instagramFeedUrl: string (optional, <= 300 chars)
+//   - instagramPostLimit: int (optional, 6 | 12)
 //   - socialLinks: map { instagram: string (<= 500), linkedin: string (<= 500) } (required)
 //   - memberGatewayLinks: list of maps { id, label, url, description } (required, <= 12 items)
 //   - updatedAt: number (optional, epoch ms)
@@ -334,6 +335,7 @@ service cloud.firestore {
           'contactEmail',
           'b2oSummary',
           'instagramFeedUrl',
+          'instagramPostLimit',
           'socialLinks',
           'memberGatewayLinks',
           'updatedAt'
@@ -384,6 +386,10 @@ service cloud.firestore {
               || data.instagramFeedUrl.matches('^https://feeds\\.behold\\.so/[a-zA-Z0-9_-]{4,64}$')
             )
           )
+        )
+        && (
+          !('instagramPostLimit' in data)
+          || (data.instagramPostLimit is int && data.instagramPostLimit in [6, 12])
         )
         && data.socialLinks is map
         && hasOnlyAllowedFields(data.socialLinks, ['instagram', 'linkedin'])

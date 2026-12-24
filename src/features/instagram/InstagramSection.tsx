@@ -5,6 +5,7 @@ import { extractInstagramHandle } from '../../lib/contactLinks';
 export interface InstagramSectionProps {
   feedUrl?: string;
   instagramProfileUrl: string;
+  postLimit?: 6 | 12;
 }
 
 type InstagramMediaType = 'IMAGE' | 'VIDEO' | 'CAROUSEL_ALBUM';
@@ -223,7 +224,17 @@ function MediaTypeCornerIcon({ mediaType }: { mediaType: InstagramMediaType }) {
   return null;
 }
 
-export function InstagramSection({ feedUrl, instagramProfileUrl }: InstagramSectionProps) {
+function firstCaptionLine(caption: string): string {
+  const first = caption.split(/\r?\n/).find((line) => line.trim().length > 0) ?? '';
+  return first.trim();
+}
+
+export function InstagramSection({
+  feedUrl,
+  instagramProfileUrl,
+  postLimit = 6
+}: InstagramSectionProps) {
+  const safeLimit: 6 | 12 = postLimit === 12 ? 12 : 6;
   const [posts, setPosts] = useState<InstagramPost[]>(CURATED_POSTS);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
   const igHandle = extractInstagramHandle(instagramProfileUrl);
@@ -239,15 +250,18 @@ export function InstagramSection({ feedUrl, instagramProfileUrl }: InstagramSect
 
     async function loadFeed(targetUrl: string) {
       try {
-        const res = await fetch(`/api/instagram?url=${encodeURIComponent(targetUrl)}`, {
-          signal: controller.signal
-        });
+        const res = await fetch(
+          `/api/instagram?url=${encodeURIComponent(targetUrl)}&limit=${safeLimit}`,
+          {
+            signal: controller.signal
+          }
+        );
         if (!res.ok) {
           return;
         }
         const data = (await res.json()) as { posts?: InstagramPost[] };
         if (Array.isArray(data.posts) && data.posts.length > 0) {
-          setPosts(data.posts.slice(0, 6));
+          setPosts(data.posts.slice(0, safeLimit));
           setBrokenImages({});
         }
       } catch {
@@ -257,7 +271,7 @@ export function InstagramSection({ feedUrl, instagramProfileUrl }: InstagramSect
 
     void loadFeed(trimmed);
     return () => controller.abort();
-  }, [feedUrl]);
+  }, [feedUrl, safeLimit]);
 
   return (
     <section id="instagram" className="py-12 md:py-20">
@@ -279,11 +293,12 @@ export function InstagramSection({ feedUrl, instagramProfileUrl }: InstagramSect
           </a>
         </div>
 
-        <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 lg:grid lg:grid-cols-6 lg:overflow-visible lg:pb-0">
+        <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
           {posts.map((post, idx) => {
             const fallbackVariant = CURATED_POSTS[idx % CURATED_POSTS.length].artworkKey ?? 'gavel-dais';
             const showRemoteImage = Boolean(post.mediaUrl) && !brokenImages[post.id];
             const dateText = formatPostDate(post.timestamp);
+            const leadCaption = firstCaptionLine(post.caption);
 
             return (
               <a
@@ -291,13 +306,14 @@ export function InstagramSection({ feedUrl, instagramProfileUrl }: InstagramSect
                 href={post.permalink || instagramProfileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex w-[212px] shrink-0 snap-start flex-col lg:w-auto"
+                title={post.caption || `View @${igHandle} post`}
+                className="group flex flex-col"
               >
-                <div className="relative aspect-square w-full overflow-hidden rounded-[6px] bg-white ring-1 ring-navy/12 transition-colors duration-150 group-hover:ring-navy/35">
+                <div className="relative aspect-square w-full overflow-hidden rounded-[6px] bg-white ring-1 ring-navy/12 transition-colors duration-150 group-hover:ring-navy/45">
                   {showRemoteImage ? (
                     <img
                       src={post.mediaUrl}
-                      alt={post.caption || 'GMUNC ITB Instagram post'}
+                      alt={leadCaption || 'GMUNC ITB Instagram post'}
                       width={400}
                       height={400}
                       loading="lazy"
@@ -316,14 +332,14 @@ export function InstagramSection({ feedUrl, instagramProfileUrl }: InstagramSect
                   <MediaTypeCornerIcon mediaType={post.mediaType} />
                 </div>
 
-                <div className="flex flex-1 flex-col justify-between pt-3">
-                  <p className="m-0 line-clamp-3 text-[12px] leading-[1.45] text-ink group-hover:text-navy">
-                    {post.caption}
+                <div className="pt-2.5">
+                  <p className="m-0 truncate text-[12px] leading-[1.45] text-ink group-hover:text-navy">
+                    {leadCaption}
                   </p>
                   {dateText && (
                     <time
                       dateTime={post.timestamp}
-                      className="mt-2 block text-[11px] text-ink-muted tabular-nums"
+                      className="mt-1 block text-[11px] text-ink-muted tabular-nums"
                     >
                       {dateText}
                     </time>

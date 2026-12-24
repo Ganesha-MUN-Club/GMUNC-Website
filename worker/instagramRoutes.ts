@@ -68,7 +68,10 @@ function normalizeMediaType(raw: unknown): NormalizedInstagramPost['mediaType'] 
   return 'IMAGE';
 }
 
-function normalizeBeholdPayload(payload: unknown): NormalizedInstagramPost[] | null {
+function normalizeBeholdPayload(
+  payload: unknown,
+  limit: 6 | 12 = 6
+): NormalizedInstagramPost[] | null {
   let rawPosts: unknown[] | null = null;
   if (Array.isArray(payload)) {
     rawPosts = payload;
@@ -84,7 +87,7 @@ function normalizeBeholdPayload(payload: unknown): NormalizedInstagramPost[] | n
     return null;
   }
 
-  return rawPosts.slice(0, 6).map((item, idx) => {
+  return rawPosts.slice(0, limit).map((item, idx) => {
     const post = (item && typeof item === 'object' ? item : {}) as BeholdRawPost;
     const mediumUrl =
       post.sizes && typeof post.sizes === 'object' && post.sizes.medium
@@ -166,7 +169,9 @@ instagramRoutes.get('/instagram', async (c) => {
     return c.json({ error: 'Instagram Behold feed returned invalid JSON.' }, 502);
   }
 
-  const posts = normalizeBeholdPayload(rawPayload);
+  const limitParam = c.req.query('limit');
+  const limit: 6 | 12 = limitParam === '12' ? 12 : 6;
+  const posts = normalizeBeholdPayload(rawPayload, limit);
   if (!posts) {
     return c.json({ error: 'Instagram Behold feed payload had unexpected structure.' }, 502);
   }

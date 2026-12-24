@@ -71,6 +71,7 @@ export interface SiteSettings {
   contactEmail: string;
   b2oSummary: string;
   instagramFeedUrl?: string;
+  instagramPostLimit?: 6 | 12;
   socialLinks: {
     instagram: string;
     linkedin: string;

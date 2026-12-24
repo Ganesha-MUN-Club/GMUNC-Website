@@ -366,7 +366,7 @@ export function SiteDetailsTab({
             />
           </label>
 
-          <label className="block md:col-span-2">
+          <label className="block">
             <span className="mb-1 block text-xs font-semibold text-ink">
               Instagram Behold JSON Feed URL
             </span>
@@ -383,6 +383,25 @@ export function SiteDetailsTab({
               }
               className="min-h-[42px] w-full rounded-[6px] border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
             />
+          </label>
+
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold text-ink">
+              Home Instagram Gallery Posts
+            </span>
+            <select
+              value={draftSettings.instagramPostLimit ?? 6}
+              onChange={(e) =>
+                setDraftSettings({
+                  ...draftSettings,
+                  instagramPostLimit: Number(e.target.value) === 12 ? 12 : 6
+                })
+              }
+              className="min-h-[42px] w-full rounded-[6px] border border-border bg-surface px-3 text-sm text-ink focus:border-navy focus:bg-white focus:outline-2 focus:outline-navy/25"
+            >
+              <option value={6}>6 posts (1 row on desktop)</option>
+              <option value={12}>12 posts (2 rows on desktop)</option>
+            </select>
           </label>
 
           <label className="block md:col-span-2">

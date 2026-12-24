@@ -20,25 +20,22 @@ const CREST_ELEMENTS: CrestElement[] = [
   {
     code: '01',
     title: 'Ganesha',
-    leadIn: 'ITB scholarly heritage.',
-    description:
-      'Symbolizes intellectual scholarship, clarity of judgment, and our institutional roots at ITB.',
+    leadIn: 'ITB roots.',
+    description: 'Connects the club directly to ITB and its academic tradition in Bandung.',
     pinPosition: { top: '54%', left: '50%' }
   },
   {
     code: '02',
     title: 'UN Azimuthal World Map',
-    leadIn: 'Global multilateral lens.',
-    description:
-      'Represents multilateralism, cross-border perspective, and disciplined engagement with global affairs.',
+    leadIn: 'Global outlook.',
+    description: 'Marks our focus on international affairs and multilateral debate.',
     pinPosition: { top: '21%', left: '50%' }
   },
   {
     code: '03',
     title: 'Olive Laurels',
-    leadIn: 'Principled diplomacy.',
-    description:
-      'Stands for diplomatic consensus, peaceful resolution, and principled representation across circuits.',
+    leadIn: 'Peaceful diplomacy.',
+    description: 'Borrowed from the UN emblem to reflect consensus-building and negotiation.',
     pinPosition: { top: '73%', left: '18%' }
   }
 ];
@@ -146,9 +143,7 @@ export function AboutPage() {
             <div>
               <div className="mb-3 flex items-center gap-2.5">
                 <span aria-hidden="true" className="block h-[2px] w-6 bg-navy" />
-                <p className="m-0 text-xs font-semibold text-navy tabular-nums">
-                  Est. 2011, ITB Ganesha Campus
-                </p>
+                <p className="m-0 text-xs font-semibold text-navy">ITB Ganesha Campus</p>
               </div>
               <h1 className="m-0 font-serif text-[40px] leading-[1.04] font-medium tracking-[-0.02em] text-ink md:text-[56px]">
                 Ganesha Model United Nations Club ITB
@@ -156,10 +151,10 @@ export function AboutPage() {
               <p className="mt-5 mb-0 max-w-[62ch] text-base leading-[1.7] text-ink-muted md:text-[17px]">
                 Known as <strong className="font-semibold text-ink">GMUNC</strong> or{' '}
                 <strong className="font-semibold text-ink">Ganesha MUN</strong>, we are ITB&apos;s
-                student-run Model United Nations and diplomacy club (UKM under KM ITB and Ditmawa
-                ITB). Since 2011, we have trained students from engineering, science, art, and
-                business faculties to research global policy, negotiate under pressure, and
-                represent ITB at national and international MUN conferences.
+                Model United Nations and diplomacy UKM under KM ITB and Ditmawa ITB. We train
+                students from engineering, science, art, and business faculties to research global
+                policy, negotiate under pressure, and represent ITB at national and international
+                MUN conferences.
               </p>
             </div>
 
@@ -214,8 +209,7 @@ export function AboutPage() {
               Our delegates represent ITB across national and international circuits including{' '}
               <strong className="font-medium text-ink">{FLAGSHIP_CIRCUITS.join(', ')}</strong>,
               alongside hosting our flagship conference{' '}
-              <strong className="font-medium text-ink">ITBMUN</strong>, open across all faculties
-              and cohorts.
+              <strong className="font-medium text-ink">ITBMUN</strong>.
             </p>
           </div>
 

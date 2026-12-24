@@ -274,6 +274,7 @@ export function serializeSiteSettingsPayload(settings: SiteSettings, now: number
     contactEmail: settings.contactEmail.trim().slice(0, 200),
     b2oSummary: settings.b2oSummary.trim().slice(0, 1500),
     instagramFeedUrl: sanitizeBeholdFeedUrl(settings.instagramFeedUrl),
+    instagramPostLimit: settings.instagramPostLimit === 12 ? 12 : 6,
     socialLinks: {
       instagram: normalizeInstagramProfileUrl(settings.socialLinks.instagram).slice(0, 500),
       linkedin: sanitizeExternalHttpsUrl(settings.socialLinks.linkedin.trim().slice(0, 500), '')
@@ -312,6 +313,7 @@ export function hydrateSiteSettings(data: Partial<SiteSettings>): SiteSettings {
       typeof data.instagramFeedUrl === 'string'
         ? sanitizeBeholdFeedUrl(data.instagramFeedUrl)
         : (DEFAULT_SITE_SETTINGS.instagramFeedUrl ?? ''),
+    instagramPostLimit: data.instagramPostLimit === 12 ? 12 : 6,
     socialLinks: {
       ...DEFAULT_SITE_SETTINGS.socialLinks,
       ...(data.socialLinks ?? {}),

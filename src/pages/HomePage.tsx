@@ -66,6 +66,7 @@ export function HomePage() {
         <InstagramSection
           feedUrl={settings.instagramFeedUrl}
           instagramProfileUrl={settings.socialLinks.instagram}
+          postLimit={settings.instagramPostLimit ?? 6}
         />
       </FeatureErrorBoundary>
       <FeatureErrorBoundary featureName="ITB Location Map">

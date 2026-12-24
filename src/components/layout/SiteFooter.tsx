@@ -30,7 +30,7 @@ export function SiteFooter() {
               </strong>
             </div>
             <p className="m-0 max-w-[36ch] text-[13px] leading-relaxed text-cream/75">
-              Est. 2011. Student-run Model United Nations &amp; diplomacy club (UKM) at ITB.
+              Official Model United Nations and diplomacy club at ITB.
             </p>
           </div>
 
@@ -118,10 +118,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-6 flex flex-col justify-between gap-2 border-t border-white/15 pt-4 text-xs text-cream/70 tabular-nums sm:flex-row sm:items-center">
-          <span>
-            Ganesha Model United Nations Club ITB, student-run UKM under KM ITB and Direktorat
-            Kemahasiswaan ITB (Ditmawa)
-          </span>
+          <span>Ganesha Model United Nations Club ITB, UKM under KM ITB and Ditmawa ITB</span>
           <span>gmuncitb.org, Ganesha Campus, Bandung</span>
         </div>
       </div>

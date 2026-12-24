@@ -16,6 +16,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   b2oSummary:
     'GMUNC ITB works with corporations, NGOs, and policy institutions on CSR programs, diplomatic workshops, and international delegation sponsorships.',
   instagramFeedUrl: '',
+  instagramPostLimit: 6,
   socialLinks: {
     instagram: 'https://www.instagram.com/gmunc_itb/',
     linkedin: 'https://linkedin.com/company/ganesha-mun-club-itb'

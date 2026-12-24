@@ -18,14 +18,15 @@ export function ClubIdentityStrip() {
             <div className="max-w-[66ch]">
               <div className="flex items-center gap-2.5">
                 <span aria-hidden="true" className="block h-[2px] w-6 bg-navy" />
-                <p className="m-0 text-xs font-semibold text-navy tabular-nums">
-                  Est. 2011, student-run UKM at ITB
+                <p className="m-0 text-xs font-semibold text-navy">
+                  Model United Nations at ITB
                 </p>
               </div>
-              <p className="mt-3 mb-0 font-serif text-[22px] leading-[1.32] font-medium text-ink sm:text-[24px] md:text-[30px]">
-                ITB&apos;s official Model United Nations and diplomacy club, open to freshmen,
-                sophomores, and older cohorts across all ITB campuses through our semester-long
-                Bridging orientation with no prior experience required.
+              <p className="mt-3 mb-0 font-serif text-[21px] leading-[1.35] font-medium text-ink sm:text-[23px] md:text-[28px]">
+                ITB&apos;s official Model United Nations and diplomacy club brings together students
+                from engineering, science, art, and business, with no prior experience required.
+                Members practice global policy research, public speaking, and negotiation under
+                pressure to represent ITB on national and international MUN circuits.
               </p>
             </div>
           </div>
