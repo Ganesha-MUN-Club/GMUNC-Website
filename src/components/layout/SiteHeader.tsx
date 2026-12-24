@@ -1,14 +1,35 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { LayoutDashboard, Lock, LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { prefetchRoute } from '../../lib/routePrefetch';
 import { BrandCrestImg } from '../ui/BrandCrestImg';
+import { MascotPose } from '../ui/MascotPose';
 
 export function SiteHeader() {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [brandPopped, setBrandPopped] = useState(false);
+  const popTimerRef = useRef<number | null>(null);
   const { pathname } = useLocation();
   const { isAdmin, signOutAdmin } = useAuth();
+
+  useEffect(() => {
+    return () => {
+      if (popTimerRef.current !== null) {
+        window.clearTimeout(popTimerRef.current);
+      }
+    };
+  }, []);
+
+  function triggerBrandPop() {
+    setBrandPopped(true);
+    if (popTimerRef.current !== null) {
+      window.clearTimeout(popTimerRef.current);
+    }
+    popTimerRef.current = window.setTimeout(() => {
+      setBrandPopped(false);
+    }, 1600);
+  }
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -33,7 +54,7 @@ export function SiteHeader() {
     }`;
 
   return (
-    <header className="sticky top-0 z-50 bg-[#f8f7f3]/88 shadow-[0_1px_0_rgba(20,35,74,0.06)] backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-t-[3px] border-t-navy border-b border-b-navy/15 bg-[#f8f7f3]/92 backdrop-blur-md">
       <div className="page-container grid h-[72px] grid-cols-[1fr_auto_1fr] items-center gap-5 md:h-[80px]">
         <div className="flex items-center gap-3">
           <button
@@ -70,18 +91,43 @@ export function SiteHeader() {
           </nav>
         </div>
 
-        <Link
-          to="/"
-          title="Ganesha Model United Nations Club ITB"
-          className="brand-shine h-[62px] w-[62px] md:h-[72px] md:w-[72px]"
-        >
-          <BrandCrestImg
-            alt="GMUNC ITB Crest"
-            size="sm"
-            priority={true}
-            className="h-[50px] w-[50px] object-contain md:h-[58px] md:w-[58px]"
-          />
-        </Link>
+        <div className="group/brand relative flex items-center justify-center">
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute top-1/2 -left-7 z-0 -translate-y-1/2 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:-left-9 ${
+              brandPopped
+                ? '-translate-x-1.5 -rotate-6 scale-100 opacity-100'
+                : 'translate-x-6 translate-y-1 -rotate-12 scale-75 opacity-0 group-hover/brand:-translate-x-1.5 group-hover/brand:translate-y-0 group-hover/brand:-rotate-6 group-hover/brand:scale-100 group-hover/brand:opacity-100 group-focus-within/brand:-translate-x-1.5 group-focus-within/brand:translate-y-0 group-focus-within/brand:-rotate-6 group-focus-within/brand:scale-100 group-focus-within/brand:opacity-100'
+            }`}
+          >
+            <MascotPose pose="wave-hello" className="h-9 w-auto sm:h-11" />
+          </span>
+
+          <Link
+            to="/"
+            onClick={triggerBrandPop}
+            title="Ganesha Model United Nations Club ITB"
+            className="brand-shine relative z-10 h-[64px] w-[64px] bg-[#f8f7f3] md:h-[74px] md:w-[74px]"
+          >
+            <BrandCrestImg
+              alt="GMUNC ITB Crest"
+              size="sm"
+              priority={true}
+              className="h-[61px] w-[61px] object-contain md:h-[70px] md:w-[70px]"
+            />
+          </Link>
+
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute top-1/2 -right-7 z-0 -translate-y-1/2 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:-right-9 ${
+              brandPopped
+                ? 'translate-x-1.5 rotate-6 scale-100 opacity-100'
+                : '-translate-x-6 translate-y-1 rotate-12 scale-75 opacity-0 group-hover/brand:translate-x-1.5 group-hover/brand:translate-y-0 group-hover/brand:rotate-6 group-hover/brand:scale-100 group-hover/brand:opacity-100 group-focus-within/brand:translate-x-1.5 group-focus-within/brand:translate-y-0 group-focus-within/brand:rotate-6 group-focus-within/brand:scale-100 group-focus-within/brand:opacity-100'
+            }`}
+          >
+            <MascotPose pose="cheering" className="h-9 w-auto sm:h-11" />
+          </span>
+        </div>
 
         <div className="flex items-center justify-end gap-4 md:gap-6">
           <nav className="hidden items-center gap-7 md:flex" aria-label="Primary Right">

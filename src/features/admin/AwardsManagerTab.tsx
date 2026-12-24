@@ -373,8 +373,8 @@ export function AwardsManagerTab({
                     </span>
                   </div>
                   <p className="mt-1 mb-0 truncate text-xs text-ink-muted">
-                    <em>{item.countryOrRole}</em>
-                    {item.council ? ` · ${item.council}` : ''} &middot; {item.conference}
+                    <span>{item.countryOrRole}</span>
+                    {item.council ? `, ${item.council}` : ''}, {item.conference}
                   </p>
                 </div>
 

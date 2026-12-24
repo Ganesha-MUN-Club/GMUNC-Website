@@ -213,8 +213,8 @@ export function AwardFormCard({
                         </span>
                       </div>
                       <p className="mt-0.5 mb-0 text-ink-muted">
-                        {existing.countryOrRole ? `${existing.countryOrRole} · ` : ''}
-                        {existing.council} · {existing.conference} ({existing.eventDate})
+                        {existing.countryOrRole ? `${existing.countryOrRole}, ` : ''}
+                        {existing.council}, {existing.conference} ({existing.eventDate})
                       </p>
                       <p className="mt-0.5 mb-0 text-[10.5px] text-amber-800">{reason}</p>
                     </li>

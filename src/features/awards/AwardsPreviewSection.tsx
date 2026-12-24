@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
+import { MascotPose } from '../../components/ui/MascotPose';
 import type { Award } from '../../types/domain';
 import { AwardCertificateCard } from './AwardCertificateCard';
 
@@ -22,11 +23,17 @@ export function AwardsPreviewSection({ awards, loading = false }: AwardsPreviewS
   const trackStyle = { '--marquee-duration': `${durationSeconds}s` } as CSSProperties;
 
   return (
-    <section id="awards" className="py-12 md:py-16">
-      <div className="page-container mb-6 flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="m-0 font-serif text-[32px] leading-tight font-medium text-ink md:text-[38px]">
-          Delegation Honours
-        </h2>
+    <section id="awards" className="py-10 md:py-16">
+      <div className="page-container mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div className="flex items-end gap-3">
+          <div>
+            <span aria-hidden="true" className="mb-3 block h-[2px] w-8 bg-navy" />
+            <h2 className="m-0 font-serif text-[32px] leading-tight font-medium text-ink md:text-[38px]">
+              Delegation Honours
+            </h2>
+          </div>
+          <MascotPose pose="cheering" className="h-14 w-auto shrink-0 sm:h-16" />
+        </div>
 
         <Link
           to="/awards"

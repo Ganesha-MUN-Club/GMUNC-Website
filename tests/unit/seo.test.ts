@@ -19,8 +19,10 @@ describe('SEO configuration, route metadata, and crawl hygiene', () => {
       expect(meta.canonicalUrl).toBe(path === '/' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${path}`);
       expect(meta.title.length).toBeGreaterThanOrEqual(25);
       expect(meta.title.length).toBeLessThanOrEqual(65);
+      expect(meta.title).not.toMatch(/[—–·]/);
       expect(meta.description.length).toBeGreaterThanOrEqual(110);
       expect(meta.description.length).toBeLessThanOrEqual(165);
+      expect(meta.description).not.toMatch(/[—–·]/);
       titles.add(meta.title);
     }
 
@@ -114,7 +116,7 @@ describe('SEO configuration, route metadata, and crawl hygiene', () => {
 
     const aboutHtml = rewriteHtmlStringForRoute(rawHtml, '/about');
     expect(aboutHtml).toContain('<link rel="canonical" href="https://gmuncitb.org/about" />');
-    expect(aboutHtml).toContain('About GMUNC ITB — UKM MUN ITB, Bridging, Crest &amp; Cabinet');
+    expect(aboutHtml).toContain('About GMUNC ITB | UKM MUN ITB, Bridging, Crest &amp; Cabinet');
     expect(aboutHtml).toContain('lang="id"');
     expect(aboutHtml).toContain('Bridging');
 

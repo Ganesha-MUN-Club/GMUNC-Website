@@ -260,12 +260,15 @@ export function InstagramSection({ feedUrl, instagramProfileUrl }: InstagramSect
   }, [feedUrl]);
 
   return (
-    <section id="instagram" className="py-16 md:py-20">
+    <section id="instagram" className="py-12 md:py-20">
       <div className="page-container">
-        <div className="mb-8 flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className="m-0 font-serif text-[32px] leading-tight font-medium text-ink md:text-[38px]">
-            Dispatches from @{igHandle}
-          </h2>
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span aria-hidden="true" className="mb-3 block h-[2px] w-8 bg-navy" />
+            <h2 className="m-0 font-serif text-[32px] leading-tight font-medium text-ink md:text-[38px]">
+              Dispatches from @{igHandle}
+            </h2>
+          </div>
           <a
             href={instagramProfileUrl}
             target="_blank"

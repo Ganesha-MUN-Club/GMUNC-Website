@@ -148,7 +148,7 @@ export function LetterQueuePanel({
                     {LETTER_TYPES[selectedRequest.letterType].label}
                   </div>
                   <div className="mt-0.5 text-sm font-semibold text-ink">
-                    {selectedRequest.nama} — NIM {selectedRequest.nim}
+                    {selectedRequest.nama} (NIM {selectedRequest.nim})
                   </div>
                   <div className="text-ink-muted">{selectedRequest.requesterEmail}</div>
                 </div>

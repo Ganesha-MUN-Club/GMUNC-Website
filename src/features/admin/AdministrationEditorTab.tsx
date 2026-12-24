@@ -182,8 +182,8 @@ export function AdministrationEditorTab({
         {pendingMedia && (
           <div className="mb-4 rounded-[6px] border border-navy/25 bg-surface p-3.5 text-xs text-ink">
             <p className="m-0 font-semibold text-navy tabular-nums">
-              Compressed Preview ({pendingMedia.width}&times;{pendingMedia.height}px &middot;{' '}
-              {Math.round(pendingMedia.byteSize / 1024)} KB &middot; {pendingMedia.mimeType})
+              Compressed Preview ({pendingMedia.width}&times;{pendingMedia.height}px,{' '}
+              {Math.round(pendingMedia.byteSize / 1024)} KB, {pendingMedia.mimeType})
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button

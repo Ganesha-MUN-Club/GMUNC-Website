@@ -10,14 +10,14 @@ export interface RouteSeoMeta {
 
 export const ROUTE_SEO_MAP: Record<string, RouteSeoMeta> = {
   '/': {
-    title: 'GMUNC ITB — Official ITB MUN Club & UKM | Ganesha MUN',
+    title: 'GMUNC ITB | Official ITB MUN Club & UKM, Ganesha MUN',
     description:
       'Official website of Ganesha Model United Nations Club (GMUNC ITB), ITB’s MUN UKM Est. 2011. Bridging orientation, bi-weekly MUN training, and ITBMUN.',
     canonicalUrl: `${SITE_ORIGIN}/`,
     robots: 'index, follow'
   },
   '/about': {
-    title: 'About GMUNC ITB — UKM MUN ITB, Bridging, Crest & Cabinet',
+    title: 'About GMUNC ITB | UKM MUN ITB, Bridging, Crest & Cabinet',
     description:
       'Founded August 14, 2011, GMUNC ITB is ITB’s official MUN UKM under KM ITB & Ditmawa. Explore Bridging, OHU ITB, WorldMUN, SMUN, NTUMUN, and ITBMUN.',
     canonicalUrl: `${SITE_ORIGIN}/about`,
@@ -33,12 +33,12 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoMeta> = {
   '/letters': {
     title: 'Official Letter Request Portal | GMUNC ITB',
     description:
-      'Request official GMUNC ITB Secretariat letters — Surat Keterangan Aktif, SKPI, and Surat Izin Kegiatan — with live A4 draft preview for active members.',
+      'Request official GMUNC ITB Secretariat letters (Surat Keterangan Aktif, SKPI, and Surat Izin Kegiatan) with live A4 draft preview for active members.',
     canonicalUrl: `${SITE_ORIGIN}/letters`,
     robots: 'index, follow'
   },
   '/contact': {
-    title: 'Contact & Partnerships — Sponsor ITB MUN | GMUNC ITB',
+    title: 'Contact & Partnerships | Sponsor ITB MUN at GMUNC ITB',
     description:
       'Partner with GMUNC ITB to sponsor national and international ITB MUN delegations or ITBMUN, or reach our cabinet for CSR, workshops, and media.',
     canonicalUrl: `${SITE_ORIGIN}/contact`,

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MascotPose } from '../../components/ui/MascotPose';
 
 interface TimelineStage {
   step: string;
@@ -11,15 +12,15 @@ interface TimelineStage {
 const TIMELINE_STAGES: TimelineStage[] = [
   {
     step: '01',
-    phase: 'Aug – Sep · OHU ITB',
+    phase: 'Aug to Sep, OHU ITB',
     title: 'Open Registration',
     summary:
       'Register after OSKM ITB during Open House Unit across all campuses and undergraduate cohorts.',
-    details: ['All ITB campuses', 'Freshmen to seniors', 'Zero prior MUN needed']
+    details: ['All ITB campuses', 'Freshmen to seniors', 'No prior MUN needed']
   },
   {
     step: '02',
-    phase: '1 Semester · Required',
+    phase: '1 Semester, Required',
     title: 'Bridging Orientation',
     summary:
       'Complete GMUNC’s semester-long orientation curriculum and pass simulations required for membership.',
@@ -48,16 +49,19 @@ export function MemberJourneySection() {
 
   return (
     <div className="pt-4">
-      <span aria-hidden="true" className="mb-4 block h-px w-10 bg-navy/35" />
-      <div className="mb-8 flex flex-wrap items-baseline justify-between gap-4">
-        <div>
-          <p className="m-0 text-xs font-medium text-navy">Member pathway</p>
-          <h3 className="mt-1 mb-0 font-serif text-[26px] leading-snug font-medium text-ink md:text-[30px]">
-            From Registration to Inauguration &amp; Delegations
-          </h3>
+      <span aria-hidden="true" className="mb-4 block h-[2px] w-10 bg-navy" />
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div className="flex items-end gap-3.5">
+          <div>
+            <p className="m-0 text-xs font-semibold text-navy">Member pathway</p>
+            <h3 className="mt-1 mb-0 font-serif text-[26px] leading-snug font-medium text-ink md:text-[30px]">
+              From Registration to Inauguration &amp; Delegations
+            </h3>
+          </div>
+          <MascotPose pose="passed-celebrate" className="hidden h-16 w-auto shrink-0 sm:block" />
         </div>
         <span className="font-mono text-xs text-ink-muted tabular-nums">
-          4 Stages &middot; 1 Orientation Semester
+          4 Stages, 1 Orientation Semester
         </span>
       </div>
 

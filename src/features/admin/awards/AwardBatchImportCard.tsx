@@ -37,9 +37,9 @@ export function AwardBatchImportCard({
             Batch Import Preview: {batchFilename}
           </h3>
           <p className="mt-1 mb-0 text-xs text-ink-muted">
-            {batchRows.length} rows parsed ·{' '}
+            {batchRows.length} rows parsed.{' '}
             {flaggedBatchCount > 0
-              ? `${flaggedBatchCount} flagged for similarity (exact duplicates unchecked by default — check or uncheck any row before uploading).`
+              ? `${flaggedBatchCount} flagged for similarity (exact duplicates unchecked by default; check or uncheck any row before uploading).`
               : 'Zero duplicates found against current Firebase records.'}
           </p>
         </div>
@@ -100,14 +100,13 @@ export function AwardBatchImportCard({
                 )}
               </div>
               <p className="mt-0.5 mb-0 text-ink-muted">
-                <em>{row.award.countryOrRole}</em> · {row.award.council} ·{' '}
-                {row.award.conference}
+                <span>{row.award.countryOrRole}</span>, {row.award.council}, {row.award.conference}
               </p>
               {row.matches[0] && (
                 <p className="mt-1 mb-0 text-[11px] text-amber-900">
                   Matches existing: <strong>{row.matches[0].existing.fullName}</strong> (
                   {row.matches[0].existing.awardTitle}, {row.matches[0].existing.council},{' '}
-                  {row.matches[0].existing.conference}, {row.matches[0].existing.eventDate}) —{' '}
+                  {row.matches[0].existing.conference}, {row.matches[0].existing.eventDate}):{' '}
                   {row.matches[0].reason}
                 </p>
               )}

@@ -77,8 +77,8 @@ export function mountHeroDiorama(
     }
 
     const cfg = world.cameraConfig;
-    const isPortrait = aspect < 1.0;
-    const driftScale = isPortrait ? 0.45 : 1.0;
+    const isNarrow = w < 768;
+    const driftScale = isNarrow ? 0.35 : 1.0;
     const driftX = Math.sin(t * 0.28) * cfg.drift[0] * driftScale;
     const driftY = Math.cos(t * 0.20) * cfg.drift[1] * driftScale;
 
@@ -87,11 +87,12 @@ export function mountHeroDiorama(
     let lookY = cfg.look[1];
     let lookZ = cfg.look[2];
 
-    if (isPortrait) {
-      effectiveSpan = Math.min(27.5, Math.max(20.5, 14.5 / Math.max(0.48, aspect)));
+    if (isNarrow) {
+      // Fit ~90% of the diorama width (~31.5 world units) cleanly inside mobile viewports
+      effectiveSpan = Math.min(34, Math.max(cfg.span, 31.5 / Math.max(0.72, aspect)));
       lookX = 0.0;
-      lookY = 1.9;
-      lookZ = 1.4;
+      lookY = 2.6;
+      lookZ = 0.9;
     } else if (aspect < 1.45) {
       effectiveSpan = cfg.span * (1.45 / Math.max(0.95, aspect));
     }

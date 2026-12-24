@@ -17,6 +17,8 @@ rules_version = '2';
 //   - locationAddress: string (required, <= 1500 chars)
 //   - locationCoordinates: string (required, <= 200 chars)
 //   - locationMapUrl: string (required, <= 1000 chars)
+//   - locationPhotoUrl: string (optional, 0..2048 chars; '', 'firestore://site_media/location_photo', relative '/...' path, or 'https://...')
+//   - locationCaption: string (optional, 0..240 chars)
 //   - secretariatLabel: string (required, <= 200 chars)
 //   - contactEmail: string (required, <= 200 chars)
 //   - b2oSummary: string (required, <= 1500 chars)
@@ -38,7 +40,7 @@ rules_version = '2';
 //
 // Collection: site_media
 // Document ID: ^[a-z0-9_-]{3,40}$
-// Access: public read ONLY for 'cabinet_current' and 'cabinet_*' slots; signatory signatures & stamp require isGmuncAdmin()
+// Access: public read ONLY for 'cabinet_current', 'cabinet_*', and 'location_photo' slots; signatory signatures & stamp require isGmuncAdmin()
 // Fields:
 //   - dataUrl: string (required, <= 680000 chars, data:image/(webp|jpeg|png);base64,...)
 //   - mimeType: string (required, 'image/webp' | 'image/jpeg' | 'image/png')
@@ -326,6 +328,8 @@ service cloud.firestore {
           'locationAddress',
           'locationCoordinates',
           'locationMapUrl',
+          'locationPhotoUrl',
+          'locationCaption',
           'secretariatLabel',
           'contactEmail',
           'b2oSummary',
@@ -355,6 +359,19 @@ service cloud.firestore {
         && isBoundedString(data.locationAddress, 0, 1500)
         && isBoundedString(data.locationCoordinates, 0, 200)
         && isOptionalHttpsUrl(data.locationMapUrl, 1000)
+        && (
+          !('locationPhotoUrl' in data)
+          || (
+            isBoundedString(data.locationPhotoUrl, 0, 2048)
+            && (
+              data.locationPhotoUrl.size() == 0
+              || data.locationPhotoUrl == 'firestore://site_media/location_photo'
+              || data.locationPhotoUrl.matches('^/[a-zA-Z0-9_-][a-zA-Z0-9_./-]*$')
+              || data.locationPhotoUrl.matches('^https://.+')
+            )
+          )
+        )
+        && (!('locationCaption' in data) || isBoundedString(data.locationCaption, 0, 240))
         && isBoundedString(data.secretariatLabel, 0, 200)
         && isBoundedString(data.contactEmail, 0, 200)
         && isBoundedString(data.b2oSummary, 0, 1500)
@@ -721,10 +738,11 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Inline image media slots: only 'cabinet_current' and 'cabinet_*' are public; signatory signatures & stamp are admin-only
+    // Inline image media slots: only 'cabinet_current', 'cabinet_*', and 'location_photo' are public; signatory signatures & stamp are admin-only
     match /site_media/{mediaId} {
       allow read: if mediaId == 'cabinet_current'
         || mediaId.matches('^cabinet_[a-z0-9_-]{2,32}$')
+        || mediaId == 'location_photo'
         || (mediaId.matches('^[a-z0-9_-]{3,40}$') && isGmuncAdmin());
       allow create, update: if mediaId.matches('^[a-z0-9_-]{3,40}$')
         && isGmuncAdmin()

@@ -233,7 +233,31 @@ function sanitizeAdministrationPhotoUrl(raw: unknown): string {
   return sanitizeExternalHttpsUrl(trimmed, DEFAULT_ADMINISTRATION.groupPhotoUrl);
 }
 
+const LOCATION_MEDIA_REF = 'firestore://site_media/location_photo';
+
+function sanitizeLocationPhotoUrl(raw: unknown): string {
+  if (typeof raw !== 'string' || !raw.trim()) {
+    return DEFAULT_SITE_SETTINGS.locationPhotoUrl ?? '/images/itb-ganesha-aerial.jpg';
+  }
+  const trimmed = raw.trim();
+  if (
+    trimmed === LOCATION_MEDIA_REF ||
+    /^\/[a-zA-Z0-9_-][a-zA-Z0-9_./-]*$/.test(trimmed) ||
+    /^data:image\/(?:webp|jpeg|png);base64,/.test(trimmed)
+  ) {
+    return trimmed;
+  }
+  return sanitizeExternalHttpsUrl(
+    trimmed,
+    DEFAULT_SITE_SETTINGS.locationPhotoUrl ?? '/images/itb-ganesha-aerial.jpg'
+  );
+}
+
 export function serializeSiteSettingsPayload(settings: SiteSettings, now: number) {
+  const storedLocationPhoto = settings.locationPhotoUrl?.startsWith('data:')
+    ? LOCATION_MEDIA_REF
+    : sanitizeLocationPhotoUrl(settings.locationPhotoUrl).slice(0, 2048);
+
   return {
     heroTitle: settings.heroTitle.trim().slice(0, 200),
     heroSubtitle: settings.heroSubtitle.trim().slice(0, 200),
@@ -242,6 +266,10 @@ export function serializeSiteSettingsPayload(settings: SiteSettings, now: number
     locationAddress: settings.locationAddress.trim().slice(0, 1500),
     locationCoordinates: settings.locationCoordinates.trim().slice(0, 200),
     locationMapUrl: sanitizeExternalHttpsUrl(settings.locationMapUrl.trim().slice(0, 1000), ''),
+    locationPhotoUrl: storedLocationPhoto,
+    locationCaption: (settings.locationCaption ?? DEFAULT_SITE_SETTINGS.locationCaption ?? '')
+      .trim()
+      .slice(0, 240),
     secretariatLabel: settings.secretariatLabel.trim().slice(0, 200),
     contactEmail: settings.contactEmail.trim().slice(0, 200),
     b2oSummary: settings.b2oSummary.trim().slice(0, 1500),
@@ -275,6 +303,11 @@ export function hydrateSiteSettings(data: Partial<SiteSettings>): SiteSettings {
       rawLocationMapUrl,
       DEFAULT_SITE_SETTINGS.locationMapUrl
     ),
+    locationPhotoUrl: sanitizeLocationPhotoUrl(data.locationPhotoUrl),
+    locationCaption:
+      typeof data.locationCaption === 'string' && data.locationCaption.trim()
+        ? data.locationCaption.trim().slice(0, 240)
+        : (DEFAULT_SITE_SETTINGS.locationCaption ?? 'Bi-weekly council training'),
     instagramFeedUrl:
       typeof data.instagramFeedUrl === 'string'
         ? sanitizeBeholdFeedUrl(data.instagramFeedUrl)
@@ -322,6 +355,26 @@ export async function fetchSiteContentFromFirestore(): Promise<SiteContentSnapsh
     hasFirestoreDocs = true;
     const data = settingsSnap.data() as Partial<SiteSettings>;
     settings = hydrateSiteSettings(data);
+    if (settings.locationPhotoUrl === LOCATION_MEDIA_REF) {
+      try {
+        const locMediaSnap = await getDoc(doc(db, 'site_media', 'location_photo'));
+        const locMediaData = locMediaSnap.exists()
+          ? (locMediaSnap.data() as Partial<CabinetMediaAsset>)
+          : null;
+        settings = {
+          ...settings,
+          locationPhotoUrl:
+            locMediaData?.dataUrl && typeof locMediaData.dataUrl === 'string'
+              ? locMediaData.dataUrl
+              : DEFAULT_SITE_SETTINGS.locationPhotoUrl
+        };
+      } catch {
+        settings = {
+          ...settings,
+          locationPhotoUrl: DEFAULT_SITE_SETTINGS.locationPhotoUrl
+        };
+      }
+    }
   }
 
   let administration = DEFAULT_ADMINISTRATION;
@@ -559,6 +612,50 @@ export async function resetCabinetPhotoToDefault(
   };
   await saveAdministrationToFirestore(nextProfile);
   return nextProfile;
+}
+
+export async function saveLocationPhotoToFirestore(
+  media: CabinetMediaAsset,
+  currentSettings: SiteSettings
+): Promise<SiteSettings> {
+  const db = getFirebaseDb();
+  if (!db) throw new Error('Firebase is not configured in this environment.');
+  const now = Date.now();
+  const batch = writeBatch(db);
+
+  batch.set(doc(db, 'site_media', 'location_photo'), {
+    dataUrl: media.dataUrl,
+    mimeType: media.mimeType,
+    width: Math.trunc(media.width),
+    height: Math.trunc(media.height),
+    byteSize: Math.trunc(media.byteSize),
+    updatedAt: now
+  });
+
+  const nextSettingsForStore: SiteSettings = {
+    ...currentSettings,
+    locationPhotoUrl: LOCATION_MEDIA_REF
+  };
+  batch.set(doc(db, 'site_settings', 'general'), serializeSiteSettingsPayload(nextSettingsForStore, now));
+  await batch.commit();
+
+  return {
+    ...currentSettings,
+    locationPhotoUrl: media.dataUrl
+  };
+}
+
+export async function resetLocationPhotoToDefault(
+  currentSettings: SiteSettings
+): Promise<SiteSettings> {
+  const db = getFirebaseDb();
+  if (!db) throw new Error('Firebase is not configured in this environment.');
+  const nextSettings: SiteSettings = {
+    ...currentSettings,
+    locationPhotoUrl: DEFAULT_SITE_SETTINGS.locationPhotoUrl
+  };
+  await saveSiteSettingsToFirestore(nextSettings);
+  return nextSettings;
 }
 
 export async function upsertAwardInFirestore(award: Award): Promise<Award> {

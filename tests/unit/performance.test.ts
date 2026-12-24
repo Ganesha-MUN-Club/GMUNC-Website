@@ -78,7 +78,7 @@ describe('Performance optimizations', () => {
     expect(journeyMarkup).toContain('Bridging Orientation');
     expect(journeyMarkup).toContain('Inauguration &amp; Bi-Weekly Prep');
     expect(journeyMarkup).toContain('Delegations &amp; ITBMUN');
-    expect(journeyMarkup).toContain('Zero prior MUN needed');
+    expect(journeyMarkup).toContain('No prior MUN needed');
     expect(journeyMarkup).not.toContain('OHU-01');
     expect(journeyMarkup).not.toContain('Specimen 01 / 04');
   });

@@ -65,6 +65,8 @@ export interface SiteSettings {
   locationAddress: string;
   locationCoordinates: string;
   locationMapUrl: string;
+  locationPhotoUrl?: string;
+  locationCaption?: string;
   secretariatLabel: string;
   contactEmail: string;
   b2oSummary: string;

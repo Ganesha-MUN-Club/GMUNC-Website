@@ -39,6 +39,8 @@ export function AdminPage() {
     removeAward,
     importAwardsBatch,
     updateSiteSettings,
+    uploadLocationPhoto,
+    restoreDefaultLocationPhoto,
     initializeFirestoreDefaults
   } = useSiteContent();
 
@@ -337,6 +339,8 @@ export function AdminPage() {
             <SiteDetailsTab
               settings={settings}
               onSaveSettings={updateSiteSettings}
+              onUploadLocationPhoto={uploadLocationPhoto}
+              onRestoreDefaultLocationPhoto={restoreDefaultLocationPhoto}
               onNotify={notify}
             />
           )}

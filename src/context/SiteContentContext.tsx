@@ -4,9 +4,11 @@ import {
   fetchSiteContentFromFirestore,
   importAwardsBatchToFirestore,
   resetCabinetPhotoToDefault,
+  resetLocationPhotoToDefault,
   saveAdministrationToFirestore,
   saveCabinetPhotoToFirestore,
   saveFaqsToFirestore,
+  saveLocationPhotoToFirestore,
   savePastCabinetPhotoToFirestore,
   saveSiteSettingsToFirestore,
   seedDefaultsToFirestore,
@@ -96,6 +98,8 @@ interface SiteContentContextValue {
   removeAward: (awardId: string) => Promise<void>;
   importAwardsBatch: (items: Award[]) => Promise<void>;
   updateSiteSettings: (settings: SiteSettings) => Promise<void>;
+  uploadLocationPhoto: (media: CabinetMediaAsset) => Promise<void>;
+  restoreDefaultLocationPhoto: () => Promise<void>;
   updateFaqs: (faqs: FaqItem[]) => Promise<void>;
   initializeFirestoreDefaults: () => Promise<void>;
 }
@@ -210,6 +214,22 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
     setHasFirestoreDocs(true);
   }
 
+  async function uploadLocationPhoto(media: CabinetMediaAsset) {
+    const nextSettings = await saveLocationPhotoToFirestore(media, settings);
+    clearCachedSnapshot();
+    setSettings(nextSettings);
+    setSource('firestore');
+    setHasFirestoreDocs(true);
+  }
+
+  async function restoreDefaultLocationPhoto() {
+    const nextSettings = await resetLocationPhotoToDefault(settings);
+    clearCachedSnapshot();
+    setSettings(nextSettings);
+    setSource('firestore');
+    setHasFirestoreDocs(true);
+  }
+
   async function updateFaqs(nextFaqs: FaqItem[]) {
     const saved = await saveFaqsToFirestore(nextFaqs);
     clearCachedSnapshot();
@@ -244,6 +264,8 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
         removeAward,
         importAwardsBatch,
         updateSiteSettings,
+        uploadLocationPhoto,
+        restoreDefaultLocationPhoto,
         updateFaqs,
         initializeFirestoreDefaults
       }}

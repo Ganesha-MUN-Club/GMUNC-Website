@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { MascotPose } from '../../components/ui/MascotPose';
 
 /**
  * Institutional Identity & Proof Strip on Home:
@@ -6,18 +7,27 @@ import { Link } from 'react-router-dom';
  */
 export function ClubIdentityStrip() {
   return (
-    <section aria-label="About GMUNC ITB Overview" className="py-12 md:py-16">
+    <section aria-label="About GMUNC ITB Overview" className="pt-4 pb-10 sm:py-12 md:py-16">
       <div className="page-container">
-        <div className="flex flex-col justify-between gap-6 border-t border-navy/12 pt-8 lg:flex-row lg:items-end">
-          <div className="max-w-[66ch]">
-            <p className="m-0 text-xs font-medium text-navy tabular-nums">
-              Est. 2011 &middot; Student-run UKM at ITB
-            </p>
-            <p className="mt-3 mb-0 font-serif text-[24px] leading-[1.32] font-medium text-ink md:text-[30px]">
-              ITB&apos;s official Model United Nations and diplomacy society — welcoming freshmen,
-              sophomores, and older cohorts across all ITB campuses through our semester-long
-              Bridging orientation with zero prior experience required.
-            </p>
+        <div className="flex flex-col justify-between gap-6 border-t border-navy/18 pt-6 sm:pt-8 lg:flex-row lg:items-end">
+          <div className="flex items-start gap-4 sm:gap-5">
+            <MascotPose
+              pose="wave-hello"
+              className="mt-1 hidden h-20 w-auto shrink-0 sm:block md:h-24"
+            />
+            <div className="max-w-[66ch]">
+              <div className="flex items-center gap-2.5">
+                <span aria-hidden="true" className="block h-[2px] w-6 bg-navy" />
+                <p className="m-0 text-xs font-semibold text-navy tabular-nums">
+                  Est. 2011, student-run UKM at ITB
+                </p>
+              </div>
+              <p className="mt-3 mb-0 font-serif text-[22px] leading-[1.32] font-medium text-ink sm:text-[24px] md:text-[30px]">
+                ITB&apos;s official Model United Nations and diplomacy club, open to freshmen,
+                sophomores, and older cohorts across all ITB campuses through our semester-long
+                Bridging orientation with no prior experience required.
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-6 text-sm">
@@ -36,27 +46,27 @@ export function ClubIdentityStrip() {
           </div>
         </div>
 
-        {/* 4-Metric Institutional Proof Bar (Option B: zero inner horizontal lines on mobile) */}
-        <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-navy/18 pt-6 sm:grid-cols-4 sm:gap-x-0 sm:gap-y-0 sm:divide-x sm:divide-navy/10">
-          <div className="sm:px-6 sm:first:pl-0">
+        {/* 4-Metric Institutional Proof Bar */}
+        <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-navy/18 pt-6 sm:mt-8 sm:grid-cols-4 sm:gap-x-6 sm:gap-y-0">
+          <div className="border-l-[3px] border-navy pl-3.5">
             <dt className="text-xs font-medium text-ink-muted">Established</dt>
             <dd className="mt-1 mb-0 font-serif text-2xl font-medium text-ink tabular-nums">
               2011
             </dd>
           </div>
-          <div className="sm:px-6">
+          <div className="border-l-[3px] border-navy pl-3.5">
             <dt className="text-xs font-medium text-ink-muted">Training cadence</dt>
             <dd className="mt-1 mb-0 font-serif text-2xl font-medium text-ink">
               Bi-weekly prep
             </dd>
           </div>
-          <div className="sm:px-6">
+          <div className="border-l-[3px] border-navy pl-3.5">
             <dt className="text-xs font-medium text-ink-muted">Campuses</dt>
             <dd className="mt-1 mb-0 font-serif text-2xl font-medium text-ink">
               All ITB campuses
             </dd>
           </div>
-          <div className="sm:px-6 sm:last:pr-0">
+          <div className="border-l-[3px] border-navy pl-3.5">
             <dt className="text-xs font-medium text-ink-muted">Open to</dt>
             <dd className="mt-1 mb-0 font-serif text-2xl font-medium text-ink">
               Freshmen to seniors

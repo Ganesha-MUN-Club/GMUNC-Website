@@ -134,7 +134,7 @@ export function LetterConfigPanel({
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
             <ImageIcon className="h-4 w-4 text-navy" />
-            Signature &amp; Stamp Overrides (Optional — defaults stay inside Google Doc)
+            Signature &amp; Stamp Overrides (Optional, defaults stay inside Google Doc)
           </span>
           <label className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
             <input
@@ -209,7 +209,7 @@ export function LetterConfigPanel({
       <div className="mt-5 grid gap-4 md:grid-cols-2">
         <div>
           <label htmlFor="doc-aktif" className="mb-1 block text-xs font-semibold text-ink">
-            Google Doc ID — Aktif Organisasi (or paste full Docs URL)
+            Google Doc ID: Aktif Organisasi (or paste full Docs URL)
           </label>
           <input
             id="doc-aktif"
@@ -226,7 +226,7 @@ export function LetterConfigPanel({
         </div>
         <div>
           <label htmlFor="doc-skpi" className="mb-1 block text-xs font-semibold text-ink">
-            Google Doc ID — SKPI (or paste full Docs URL)
+            Google Doc ID: SKPI (or paste full Docs URL)
           </label>
           <input
             id="doc-skpi"
@@ -243,7 +243,7 @@ export function LetterConfigPanel({
         </div>
         <div>
           <label htmlFor="doc-izin" className="mb-1 block text-xs font-semibold text-ink">
-            Google Doc ID — Surat Izin (or paste full Docs URL)
+            Google Doc ID: Surat Izin (or paste full Docs URL)
           </label>
           <input
             id="doc-izin"

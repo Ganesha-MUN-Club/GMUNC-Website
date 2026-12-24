@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { BrandCrestImg } from '../../components/ui/BrandCrestImg';
+import { MascotPose } from '../../components/ui/MascotPose';
+import { NavyCornerTicks } from '../../components/ui/NavyCornerTicks';
 import { useSiteContent } from '../../context/SiteContentContext';
 import { DEFAULT_FAQS } from '../../lib/defaultContent';
 import { MemberJourneySection } from './MemberJourneySection';
@@ -59,6 +61,7 @@ export function AboutPage() {
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
   const [cabinetIdx, setCabinetIdx] = useState(0);
   const [activeCrestIdx, setActiveCrestIdx] = useState(0);
+  const [failedCabinetPhotos, setFailedCabinetPhotos] = useState<Record<string, boolean>>({});
   const faqs = DEFAULT_FAQS;
 
   const cabinetSlides = useMemo(
@@ -127,27 +130,43 @@ export function AboutPage() {
       )}
 
       {/* 1. Opening Institutional Statement */}
-      <section className="py-16 md:py-20">
-        <div className="page-container">
+      <section className="relative overflow-hidden py-16 md:py-20">
+        <img
+          src="/brand/gmunc-alt-logo.webp"
+          alt=""
+          aria-hidden="true"
+          width={320}
+          height={273}
+          loading="lazy"
+          decoding="async"
+          className="pointer-events-none absolute top-8 right-6 hidden h-48 w-auto opacity-[0.045] select-none lg:block"
+        />
+        <div className="page-container relative z-10">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
             <div>
-              <p className="m-0 mb-3 text-xs font-medium text-navy tabular-nums">
-                Est. 2011 &middot; ITB Ganesha Campus
-              </p>
+              <div className="mb-3 flex items-center gap-2.5">
+                <span aria-hidden="true" className="block h-[2px] w-6 bg-navy" />
+                <p className="m-0 text-xs font-semibold text-navy tabular-nums">
+                  Est. 2011, ITB Ganesha Campus
+                </p>
+              </div>
               <h1 className="m-0 font-serif text-[40px] leading-[1.04] font-medium tracking-[-0.02em] text-ink md:text-[56px]">
                 Ganesha Model United Nations Club ITB
               </h1>
               <p className="mt-5 mb-0 max-w-[62ch] text-base leading-[1.7] text-ink-muted md:text-[17px]">
                 Known as <strong className="font-semibold text-ink">GMUNC</strong> or{' '}
                 <strong className="font-semibold text-ink">Ganesha MUN</strong>, we are ITB&apos;s
-                student-run Model United Nations and diplomacy society (UKM under KM ITB). Since
-                2011, we have trained students across every engineering, science, art, and business
-                faculty to research global policy, negotiate under pressure, and represent ITB at
-                national and international MUN conferences.
+                student-run Model United Nations and diplomacy club (UKM under KM ITB and Ditmawa
+                ITB). Since 2011, we have trained students from engineering, science, art, and
+                business faculties to research global policy, negotiate under pressure, and
+                represent ITB at national and international MUN conferences.
               </p>
             </div>
 
-            <div className="lg:border-l lg:border-navy/15 lg:pl-8">
+            <div className="flex flex-col justify-between gap-6 lg:border-l-[3px] lg:border-navy lg:pl-8">
+              <div className="hidden justify-end lg:flex">
+                <MascotPose pose="delegate-placard" className="h-24 w-auto" />
+              </div>
               <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-4 text-sm lg:grid-cols-1 lg:gap-y-3.5">
                 <div className="flex flex-col gap-0.5 lg:flex-row lg:items-baseline lg:justify-between lg:gap-4">
                   <dt className="text-xs font-medium text-ink-muted">Founded</dt>
@@ -155,7 +174,7 @@ export function AboutPage() {
                 </div>
                 <div className="flex flex-col gap-0.5 lg:flex-row lg:items-baseline lg:justify-between lg:gap-4">
                   <dt className="text-xs font-medium text-ink-muted">Short forms</dt>
-                  <dd className="m-0 font-medium text-ink">GMUNC &middot; Ganesha MUN</dd>
+                  <dd className="m-0 font-medium text-ink">GMUNC, Ganesha MUN</dd>
                 </div>
                 <div className="flex flex-col gap-0.5 lg:flex-row lg:items-baseline lg:justify-between lg:gap-4">
                   <dt className="text-xs font-medium text-ink-muted">Campuses</dt>
@@ -207,7 +226,8 @@ export function AboutPage() {
       {/* 3. The Official Crest (Interactive Anatomy Callouts) */}
       <section className="py-14 md:py-20">
         <div className="page-container grid grid-cols-1 items-center gap-12 border-t border-navy/18 pt-12 md:pt-16 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-          <div className="flex items-center justify-center rounded-[8px] border border-navy/12 bg-surface/70 px-8 py-12 md:py-16">
+          <div className="relative flex items-center justify-center rounded-[6px] border border-navy/18 bg-white px-8 py-12 md:py-16">
+            <NavyCornerTicks />
             <div className="relative h-52 w-52 select-none md:h-60 md:w-60">
               <BrandCrestImg
                 alt="Official GMUNC ITB Monochrome Crest"
@@ -263,14 +283,14 @@ export function AboutPage() {
                     onClick={() => setActiveCrestIdx(idx)}
                     onMouseEnter={() => setActiveCrestIdx(idx)}
                     onFocus={() => setActiveCrestIdx(idx)}
-                    className={`grid w-full cursor-pointer grid-cols-1 items-baseline gap-1.5 border-l-2 py-3 pr-3 pl-4 text-left transition-colors duration-150 md:grid-cols-[210px_1fr] md:gap-6 ${
+                    className={`grid w-full cursor-pointer grid-cols-1 items-baseline gap-1.5 border-l-[3px] py-3 pr-3 pl-4 text-left transition-colors duration-150 md:grid-cols-[220px_1fr] md:gap-6 ${
                       active
-                        ? 'border-l-navy bg-white/70'
-                        : 'border-l-navy/15 hover:bg-white/40'
+                        ? 'border-l-navy bg-white/90'
+                        : 'border-l-navy/20 hover:border-l-navy/50 hover:bg-navy/[0.04]'
                     }`}
                   >
-                    <span className="flex items-baseline gap-2.5 text-[15px] font-semibold text-ink">
-                      <span className="font-mono text-xs font-semibold text-navy/75 tabular-nums">
+                    <span className="flex items-center gap-2.5 text-[15px] font-semibold text-ink">
+                      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] bg-navy font-mono text-[11px] font-semibold text-cream tabular-nums">
                         {item.code}
                       </span>
                       <span>{item.title}</span>
@@ -292,7 +312,8 @@ export function AboutPage() {
         <div className="page-container space-y-16 border-t border-navy/18 pt-12 md:pt-16">
           {/* Half-Zip Jacket Showcase */}
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[0.85fr_1.15fr]">
-            <div className="flex items-center justify-center rounded-[8px] border border-navy/12 bg-white/90 px-6 py-8">
+            <div className="relative flex items-center justify-center rounded-[6px] border border-navy/18 bg-white px-6 py-8">
+              <NavyCornerTicks />
               <picture>
                 <source type="image/webp" srcSet="/images/gmunc-halfzip.webp" />
                 <img
@@ -308,9 +329,12 @@ export function AboutPage() {
             </div>
 
             <div>
-              <h2 className="m-0 font-serif text-[34px] leading-[1.08] font-medium text-ink md:text-[42px] md:tracking-[-0.015em]">
-                The GMUNC Half-Zip Jacket
-              </h2>
+              <div className="flex items-end justify-between gap-4">
+                <h2 className="m-0 font-serif text-[32px] leading-[1.08] font-medium text-ink sm:text-[34px] md:text-[42px] md:tracking-[-0.015em]">
+                  The GMUNC Half-Zip Jacket
+                </h2>
+                <MascotPose pose="thumbs-up" className="h-16 w-auto shrink-0 sm:h-20" />
+              </div>
               <p className="mt-4 mb-6 max-w-[58ch] text-[15px] leading-[1.7] text-ink-muted">
                 <strong className="font-semibold text-ink">Earned by passing Bridging.</strong>{' '}
                 Worn exclusively by inaugurated members who have completed GMUNC&apos;s
@@ -318,7 +342,7 @@ export function AboutPage() {
                 across ITB campuses and conference floors.
               </p>
 
-              <dl className="m-0 space-y-4 border-l-2 border-navy/20 pl-4 text-sm">
+              <dl className="m-0 space-y-4 border-l-[3px] border-navy pl-4 text-sm">
                 <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                   <dt className="text-xs font-semibold text-ink sm:text-sm">Eligibility</dt>
                   <dd className="m-0 text-ink-muted">
@@ -334,7 +358,7 @@ export function AboutPage() {
                     />
                     <span>Midnight Navy</span>
                     <span aria-hidden="true" className="text-ink-muted/50">
-                      &middot;
+                      /
                     </span>
                     <span
                       aria-hidden="true"
@@ -472,7 +496,8 @@ export function AboutPage() {
                       </div>
 
                       <div className="aspect-[4/3] overflow-hidden rounded-[8px] border border-navy/12 bg-white">
-                        {slide.groupPhotoUrl === '/images/cabinet-2026-2027.jpg' ? (
+                        {!failedCabinetPhotos[slide.id] &&
+                        slide.groupPhotoUrl === '/images/cabinet-2026-2027.jpg' ? (
                           <picture>
                             <source
                               type="image/webp"
@@ -486,10 +511,13 @@ export function AboutPage() {
                               height={1067}
                               loading="lazy"
                               decoding="async"
+                              onError={() =>
+                                setFailedCabinetPhotos((prev) => ({ ...prev, [slide.id]: true }))
+                              }
                               className="h-full w-full object-cover object-[center_22%]"
                             />
                           </picture>
-                        ) : slide.groupPhotoUrl ? (
+                        ) : !failedCabinetPhotos[slide.id] && slide.groupPhotoUrl ? (
                           <img
                             src={slide.groupPhotoUrl}
                             alt={`GMUNC ITB ${slide.tenureLabel} Cabinet Portrait`}
@@ -497,16 +525,24 @@ export function AboutPage() {
                             height={1067}
                             loading="lazy"
                             decoding="async"
+                            onError={() =>
+                              setFailedCabinetPhotos((prev) => ({ ...prev, [slide.id]: true }))
+                            }
                             className="h-full w-full object-cover object-[center_22%]"
                           />
                         ) : (
-                          <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#f8f7f3] via-[#f2f4f8] to-[#e6ebf2] px-6 text-center">
-                            <BrandCrestImg
-                              alt={`GMUNC ITB ${slide.tenureLabel} Archive Crest`}
-                              size="lg"
-                              className="h-24 w-24 object-contain opacity-85"
+                          <div className="flex h-full w-full flex-col items-center justify-center bg-[#f4f3ee] px-6 text-center">
+                            <img
+                              src="/brand/gmunc-alt-logo.webp"
+                              alt=""
+                              aria-hidden="true"
+                              width={320}
+                              height={273}
+                              loading="lazy"
+                              decoding="async"
+                              className="h-11 w-auto object-contain opacity-75 select-none"
                             />
-                            <p className="mt-4 mb-0 text-xs font-medium text-navy tabular-nums">
+                            <p className="mt-3 mb-0 text-xs font-medium text-navy tabular-nums">
                               {slide.tenureLabel}
                             </p>
                           </div>
@@ -523,8 +559,8 @@ export function AboutPage() {
                               key={pillar.number}
                               className="md:px-6 md:first:pl-0 md:last:pr-0"
                             >
-                              <div className="flex items-baseline gap-2.5">
-                                <span className="font-mono text-xs font-semibold text-navy/70 tabular-nums">
+                              <div className="flex items-center gap-2.5">
+                                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] bg-navy font-mono text-[11px] font-semibold text-cream tabular-nums">
                                   {pillar.number}
                                 </span>
                                 <h4 className="m-0 font-serif text-[21px] leading-snug font-medium text-ink">
@@ -551,26 +587,36 @@ export function AboutPage() {
               id="faq"
               className="scroll-mt-24 grid grid-cols-1 gap-8 border-t border-navy/18 pt-14 lg:grid-cols-[0.8fr_1.2fr]"
             >
-              <div>
-                <h2 className="m-0 font-serif text-[32px] leading-[1.1] font-medium text-ink md:text-[38px]">
-                  Frequently Asked Questions
-                </h2>
-                <p className="mt-3 mb-0 max-w-[44ch] text-sm leading-relaxed text-ink-muted">
-                  Common questions from ITB students exploring Model United Nations at OHU ITB and
-                  external partners looking to sponsor delegations or ITBMUN.
-                </p>
+              <div className="flex flex-col justify-between gap-6">
+                <div>
+                  <span aria-hidden="true" className="mb-3 block h-[2px] w-8 bg-navy" />
+                  <h2 className="m-0 font-serif text-[32px] leading-[1.1] font-medium text-ink md:text-[38px]">
+                    Frequently Asked Questions
+                  </h2>
+                  <p className="mt-3 mb-0 max-w-[44ch] text-sm leading-relaxed text-ink-muted">
+                    Common questions from ITB students exploring Model United Nations at OHU ITB and
+                    external partners looking to sponsor delegations or ITBMUN.
+                  </p>
+                </div>
+                <MascotPose
+                  pose="thinking"
+                  className="hidden h-32 w-auto self-start lg:block"
+                />
               </div>
 
-              <div className="divide-y divide-navy/10">
+              <div className="divide-y divide-navy/12">
                 {faqs.map((faq) => {
                   const isOpen = openFaqId === faq.id;
                   return (
-                    <div key={faq.id}>
+                    <div
+                      key={faq.id}
+                      className={isOpen ? 'border-l-[3px] border-l-navy pl-4' : 'pl-0'}
+                    >
                       <button
                         type="button"
                         aria-expanded={isOpen}
                         onClick={() => setOpenFaqId((prev) => (prev === faq.id ? null : faq.id))}
-                        className="flex min-h-[52px] w-full cursor-pointer items-start justify-between gap-4 py-4 text-left transition-colors hover:text-navy"
+                        className="flex min-h-[52px] w-full cursor-pointer items-start justify-between gap-4 rounded-[4px] py-4 pr-2 text-left transition-colors hover:bg-navy/[0.04] hover:text-navy"
                       >
                         <span className="flex flex-col gap-1">
                           <span className="text-[15px] leading-snug font-semibold text-ink">

@@ -206,7 +206,7 @@ export function LetterReviewPage() {
                     {requestItem.nama} ({requestItem.nim})
                   </h1>
                   <p className="mt-1 mb-0 text-xs text-ink-muted">
-                    Request ID: <code>{requestItem.id}</code> &middot; Recipient Email:{' '}
+                    Request ID: <code>{requestItem.id}</code> | Recipient Email:{' '}
                     <strong>{requestItem.requesterEmail}</strong>
                   </p>
                 </div>

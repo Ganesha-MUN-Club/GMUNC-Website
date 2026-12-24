@@ -1,4 +1,5 @@
 import { CheckCircle2, MessageSquareText, Send, X } from 'lucide-react';
+import { MascotPose } from '../../components/ui/MascotPose';
 import { formatNeededByDateForEmail } from '../../lib/lettersModel';
 
 export type ModalPhase = 'closed' | 'confirm' | 'submitted';
@@ -128,14 +129,20 @@ export function LetterSubmissionModal({
         ) : (
           <>
             <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-700" />
-                <h2
-                  id="letter-modal-title"
-                  className="m-0 font-serif text-[26px] leading-tight font-medium text-ink"
-                >
-                  Letter Request Submitted
-                </h2>
+              <div className="flex items-center gap-3">
+                <MascotPose pose="passed-celebrate" className="h-14 w-auto shrink-0" />
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
+                    <span className="text-xs font-semibold text-emerald-800">Submitted</span>
+                  </div>
+                  <h2
+                    id="letter-modal-title"
+                    className="m-0 font-serif text-[26px] leading-tight font-medium text-ink"
+                  >
+                    Letter Request Submitted
+                  </h2>
+                </div>
               </div>
               <button
                 type="button"
@@ -149,8 +156,8 @@ export function LetterSubmissionModal({
 
             {submittedResult && (
               <p className="mt-3 mb-0 text-xs leading-relaxed text-ink-muted">
-                Reference ID: <code className="text-ink">{submittedResult.requestId}</code>{' '}
-                &middot; Delivery email: <strong className="text-ink">{submittedResult.email}</strong>
+                Reference ID: <code className="text-ink">{submittedResult.requestId}</code> |
+                Delivery email: <strong className="text-ink">{submittedResult.email}</strong>
                 <br />
                 Requested Needed By:{' '}
                 <strong className="text-ink tabular-nums">{submittedResult.neededBySummary}</strong>

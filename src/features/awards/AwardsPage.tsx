@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import { CornerJoinery } from '../../components/ui/CornerJoinery';
+import { MascotPose } from '../../components/ui/MascotPose';
 import { useAuth } from '../../context/AuthContext';
 import { useSiteContent } from '../../context/SiteContentContext';
 import { filterAwards } from '../../lib/contentRepo';
@@ -35,15 +36,22 @@ export function AwardsPage() {
     <section className="py-12 md:py-16">
       <div className="page-container">
         {/* Archive Header + Quiet Search */}
-        <div className="mb-8 flex flex-col justify-between gap-5 border-b border-navy/12 pb-6 md:flex-row md:items-end">
-          <div>
-            <h1 className="m-0 font-serif text-[38px] leading-[1.06] font-medium text-ink md:text-[50px] md:tracking-[-0.015em]">
-              Delegation Honours
-            </h1>
-            <p className="mt-3 mb-0 max-w-[54ch] text-sm leading-relaxed text-ink-muted">
-              Model United Nations honours earned by GMUNC ITB delegations, arranged
-              chronologically from most recent at top left.
-            </p>
+        <div className="mb-8 flex flex-col justify-between gap-5 border-b border-navy/15 pb-6 md:flex-row md:items-end">
+          <div className="flex items-end gap-4">
+            <div>
+              <span aria-hidden="true" className="mb-3 block h-[2px] w-8 bg-navy" />
+              <h1 className="m-0 font-serif text-[38px] leading-[1.06] font-medium text-ink md:text-[50px] md:tracking-[-0.015em]">
+                Delegation Honours
+              </h1>
+              <p className="mt-3 mb-0 max-w-[54ch] text-sm leading-relaxed text-ink-muted">
+                Model United Nations honours earned by GMUNC ITB delegations, arranged
+                chronologically from most recent at top left.
+              </p>
+            </div>
+            <MascotPose
+              pose="chair-gavel"
+              className="hidden h-20 w-auto shrink-0 sm:block md:h-24"
+            />
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -85,10 +93,13 @@ export function AwardsPage() {
             ))}
           </div>
         ) : visibleAwards.length === 0 ? (
-          <div className="border-t border-b border-navy/12 py-14 text-center text-sm text-ink-muted">
-            {query.trim()
-              ? 'No awards match your search.'
-              : 'No award certificates recorded yet.'}
+          <div className="flex flex-col items-center border-t border-b border-navy/15 py-14 text-center text-sm text-ink-muted">
+            <MascotPose pose="coffee-break" className="mb-4 h-24 w-auto" />
+            <p className="m-0">
+              {query.trim()
+                ? 'No awards match your search.'
+                : 'No award certificates recorded yet.'}
+            </p>
           </div>
         ) : (
           <div className="relative overflow-hidden border border-navy/25 bg-[#f7f8fa]">
@@ -133,7 +144,19 @@ export function AwardsPage() {
         >
           <div className="relative w-full max-w-[440px] rounded-[12px] border border-border bg-white p-5 shadow-2xl">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-navy">Delegation Record</span>
+              <div className="flex items-center gap-2">
+                <img
+                  src="/brand/gmunc-alt-logo.webp"
+                  alt=""
+                  aria-hidden="true"
+                  width={320}
+                  height={273}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-6 w-auto object-contain opacity-85 select-none"
+                />
+                <span className="text-xs font-semibold text-navy">Delegation Record</span>
+              </div>
               <button
                 type="button"
                 onClick={() => setSelectedAward(null)}

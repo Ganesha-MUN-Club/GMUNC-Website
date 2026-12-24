@@ -8,6 +8,7 @@ import {
   ShieldAlert,
   Trash2
 } from 'lucide-react';
+import { MascotPose } from '../../components/ui/MascotPose';
 import { prepareLampiranUpload } from '../../lib/letterAssets';
 import {
   LETTER_TYPES,
@@ -28,9 +29,9 @@ import { TurnstileWidget } from './TurnstileWidget';
 const TURNSTILE_SITE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY ?? '').trim();
 
 const SIGNATORY_SUBLABELS: Record<LetterType, string> = {
-  aktif: 'Signed · SecGen',
-  skpi: 'Signed · SecGen',
-  izin: 'Signed · Kadiv Acads + SecGen'
+  aktif: 'Signed: SecGen',
+  skpi: 'Signed: SecGen',
+  izin: 'Signed: Kadiv Acads + SecGen'
 };
 
 export function LettersPage() {
@@ -187,14 +188,21 @@ export function LettersPage() {
     <section className="py-12 md:py-16">
       <div className="page-container">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="m-0 font-serif text-[38px] leading-[1.06] font-medium text-ink md:text-[50px] md:tracking-[-0.015em]">
-            Official Letter Requests
-          </h1>
-          <p className="mt-3 mb-0 max-w-[66ch] text-sm leading-relaxed text-ink-muted">
-            Select your letter type, fill in your exact details, and inspect the live document
-            draft beside your form before submitting.
-          </p>
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <span aria-hidden="true" className="mb-3 block h-[2px] w-8 bg-navy" />
+            <h1 className="m-0 font-serif text-[38px] leading-[1.06] font-medium text-ink md:text-[50px] md:tracking-[-0.015em]">
+              Official Letter Requests
+            </h1>
+            <p className="mt-3 mb-0 max-w-[66ch] text-sm leading-relaxed text-ink-muted">
+              Select your letter type, fill in your exact details, and inspect the live document
+              draft beside your form before submitting.
+            </p>
+          </div>
+          <MascotPose
+            pose="drafting-resolution"
+            className="hidden h-24 w-auto shrink-0 sm:block"
+          />
         </div>
 
         {/* Architectural 3-Column Tab Strip (de-carded) */}
@@ -536,7 +544,7 @@ export function LettersPage() {
 
                   <div className="sm:col-span-2">
                     <span className="mb-1 block text-xs font-semibold text-ink">
-                      Supporting Attachment / Rundown (Optional — PDF, PNG, JPG, max 2.4 MB)
+                      Supporting Attachment / Rundown (Optional, PDF, PNG, JPG, max 2.4 MB)
                     </span>
                     <div className="flex flex-wrap items-center gap-3 rounded-[8px] border border-dashed border-navy/25 bg-white/80 p-4">
                       <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 rounded-[6px] bg-navy px-4 py-2 text-xs font-semibold text-white hover:bg-navy-hover">
