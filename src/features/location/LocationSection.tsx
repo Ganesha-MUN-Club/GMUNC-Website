@@ -91,7 +91,7 @@ export function LocationSection({ settings }: LocationSectionProps) {
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-4 border-t border-navy/12 bg-white/95 px-5 py-4 text-[13px]">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-navy/12 bg-white/95 px-5 py-4 text-[13px]">
             <span className="text-ink-muted">
               <strong className="font-semibold text-ink">Campus Secretariat:</strong> Bi-weekly
               council training

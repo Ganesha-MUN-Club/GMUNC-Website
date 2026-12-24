@@ -55,14 +55,14 @@ export function AwardsPage() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search delegate, council, conference"
-                className="min-h-[40px] w-full rounded-[6px] border border-border bg-white pr-3 pl-9 text-xs text-ink focus:border-navy focus:outline-2 focus:outline-navy/20"
+                className="min-h-[44px] w-full rounded-[6px] border border-border bg-white pr-3 pl-9 text-xs text-ink focus:border-navy focus:outline-2 focus:outline-navy/20"
               />
             </label>
 
             {isAdmin && (
               <Link
                 to="/admin?tab=awards"
-                className="inline-flex min-h-[40px] items-center justify-center rounded-[6px] bg-navy px-4 text-xs font-semibold text-white transition-colors hover:bg-navy-hover"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-[6px] bg-navy px-4 text-xs font-semibold text-white transition-colors hover:bg-navy-hover"
               >
                 Manage Cabinet &rarr;
               </Link>
@@ -137,7 +137,7 @@ export function AwardsPage() {
               <button
                 type="button"
                 onClick={() => setSelectedAward(null)}
-                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-[6px] px-2 text-xs font-semibold text-ink-muted transition-colors hover:text-ink"
+                className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1 rounded-[6px] px-2.5 text-xs font-semibold text-ink-muted transition-colors hover:text-ink"
               >
                 Close
                 <X className="h-4 w-4 stroke-[1.5]" />

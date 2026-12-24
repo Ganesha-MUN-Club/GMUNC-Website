@@ -226,7 +226,7 @@ export function AboutPage() {
                     onMouseEnter={() => setActiveCrestIdx(idx)}
                     onFocus={() => setActiveCrestIdx(idx)}
                     style={item.pinPosition}
-                    className="absolute flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-navy"
+                    className="absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-navy"
                   >
                     <span
                       className={`inline-flex h-6 w-6 items-center justify-center rounded-full font-mono text-[11px] font-semibold tabular-nums transition-colors duration-150 ${
@@ -384,7 +384,7 @@ export function AboutPage() {
                           role="tab"
                           aria-selected={active}
                           onClick={() => setCabinetIdx(idx)}
-                          className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-[6px] border px-3.5 text-xs font-semibold tabular-nums transition-colors ${
+                          className={`inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[6px] border px-3.5 text-xs font-semibold tabular-nums transition-colors ${
                             active
                               ? 'border-navy bg-navy text-white'
                               : 'border-navy/15 bg-white/75 text-ink-muted hover:border-navy hover:text-navy'
@@ -417,7 +417,7 @@ export function AboutPage() {
                         )
                       }
                       aria-label="Previous cabinet"
-                      className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[6px] border border-navy/18 bg-white/85 text-ink transition-colors hover:border-navy hover:text-navy"
+                      className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[6px] border border-navy/18 bg-white/85 text-ink transition-colors hover:border-navy hover:text-navy"
                     >
                       <ChevronLeft className="h-4 w-4 stroke-[1.5]" />
                     </button>
@@ -425,7 +425,7 @@ export function AboutPage() {
                       type="button"
                       onClick={() => setCabinetIdx((prev) => (prev + 1) % cabinetSlides.length)}
                       aria-label="Next cabinet"
-                      className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[6px] border border-navy/18 bg-white/85 text-ink transition-colors hover:border-navy hover:text-navy"
+                      className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[6px] border border-navy/18 bg-white/85 text-ink transition-colors hover:border-navy hover:text-navy"
                     >
                       <ChevronRight className="h-4 w-4 stroke-[1.5]" />
                     </button>
@@ -456,13 +456,15 @@ export function AboutPage() {
                         <div className="mt-6 flex flex-wrap items-center gap-5 text-sm">
                           <Link
                             to="/awards"
-                            className="font-semibold text-navy underline-offset-4 hover:underline"
+                            tabIndex={idx === safeCabinetIdx ? undefined : -1}
+                            className="inline-flex min-h-[44px] items-center font-semibold text-navy underline-offset-4 hover:underline"
                           >
                             Explore delegation honours &rarr;
                           </Link>
                           <Link
                             to="/contact"
-                            className="font-medium text-ink-muted underline-offset-4 hover:text-navy hover:underline"
+                            tabIndex={idx === safeCabinetIdx ? undefined : -1}
+                            className="inline-flex min-h-[44px] items-center font-medium text-ink-muted underline-offset-4 hover:text-navy hover:underline"
                           >
                             Contact cabinet
                           </Link>
@@ -577,7 +579,7 @@ export function AboutPage() {
                           {faq.questionId && (
                             <span
                               lang="id"
-                              className="text-xs leading-snug font-normal text-ink/55"
+                              className="text-xs leading-snug font-normal text-ink/70"
                             >
                               {faq.questionId}
                             </span>
@@ -596,7 +598,7 @@ export function AboutPage() {
                           {faq.answerId && (
                             <p
                               lang="id"
-                              className="m-0 text-[13px] leading-[1.65] text-ink-muted/70"
+                              className="m-0 text-[13px] leading-[1.65] text-ink-muted/85"
                             >
                               {faq.answerId}
                             </p>

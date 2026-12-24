@@ -37,7 +37,7 @@ export function SiteFooter() {
           <div>
             <p className="mt-0 mb-3 text-xs font-semibold text-navy">Navigation</p>
             <Link
-              className="block py-1 text-sm text-ink-muted transition-colors hover:text-navy hover:underline"
+              className="block py-2 text-sm text-ink-muted transition-colors hover:text-navy hover:underline md:py-1"
               to="/about"
               onMouseEnter={() => prefetchRoute('/about')}
               onFocus={() => prefetchRoute('/about')}
@@ -45,7 +45,7 @@ export function SiteFooter() {
               About
             </Link>
             <Link
-              className="block py-1 text-sm text-ink-muted transition-colors hover:text-navy hover:underline"
+              className="block py-2 text-sm text-ink-muted transition-colors hover:text-navy hover:underline md:py-1"
               to="/awards"
               onMouseEnter={() => prefetchRoute('/awards')}
               onFocus={() => prefetchRoute('/awards')}
@@ -53,7 +53,7 @@ export function SiteFooter() {
               Awards
             </Link>
             <Link
-              className="block py-1 text-sm text-ink-muted transition-colors hover:text-navy hover:underline"
+              className="block py-2 text-sm text-ink-muted transition-colors hover:text-navy hover:underline md:py-1"
               to="/about#faq"
               onMouseEnter={() => prefetchRoute('/about')}
               onFocus={() => prefetchRoute('/about')}
@@ -61,7 +61,7 @@ export function SiteFooter() {
               FAQ
             </Link>
             <Link
-              className="block py-1 text-sm text-ink-muted transition-colors hover:text-navy hover:underline"
+              className="block py-2 text-sm text-ink-muted transition-colors hover:text-navy hover:underline md:py-1"
               to="/letters"
               onMouseEnter={() => prefetchRoute('/letters')}
               onFocus={() => prefetchRoute('/letters')}
@@ -73,7 +73,7 @@ export function SiteFooter() {
           <div>
             <p className="mt-0 mb-3 text-xs font-semibold text-navy">Outreach</p>
             <Link
-              className="block py-1 text-sm text-ink-muted transition-colors hover:text-navy hover:underline"
+              className="block py-2 text-sm text-ink-muted transition-colors hover:text-navy hover:underline md:py-1"
               to="/contact"
               onMouseEnter={() => prefetchRoute('/contact')}
               onFocus={() => prefetchRoute('/contact')}
@@ -81,7 +81,7 @@ export function SiteFooter() {
               Contact &amp; Partnerships
             </Link>
             <a
-              className="block py-1 text-sm text-ink-muted transition-colors hover:text-navy hover:underline"
+              className="block py-2 text-sm text-ink-muted transition-colors hover:text-navy hover:underline md:py-1"
               href={settings.socialLinks.instagram}
               target="_blank"
               rel="noopener noreferrer"
@@ -89,7 +89,7 @@ export function SiteFooter() {
               @{igHandle}
             </a>
             <a
-              className="block py-1 text-sm text-ink-muted transition-colors hover:text-navy hover:underline"
+              className="block py-2 text-sm text-ink-muted transition-colors hover:text-navy hover:underline md:py-1"
               href={`mailto:${settings.contactEmail}`}
             >
               {settings.contactEmail}
@@ -102,7 +102,7 @@ export function SiteFooter() {
               href="https://km.itb.ac.id/"
               target="_blank"
               rel="noopener noreferrer"
-              className="block py-1 text-sm text-ink-muted transition-colors hover:text-navy hover:underline"
+              className="block py-2 text-sm text-ink-muted transition-colors hover:text-navy hover:underline md:py-1"
             >
               KM ITB &rarr;
             </a>
@@ -110,7 +110,7 @@ export function SiteFooter() {
               href="https://kemahasiswaan.itb.ac.id/"
               target="_blank"
               rel="noopener noreferrer"
-              className="block py-1 text-sm text-ink-muted transition-colors hover:text-navy hover:underline"
+              className="block py-2 text-sm text-ink-muted transition-colors hover:text-navy hover:underline md:py-1"
             >
               Ditmawa ITB &rarr;
             </a>

@@ -130,7 +130,7 @@ export function ContactPage() {
 
               <a
                 href={mailtoUrl}
-                className="px-1 text-xs font-medium text-ink-muted underline underline-offset-4 transition-colors hover:text-navy"
+                className="inline-flex min-h-[44px] items-center px-1 text-xs font-medium text-ink-muted underline underline-offset-4 transition-colors hover:text-navy"
               >
                 Other mail app
               </a>
@@ -185,7 +185,7 @@ export function ContactPage() {
                 href={igProfileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-1 text-xs font-medium text-ink-muted underline underline-offset-4 transition-colors hover:text-navy"
+                className="inline-flex min-h-[44px] items-center px-1 text-xs font-medium text-ink-muted underline underline-offset-4 transition-colors hover:text-navy"
               >
                 View profile
               </a>

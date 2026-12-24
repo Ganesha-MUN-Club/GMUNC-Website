@@ -67,7 +67,7 @@ export function MemberJourneySection() {
       >
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-3.5 right-[12.5%] left-3.5 hidden h-px bg-navy/18 lg:block"
+          className="pointer-events-none absolute top-[22px] right-[12.5%] left-3.5 hidden h-px bg-navy/18 lg:block"
         />
 
         {TIMELINE_STAGES.map((stage, idx) => {
@@ -81,15 +81,20 @@ export function MemberJourneySection() {
             >
               <button
                 type="button"
+                aria-label={`Stage ${stage.step}: ${stage.title}`}
                 aria-pressed={isActive}
                 onClick={() => setActiveStep(idx)}
-                className={`absolute top-0 -left-[42.5px] inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border font-mono text-xs font-semibold tabular-nums transition-colors duration-150 lg:static lg:mb-4 ${
-                  isActive
-                    ? 'border-navy bg-navy text-cream'
-                    : 'border-navy/35 bg-[#f8f7f3] text-navy hover:border-navy'
-                }`}
+                className="absolute -top-2 -left-[50.5px] inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-navy lg:static lg:mb-2 lg:-ml-2"
               >
-                {stage.step}
+                <span
+                  className={`inline-flex h-7 w-7 items-center justify-center rounded-full border font-mono text-xs font-semibold tabular-nums transition-colors duration-150 ${
+                    isActive
+                      ? 'border-navy bg-navy text-cream'
+                      : 'border-navy/35 bg-[#f8f7f3] text-navy hover:border-navy'
+                  }`}
+                >
+                  {stage.step}
+                </span>
               </button>
 
               <p className="m-0 text-xs font-medium text-navy tabular-nums">{stage.phase}</p>

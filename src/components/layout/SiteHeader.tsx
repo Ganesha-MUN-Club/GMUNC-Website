@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { LayoutDashboard, Lock, LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -9,6 +9,21 @@ export function SiteHeader() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { pathname } = useLocation();
   const { isAdmin, signOutAdmin } = useAuth();
+
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setDrawerOpen(false);
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [drawerOpen]);
 
   const linkClass = (target: string) =>
     `whitespace-nowrap px-0.5 py-1.5 text-sm font-medium transition-colors ${
@@ -25,8 +40,9 @@ export function SiteHeader() {
             type="button"
             aria-label="Toggle navigation"
             aria-expanded={drawerOpen}
+            aria-controls="mobile-nav-drawer"
             onClick={() => setDrawerOpen((prev) => !prev)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-border bg-white text-ink transition-colors hover:border-navy md:hidden"
+            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[6px] border border-border bg-white text-ink transition-colors hover:border-navy md:hidden"
           >
             {drawerOpen ? (
               <X className="h-5 w-5 stroke-[1.5]" />
@@ -94,7 +110,7 @@ export function SiteHeader() {
                 aria-label="Admin Dashboard"
                 onMouseEnter={() => prefetchRoute('/admin')}
                 onFocus={() => prefetchRoute('/admin')}
-                className="inline-flex min-h-[36px] items-center gap-2 rounded-[6px] bg-navy px-4 text-[13px] font-semibold whitespace-nowrap text-cream transition-colors hover:bg-navy-hover"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-[6px] bg-navy px-3 text-[13px] font-semibold whitespace-nowrap text-cream transition-colors hover:bg-navy-hover md:min-h-[38px] md:px-4"
               >
                 <LayoutDashboard className="h-4 w-4 stroke-[1.5]" />
                 <span className="hidden md:inline">Dashboard</span>
@@ -103,7 +119,7 @@ export function SiteHeader() {
                 type="button"
                 aria-label="Sign Out"
                 onClick={() => void signOutAdmin()}
-                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[6px] border border-border bg-white text-ink-muted transition-colors hover:border-navy hover:text-navy md:w-auto md:px-3"
+                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[6px] border border-border bg-white text-ink-muted transition-colors hover:border-navy hover:text-navy md:h-[38px] md:w-auto md:px-3"
                 title="Sign out of Admin Dashboard"
               >
                 <LogOut className="h-4 w-4 stroke-[1.5]" />
@@ -119,7 +135,7 @@ export function SiteHeader() {
               aria-label="Admin Login"
               onMouseEnter={() => prefetchRoute('/admin')}
               onFocus={() => prefetchRoute('/admin')}
-              className="inline-flex min-h-[36px] items-center gap-2 rounded-[6px] border border-border bg-surface/80 px-4 text-[13px] font-medium whitespace-nowrap text-ink transition-colors hover:border-navy hover:bg-white hover:text-navy"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-[6px] border border-border bg-surface/80 px-3 text-[13px] font-medium whitespace-nowrap text-ink transition-colors hover:border-navy hover:bg-white hover:text-navy md:min-h-[38px] md:px-4"
             >
               <Lock className="h-4 w-4 stroke-[1.5] text-ink-muted" />
               <span className="hidden md:inline">Admin Login</span>
@@ -130,6 +146,7 @@ export function SiteHeader() {
 
       {drawerOpen && (
         <nav
+          id="mobile-nav-drawer"
           aria-label="Mobile Navigation"
           className="border-t border-border bg-[#f8f7f3] px-5 pt-3 pb-4 md:hidden"
         >
