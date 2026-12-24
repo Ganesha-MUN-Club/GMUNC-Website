@@ -47,7 +47,8 @@ export function MemberJourneySection() {
   const [activeStep, setActiveStep] = useState(0);
 
   return (
-    <div className="border-t border-navy/12 pt-12">
+    <div className="pt-4">
+      <span aria-hidden="true" className="mb-4 block h-px w-10 bg-navy/35" />
       <div className="mb-8 flex flex-wrap items-baseline justify-between gap-4">
         <div>
           <p className="m-0 text-xs font-medium text-navy">Member pathway</p>

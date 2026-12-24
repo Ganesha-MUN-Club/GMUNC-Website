@@ -23,13 +23,13 @@ export function LocationSection({ settings }: LocationSectionProps) {
             {settings.locationAddress}
           </p>
 
-          <dl className="mb-8 divide-y divide-navy/12 border-t border-b border-navy/12 text-sm">
-            <div className="flex flex-col justify-between gap-1 py-4 sm:flex-row sm:items-center">
-              <dt className="font-semibold text-ink">Secretariat</dt>
+          <dl className="mb-8 space-y-4 border-l-2 border-navy/20 pl-4 text-sm">
+            <div className="flex flex-col justify-between gap-0.5 sm:flex-row sm:items-center">
+              <dt className="text-xs font-semibold text-ink sm:text-sm">Secretariat</dt>
               <dd className="m-0 text-ink-muted">{settings.secretariatLabel}</dd>
             </div>
-            <div className="flex flex-col justify-between gap-1 py-4 sm:flex-row sm:items-center">
-              <dt className="font-semibold text-ink">Partnerships (B2O)</dt>
+            <div className="flex flex-col justify-between gap-0.5 sm:flex-row sm:items-center">
+              <dt className="text-xs font-semibold text-ink sm:text-sm">Partnerships (B2O)</dt>
               <dd className="m-0">
                 <a
                   href={`mailto:${settings.contactEmail}`}

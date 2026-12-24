@@ -82,7 +82,7 @@ export function AdministrationSection({ profile }: AdministrationSectionProps) {
               {profile.summary}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-navy/12 pt-6">
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
               {hasPastCabinets && (
                 <Link
                   to="/about#cabinets"
@@ -104,13 +104,14 @@ export function AdministrationSection({ profile }: AdministrationSectionProps) {
         </div>
 
         {profile.pillars.length > 0 && (
-          <div className="mt-12 border-t border-navy/12 pt-8">
-            <p className="m-0 mb-4 text-xs font-medium text-navy tabular-nums">
+          <div className="mt-12">
+            <span aria-hidden="true" className="mb-4 block h-px w-10 bg-navy/35" />
+            <p className="m-0 mb-6 text-xs font-medium text-navy tabular-nums">
               {displayTenure} &middot; Core commitments &amp; values
             </p>
-            <div className="grid grid-cols-1 divide-y divide-navy/12 border-y border-navy/12 md:grid-cols-3 md:divide-x md:divide-y-0">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-0 md:divide-x md:divide-navy/10">
               {profile.pillars.map((pillar) => (
-                <div key={pillar.number} className="py-5 md:px-6 md:first:pl-0 md:last:pr-0">
+                <div key={pillar.number} className="md:px-6 md:first:pl-0 md:last:pr-0">
                   <div className="flex items-baseline gap-2.5">
                     <span className="font-mono text-xs font-semibold text-navy/70 tabular-nums">
                       {pillar.number}

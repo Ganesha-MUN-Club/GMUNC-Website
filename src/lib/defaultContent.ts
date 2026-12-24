@@ -18,26 +18,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     instagram: 'https://www.instagram.com/gmunc_itb/',
     linkedin: 'https://linkedin.com/company/ganesha-mun-club-itb'
   },
-  memberGatewayLinks: [
-    {
-      id: 'notion',
-      label: 'Notion Executive Hub',
-      url: 'https://www.notion.so',
-      description: 'Internal cabinet SOPs, training schedules, and delegation trackers.'
-    },
-    {
-      id: 'forms',
-      label: 'Delegation Forms',
-      url: 'https://docs.google.com/forms',
-      description: 'Conference sign-ups, training attendance, and internal submissions.'
-    },
-    {
-      id: 'assets',
-      label: 'Club Asset Repository',
-      url: 'https://drive.google.com',
-      description: 'Official GMUNC templates, MUN study guides, and club media assets.'
-    }
-  ]
+  memberGatewayLinks: []
 };
 
 export const DEFAULT_ADMINISTRATION: CabinetProfile = {

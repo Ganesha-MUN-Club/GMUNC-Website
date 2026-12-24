@@ -36,27 +36,27 @@ export function ClubIdentityStrip() {
           </div>
         </div>
 
-        {/* 4-Metric Institutional Proof Bar */}
-        <dl className="mt-8 grid grid-cols-2 divide-y divide-navy/12 border-y border-navy/12 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-          <div className="py-4 sm:px-6 sm:first:pl-0">
+        {/* 4-Metric Institutional Proof Bar (Option B: zero inner horizontal lines on mobile) */}
+        <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-navy/18 pt-6 sm:grid-cols-4 sm:gap-x-0 sm:gap-y-0 sm:divide-x sm:divide-navy/10">
+          <div className="sm:px-6 sm:first:pl-0">
             <dt className="text-xs font-medium text-ink-muted">Established</dt>
             <dd className="mt-1 mb-0 font-serif text-2xl font-medium text-ink tabular-nums">
               2011
             </dd>
           </div>
-          <div className="py-4 sm:px-6">
+          <div className="sm:px-6">
             <dt className="text-xs font-medium text-ink-muted">Training cadence</dt>
             <dd className="mt-1 mb-0 font-serif text-2xl font-medium text-ink">
               Bi-weekly prep
             </dd>
           </div>
-          <div className="py-4 sm:px-6">
+          <div className="sm:px-6">
             <dt className="text-xs font-medium text-ink-muted">Campuses</dt>
             <dd className="mt-1 mb-0 font-serif text-2xl font-medium text-ink">
               All ITB campuses
             </dd>
           </div>
-          <div className="py-4 sm:px-6 sm:last:pr-0">
+          <div className="sm:px-6 sm:last:pr-0">
             <dt className="text-xs font-medium text-ink-muted">Open to</dt>
             <dd className="mt-1 mb-0 font-serif text-2xl font-medium text-ink">
               Freshmen to seniors

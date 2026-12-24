@@ -131,22 +131,22 @@ export function AboutPage() {
               </p>
             </div>
 
-            <div className="border-t border-navy/15 pt-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
-              <dl className="m-0 divide-y divide-navy/12 border-y border-navy/12 text-sm">
-                <div className="flex items-baseline justify-between gap-4 py-3">
-                  <dt className="text-xs font-semibold text-ink-muted">Founded</dt>
+            <div className="lg:border-l lg:border-navy/15 lg:pl-8">
+              <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-4 text-sm lg:grid-cols-1 lg:gap-y-3.5">
+                <div className="flex flex-col gap-0.5 lg:flex-row lg:items-baseline lg:justify-between lg:gap-4">
+                  <dt className="text-xs font-medium text-ink-muted">Founded</dt>
                   <dd className="m-0 font-medium text-ink tabular-nums">2011</dd>
                 </div>
-                <div className="flex items-baseline justify-between gap-4 py-3">
-                  <dt className="text-xs font-semibold text-ink-muted">Short forms</dt>
+                <div className="flex flex-col gap-0.5 lg:flex-row lg:items-baseline lg:justify-between lg:gap-4">
+                  <dt className="text-xs font-medium text-ink-muted">Short forms</dt>
                   <dd className="m-0 font-medium text-ink">GMUNC &middot; Ganesha MUN</dd>
                 </div>
-                <div className="flex items-baseline justify-between gap-4 py-3">
-                  <dt className="text-xs font-semibold text-ink-muted">Campuses</dt>
+                <div className="flex flex-col gap-0.5 lg:flex-row lg:items-baseline lg:justify-between lg:gap-4">
+                  <dt className="text-xs font-medium text-ink-muted">Campuses</dt>
                   <dd className="m-0 font-medium text-ink">All ITB campuses</dd>
                 </div>
-                <div className="flex items-baseline justify-between gap-4 py-3">
-                  <dt className="text-xs font-semibold text-ink-muted">Open to</dt>
+                <div className="flex flex-col gap-0.5 lg:flex-row lg:items-baseline lg:justify-between lg:gap-4">
+                  <dt className="text-xs font-medium text-ink-muted">Open to</dt>
                   <dd className="m-0 font-medium text-ink">
                     Freshmen, sophomores &amp; older cohorts
                   </dd>
@@ -158,8 +158,8 @@ export function AboutPage() {
       </section>
 
       {/* 2. How We Train & Compete (4-Stage Architectural Timeline) */}
-      <section className="py-16 md:py-20">
-        <div className="page-container space-y-12">
+      <section className="py-14 md:py-20">
+        <div className="page-container space-y-12 border-t border-navy/18 pt-12 md:pt-16">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-end lg:gap-16">
             <div>
               <h2 className="m-0 font-serif text-[34px] leading-[1.08] font-medium text-ink md:text-[42px] md:tracking-[-0.015em]">
@@ -189,8 +189,8 @@ export function AboutPage() {
       </section>
 
       {/* 3. The Official Crest (Interactive Anatomy Callouts) */}
-      <section className="py-16 md:py-20">
-        <div className="page-container grid grid-cols-1 items-center gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+      <section className="py-14 md:py-20">
+        <div className="page-container grid grid-cols-1 items-center gap-12 border-t border-navy/18 pt-12 md:pt-16 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div className="flex items-center justify-center rounded-[8px] border border-navy/12 bg-surface/70 px-8 py-12 md:py-16">
             <div className="relative h-52 w-52 select-none md:h-60 md:w-60">
               <BrandCrestImg
@@ -237,7 +237,7 @@ export function AboutPage() {
               of international multilateralism. Select a marker to inspect each detail.
             </p>
 
-            <div className="divide-y divide-navy/12 border-y border-navy/12">
+            <div className="space-y-2">
               {CREST_ELEMENTS.map((item, idx) => {
                 const active = idx === activeCrestIdx;
                 return (
@@ -247,10 +247,10 @@ export function AboutPage() {
                     onClick={() => setActiveCrestIdx(idx)}
                     onMouseEnter={() => setActiveCrestIdx(idx)}
                     onFocus={() => setActiveCrestIdx(idx)}
-                    className={`grid w-full cursor-pointer grid-cols-1 items-baseline gap-2 border-l-2 py-4 pr-3 pl-4 text-left transition-colors duration-150 md:grid-cols-[210px_1fr] md:gap-6 ${
+                    className={`grid w-full cursor-pointer grid-cols-1 items-baseline gap-1.5 border-l-2 py-3 pr-3 pl-4 text-left transition-colors duration-150 md:grid-cols-[210px_1fr] md:gap-6 ${
                       active
                         ? 'border-l-navy bg-white/70'
-                        : 'border-l-transparent hover:bg-white/40'
+                        : 'border-l-navy/15 hover:bg-white/40'
                     }`}
                   >
                     <span className="flex items-baseline gap-2.5 text-[15px] font-semibold text-ink">
@@ -272,8 +272,8 @@ export function AboutPage() {
       </section>
 
       {/* 4. The GMUNC Half-Zip Jacket, Executive Cabinets Archive & FAQ */}
-      <section className="py-16 md:py-20">
-        <div className="page-container space-y-16">
+      <section className="py-14 md:py-20">
+        <div className="page-container space-y-16 border-t border-navy/18 pt-12 md:pt-16">
           {/* Half-Zip Jacket Showcase */}
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[0.85fr_1.15fr]">
             <div className="flex items-center justify-center rounded-[8px] border border-navy/12 bg-white/90 px-6 py-8">
@@ -302,15 +302,15 @@ export function AboutPage() {
                 across ITB campuses and conference floors.
               </p>
 
-              <dl className="m-0 divide-y divide-navy/12 border-y border-navy/12 text-sm">
-                <div className="flex flex-wrap items-center justify-between gap-3 py-4">
-                  <dt className="font-semibold text-ink">Eligibility</dt>
+              <dl className="m-0 space-y-4 border-l-2 border-navy/20 pl-4 text-sm">
+                <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                  <dt className="text-xs font-semibold text-ink sm:text-sm">Eligibility</dt>
                   <dd className="m-0 text-ink-muted">
                     Inaugurated members who have passed Bridging
                   </dd>
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-3 py-4">
-                  <dt className="font-semibold text-ink">Outer &amp; collar</dt>
+                <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                  <dt className="text-xs font-semibold text-ink sm:text-sm">Outer &amp; collar</dt>
                   <dd className="m-0 flex items-center gap-2 text-ink-muted">
                     <span
                       aria-hidden="true"
@@ -327,8 +327,8 @@ export function AboutPage() {
                     <span>Ivory Off-White</span>
                   </dd>
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-3 py-4">
-                  <dt className="font-semibold text-ink">Insignia</dt>
+                <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                  <dt className="text-xs font-semibold text-ink sm:text-sm">Insignia</dt>
                   <dd className="m-0 text-ink-muted">Embroidered left-chest GMUNC crest</dd>
                 </div>
               </dl>
@@ -336,7 +336,7 @@ export function AboutPage() {
           </div>
 
           {/* 5. Executive Cabinets Archive (Option B — Per-Tenure Vision, Summary & Values) */}
-          <div id="cabinets" className="scroll-mt-24 border-t border-navy/12 pt-14">
+          <div id="cabinets" className="scroll-mt-24 border-t border-navy/18 pt-14">
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="m-0 text-xs font-medium text-navy">Leadership continuity</p>
@@ -437,7 +437,7 @@ export function AboutPage() {
                           {slide.summary}
                         </p>
 
-                        <div className="mt-8 flex flex-wrap items-center gap-5 border-t border-navy/12 pt-5 text-sm">
+                        <div className="mt-6 flex flex-wrap items-center gap-5 text-sm">
                           <Link
                             to="/awards"
                             className="font-semibold text-navy underline-offset-4 hover:underline"
@@ -497,25 +497,28 @@ export function AboutPage() {
                     </div>
 
                     {slide.pillars.length > 0 && (
-                      <div className="mt-8 grid grid-cols-1 divide-y divide-navy/12 border-y border-navy/12 md:grid-cols-3 md:divide-x md:divide-y-0">
-                        {slide.pillars.map((pillar) => (
-                          <div
-                            key={pillar.number}
-                            className="py-5 md:px-6 md:first:pl-0 md:last:pr-0"
-                          >
-                            <div className="flex items-baseline gap-2.5">
-                              <span className="font-mono text-xs font-semibold text-navy/70 tabular-nums">
-                                {pillar.number}
-                              </span>
-                              <h4 className="m-0 font-serif text-[21px] leading-snug font-medium text-ink">
-                                {pillar.title}
-                              </h4>
+                      <div className="mt-10">
+                        <span aria-hidden="true" className="mb-4 block h-px w-10 bg-navy/35" />
+                        <div className="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-0 md:divide-x md:divide-navy/10">
+                          {slide.pillars.map((pillar) => (
+                            <div
+                              key={pillar.number}
+                              className="md:px-6 md:first:pl-0 md:last:pr-0"
+                            >
+                              <div className="flex items-baseline gap-2.5">
+                                <span className="font-mono text-xs font-semibold text-navy/70 tabular-nums">
+                                  {pillar.number}
+                                </span>
+                                <h4 className="m-0 font-serif text-[21px] leading-snug font-medium text-ink">
+                                  {pillar.title}
+                                </h4>
+                              </div>
+                              <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-muted">
+                                {pillar.description}
+                              </p>
                             </div>
-                            <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-muted">
-                              {pillar.description}
-                            </p>
-                          </div>
-                        ))}
+                          ))}
+                        </div>
                       </div>
                     )}
                   </div>
@@ -528,7 +531,7 @@ export function AboutPage() {
           {faqs.length > 0 && (
             <div
               id="faq"
-              className="scroll-mt-24 grid grid-cols-1 gap-8 border-t border-navy/12 pt-14 lg:grid-cols-[0.8fr_1.2fr]"
+              className="scroll-mt-24 grid grid-cols-1 gap-8 border-t border-navy/18 pt-14 lg:grid-cols-[0.8fr_1.2fr]"
             >
               <div>
                 <h2 className="m-0 font-serif text-[32px] leading-[1.1] font-medium text-ink md:text-[38px]">
@@ -540,7 +543,7 @@ export function AboutPage() {
                 </p>
               </div>
 
-              <div className="divide-y divide-navy/12 border-y border-navy/12">
+              <div className="divide-y divide-navy/10">
                 {faqs.map((faq) => {
                   const isOpen = openFaqId === faq.id;
                   return (
@@ -572,8 +575,8 @@ export function AboutPage() {
           )}
 
           {/* 7. Dual-Audience Next Steps */}
-          <div className="grid grid-cols-1 divide-y divide-navy/12 border-t border-navy/12 pt-12 md:grid-cols-2 md:divide-x md:divide-y-0">
-            <div className="pb-6 md:pr-10 md:pb-0">
+          <div className="grid grid-cols-1 gap-10 border-t border-navy/18 pt-12 md:grid-cols-2 md:gap-0 md:divide-x md:divide-navy/10">
+            <div className="md:pr-10">
               <p className="m-0 text-xs font-semibold text-navy">For ITB students</p>
               <h3 className="mt-2 mb-2 font-serif text-[26px] font-medium text-ink">
                 Start with Zero Prior MUN Experience
@@ -595,7 +598,7 @@ export function AboutPage() {
               </a>
             </div>
 
-            <div className="pt-6 md:pt-0 md:pl-10">
+            <div className="md:pl-10">
               <p className="m-0 text-xs font-semibold text-navy">For sponsors &amp; partners</p>
               <h3 className="mt-2 mb-2 font-serif text-[26px] font-medium text-ink">
                 Sponsor Delegations or ITBMUN

@@ -70,7 +70,7 @@ export function ContactPage() {
     <section className="py-12 md:py-16">
       <div className="page-container">
         {/* Editorial Intro */}
-        <div className="mb-10 border-b border-navy/12 pb-6">
+        <div className="mb-10">
           <h1 className="m-0 font-serif text-[38px] leading-[1.06] font-medium text-ink md:text-[50px] md:tracking-[-0.015em]">
             Contact &amp; Partnerships
           </h1>
@@ -82,10 +82,10 @@ export function ContactPage() {
           </p>
         </div>
 
-        {/* Open Two-Channel Hairline Split (zero outer box) */}
-        <div className="grid grid-cols-1 divide-y divide-navy/12 border-b border-navy/12 md:grid-cols-2 md:divide-x md:divide-y-0">
+        {/* Open Two-Channel Split (Option B: whitespace on mobile, vertical divider on desktop) */}
+        <div className="grid grid-cols-1 gap-10 border-t border-navy/18 pt-8 md:grid-cols-2 md:gap-0 md:divide-x md:divide-navy/10">
           {/* Channel 1: Official Email -> Direct Gmail Compose */}
-          <div className="flex flex-col justify-between py-6 md:pr-10">
+          <div className="flex flex-col justify-between md:pr-10">
             <div className="min-w-0">
               <div className="mb-3 flex items-center gap-2 text-navy">
                 <Mail className="h-4 w-4 stroke-[1.5]" aria-hidden="true" />
@@ -138,7 +138,7 @@ export function ContactPage() {
           </div>
 
           {/* Channel 2: Instagram -> Direct DM */}
-          <div className="flex flex-col justify-between py-6 md:pl-10">
+          <div className="flex flex-col justify-between md:pl-10">
             <div className="min-w-0">
               <div className="mb-3 flex items-center gap-2 text-navy">
                 <InstagramOutlineIcon />
@@ -194,8 +194,8 @@ export function ContactPage() {
         </div>
 
         {/* Secondary Channels Strip */}
-        <dl className="mt-8 grid grid-cols-1 divide-y divide-navy/12 border-b border-navy/12 text-sm md:grid-cols-2 md:divide-x md:divide-y-0">
-          <div className="flex items-center justify-between gap-4 py-4 md:pr-6">
+        <dl className="mt-10 grid grid-cols-1 gap-4 border-t border-navy/12 pt-6 text-sm sm:grid-cols-2 sm:gap-8">
+          <div className="flex items-center justify-between gap-4">
             <dt className="font-semibold text-ink">Secretariat</dt>
             <dd className="m-0 text-right">
               <a
@@ -209,7 +209,7 @@ export function ContactPage() {
             </dd>
           </div>
 
-          <div className="flex items-center justify-between gap-4 py-4 md:pl-6">
+          <div className="flex items-center justify-between gap-4">
             <dt className="font-semibold text-ink">LinkedIn</dt>
             <dd className="m-0 text-right">
               <a

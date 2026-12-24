@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Plus, Save, Trash2 } from 'lucide-react';
+import { Save } from 'lucide-react';
 import type { SiteSettings } from '../../types/domain';
 
 interface SiteDetailsTabProps {
@@ -25,7 +25,7 @@ export function SiteDetailsTab({
     setSavingSettings(true);
     try {
       await onSaveSettings(draftSettings);
-      onNotify('success', 'Site location, contact channels, and Member Gateway saved.');
+      onNotify('success', 'Site location, contact channels, and social links saved.');
     } catch (err) {
       onNotify(
         'error',
@@ -36,22 +36,6 @@ export function SiteDetailsTab({
     }
   }
 
-  function addGatewayLink() {
-    if (draftSettings.memberGatewayLinks.length >= 12) return;
-    setDraftSettings({
-      ...draftSettings,
-      memberGatewayLinks: [
-        ...draftSettings.memberGatewayLinks,
-        {
-          id: `link-${Date.now().toString(36)}`,
-          label: 'New Resource',
-          url: 'https://',
-          description: ''
-        }
-      ]
-    });
-  }
-
   return (
     <div className="space-y-6">
       <form
@@ -59,7 +43,7 @@ export function SiteDetailsTab({
         className="rounded-[8px] border border-border bg-white p-6"
       >
         <h2 className="m-0 mb-1 font-serif text-2xl font-medium text-ink">
-          Hero, ITB Location, B2O &amp; Member Gateway
+          Hero, ITB Location &amp; Contact Channels
         </h2>
         <p className="mt-0 mb-5 text-xs text-ink-muted">
           Full university spelling (&ldquo;Institut Teknologi Bandung&rdquo;) is reserved for the
@@ -261,83 +245,6 @@ export function SiteDetailsTab({
           </label>
         </div>
 
-        {/* Member Gateway Links */}
-        <div className="mt-6 border-t border-surface-alt pt-5">
-          <div className="mb-3 flex items-center justify-between">
-            <span className="text-xs font-semibold text-ink">Active Member Gateway Links</span>
-            <button
-              type="button"
-              onClick={addGatewayLink}
-              className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-[6px] border border-border bg-surface px-3 text-xs font-semibold text-ink hover:border-navy"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Add Link
-            </button>
-          </div>
-
-          <div className="space-y-3">
-            {draftSettings.memberGatewayLinks.map((item, idx) => (
-              <div
-                key={item.id}
-                className="grid grid-cols-1 gap-2.5 rounded-[6px] border border-border bg-surface p-3 md:grid-cols-[1fr_1.1fr_1.4fr_auto]"
-              >
-                <input
-                  type="text"
-                  required
-                  maxLength={120}
-                  placeholder="Label"
-                  value={item.label}
-                  onChange={(e) => {
-                    const next = draftSettings.memberGatewayLinks.map((l, i) =>
-                      i === idx ? { ...l, label: e.target.value } : l
-                    );
-                    setDraftSettings({ ...draftSettings, memberGatewayLinks: next });
-                  }}
-                  className="min-h-[40px] rounded-[6px] border border-border bg-white px-2.5 text-xs font-semibold text-ink"
-                />
-                <input
-                  type="url"
-                  required
-                  maxLength={500}
-                  placeholder="https://..."
-                  value={item.url}
-                  onChange={(e) => {
-                    const next = draftSettings.memberGatewayLinks.map((l, i) =>
-                      i === idx ? { ...l, url: e.target.value } : l
-                    );
-                    setDraftSettings({ ...draftSettings, memberGatewayLinks: next });
-                  }}
-                  className="min-h-[40px] rounded-[6px] border border-border bg-white px-2.5 text-xs text-ink"
-                />
-                <input
-                  type="text"
-                  maxLength={300}
-                  placeholder="Short description"
-                  value={item.description}
-                  onChange={(e) => {
-                    const next = draftSettings.memberGatewayLinks.map((l, i) =>
-                      i === idx ? { ...l, description: e.target.value } : l
-                    );
-                    setDraftSettings({ ...draftSettings, memberGatewayLinks: next });
-                  }}
-                  className="min-h-[40px] rounded-[6px] border border-border bg-white px-2.5 text-xs text-ink"
-                />
-                <button
-                  type="button"
-                  aria-label={`Remove ${item.label}`}
-                  onClick={() => {
-                    const next = draftSettings.memberGatewayLinks.filter((_, i) => i !== idx);
-                    setDraftSettings({ ...draftSettings, memberGatewayLinks: next });
-                  }}
-                  className="inline-flex h-[40px] w-[40px] cursor-pointer items-center justify-center rounded-[6px] border border-border bg-white text-red-700 hover:border-red-700"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-
         <div className="mt-5 flex justify-end">
           <button
             type="submit"
@@ -345,7 +252,7 @@ export function SiteDetailsTab({
             className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-[6px] bg-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-navy-hover disabled:opacity-50"
           >
             <Save className="h-4 w-4" />
-            {savingSettings ? 'Saving...' : 'Save Site Details & Links'}
+            {savingSettings ? 'Saving...' : 'Save Site Details'}
           </button>
         </div>
       </form>

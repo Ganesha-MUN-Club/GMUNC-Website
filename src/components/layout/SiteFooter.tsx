@@ -14,13 +14,17 @@ export function SiteFooter() {
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <div className="mb-3 flex items-center gap-3">
-              <div className="brand-shine h-11 w-11 shrink-0">
+              <Link
+                to="/"
+                title="Ganesha Model United Nations Club ITB"
+                className="brand-shine h-[56px] w-[56px] shrink-0"
+              >
                 <BrandCrestImg
                   alt="GMUNC ITB Crest"
                   size="sm"
-                  className="h-7 w-7 object-contain"
+                  className="h-[46px] w-[46px] object-contain"
                 />
-              </div>
+              </Link>
               <strong className="font-serif text-[20px] leading-tight font-semibold text-ink">
                 Ganesha Model United Nations Club ITB
               </strong>
@@ -93,25 +97,30 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <p className="mt-0 mb-3 text-xs font-semibold text-navy">Member Gateway</p>
-            {settings.memberGatewayLinks.map((item) => (
-              <a
-                key={item.id}
-                href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block py-1 text-sm text-ink-muted transition-colors hover:text-navy hover:underline"
-              >
-                {item.label} &rarr;
-              </a>
-            ))}
+            <p className="mt-0 mb-3 text-xs font-semibold text-navy">Governance &amp; Oversight</p>
+            <a
+              href="https://km.itb.ac.id/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block py-1 text-sm text-ink-muted transition-colors hover:text-navy hover:underline"
+            >
+              KM ITB &rarr;
+            </a>
+            <a
+              href="https://kemahasiswaan.itb.ac.id/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block py-1 text-sm text-ink-muted transition-colors hover:text-navy hover:underline"
+            >
+              Ditmawa ITB &rarr;
+            </a>
           </div>
         </div>
 
         <div className="mt-12 flex flex-col justify-between gap-2 border-t border-navy/10 pt-6 text-xs text-ink-muted tabular-nums sm:flex-row sm:items-center">
           <span>
-            Ganesha Model United Nations Club ITB &middot; Student-run UKM under KM ITB, operated
-            independently of university administration.
+            Ganesha Model United Nations Club ITB &middot; Student-run UKM under KM ITB and
+            Direktorat Kemahasiswaan ITB (Ditmawa).
           </span>
           <span>gmuncitb.org &middot; Ganesha Campus, Bandung</span>
         </div>

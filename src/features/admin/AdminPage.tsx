@@ -128,7 +128,7 @@ export function AdminPage() {
               <li>VITE_FIREBASE_APP_ID</li>
             </ul>
             <p className="mt-2.5 mb-0">
-              See <code>docs/PHASE2_SETUP.md</code> for the 5-minute step-by-step setup guide.
+              See <code>docs/HANDOVER.md</code> for environment setup instructions.
             </p>
           </div>
         </div>
@@ -305,7 +305,7 @@ export function AdminPage() {
             }`}
           >
             <Globe className="h-4 w-4" />
-            Site Details &amp; Gateway
+            Site Details
           </button>
         </div>
 

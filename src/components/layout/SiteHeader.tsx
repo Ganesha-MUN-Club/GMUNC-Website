@@ -57,13 +57,13 @@ export function SiteHeader() {
         <Link
           to="/"
           title="Ganesha Model United Nations Club ITB"
-          className="brand-shine h-[54px] w-[54px] md:h-[62px] md:w-[62px]"
+          className="brand-shine h-[62px] w-[62px] md:h-[72px] md:w-[72px]"
         >
           <BrandCrestImg
             alt="GMUNC ITB Crest"
             size="sm"
             priority={true}
-            className="h-[38px] w-[38px] object-contain md:h-[44px] md:w-[44px]"
+            className="h-[50px] w-[50px] object-contain md:h-[58px] md:w-[58px]"
           />
         </Link>
 

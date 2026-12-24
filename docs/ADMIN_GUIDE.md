@@ -1,86 +1,62 @@
-# GMUNC ITB Website — Admin Guide
+# GMUNC ITB Website — Officer Admin Guide
 
-This guide is written for incoming GMUNC ITB officers. **Zero coding or terminal work is needed** to update photos, awards, Instagram feeds, or club links.
-
----
-
-## 1. Signing In (`/admin`)
-
-1. Open the website and click **Admin Login** in the top-right corner (or visit `/admin` directly).
-2. Click **Sign in with Google Workspace**.
-3. Choose the official club account: **`gmunc_itb@km.itb.ac.id`**.
-   - Any personal `@gmail.com` or other account is automatically blocked and signed out.
-4. *(First-time setup only)* If the dashboard shows an **Initialize Firestore with Defaults** button at the top right, click it once to populate the database with starter records.
+This guide explains how incoming GMUNC ITB officers update website content through `/admin` without writing code.
 
 ---
 
-## 2. Replacing the Cabinet Portrait & Tenure Info
+## 1. Sign In (`/admin`)
 
-Open the **Administration & Photo** tab:
-
-1. **Cabinet Group Photograph:**
-   - Click **Choose New Cabinet Photo** and pick a `.jpg`, `.png`, or `.webp` image from your computer or phone.
-   - The browser automatically resizes and compresses the image to WebP (`<= 480 KB`) so it fits inside the free Firebase Spark tier.
-   - Review the preview, then click **Publish Photo Live**.
-   - Click **Reset to Repo Photo** anytime to revert to the default cabinet portrait.
-2. **Tenure Details & Core Pillars:**
-   - Update **Tenure Label** (for example, `2027 / 2028 ADMINISTRATION`), **Headline**, **Administration Summary**, and the three pillars (`01`, `02`, `03`).
-   - Keep university references abbreviated as **`ITB`** (full spelling is reserved for the Location section).
-   - Click **Save Administration Details**.
+1. Open `https://gmuncitb.org/` and select **Admin Login** in the top-right header (or open `/admin`).
+2. Select **Sign in with Google Workspace**.
+3. Sign in with the official club Google Workspace account (`gmunc_itb@km.itb.ac.id`). Personal accounts are blocked automatically.
+4. *(First-time setup only)* If **Initialize Firestore with Defaults** appears in the header bar, select it once to seed starter documents.
 
 ---
 
-## 3. Managing Award Certificates (`/awards` & Firebase Database)
+## 2. Manage Current & Past Cabinets (`Administration & Photo`)
 
-Open the **Awards Cabinet** tab (or click **Manage Cabinet** while signed in on `/awards`). All award records are stored exclusively in Cloud Firestore (`gmunc-website`):
+Each cabinet year defines its own vision headline, mission summary, portrait photograph, and up to 6 core commitments/values.
 
-1. **Add a Single Award:**
-   - Fill in **Full Name (Delegate / Team)**, **Award Rank** (e.g., `Best Delegate`, `Most Outstanding Delegate`, `Honorable Mention`), **Country / Role in Council** (e.g., `Delegate of Japan`), **Council** (printed directly on the certificate), **MUN Conference**, and **Conference Month & Year (Sorting Only)**.
-   - The **Conference Month & Year** picker sorts the cabinet chronologically (newest at top-left, even when adding older historical entries) and is never printed on public certificates.
-   - If an existing database record shares a similar **delegate name, council, and conference date**, the form displays a **Possible Duplicate or Dual-Award Entry Detected** alert showing the matched entry. Click **`Publish Anyway (Confirm Not a Mistake)`** to proceed (for example, when recording a second award such as *Best Position Paper* in the same council) or **`Cancel & Review`** to edit.
-2. **Bulk Import (`.csv` or `.xlsx`):**
-   - Click **Import .CSV / .XLSX**, select your spreadsheet, review any rows flagged with similarity warnings (exact duplicates default unchecked; you have final choice over every checkbox), and click **Upload Selected to Firebase**.
-3. **Export Complete Database (`.csv` or `.xlsx`):**
-   - Click **Export .CSV** or **Export .XLSX** above the Stored Award Certificates list to download the full database including document IDs, delegate lists, award ranks, roles, councils, conferences, sorting dates, and timestamps.
-4. **Edit or Delete an Award:**
-   - Search **Stored Award Certificates** and click **Edit** to update fields or **Delete** -> **Confirm** to remove an entry.
-
----
-
-## 4. Connecting the `@gmunc_itb` Instagram Feed (Behold.so)
-
-The Home Page displays the 6 latest `@gmunc_itb` posts automatically without double-posting:
-
-1. Ensure `@gmunc_itb` is set to an Instagram Business or Creator account.
-2. Sign into [Behold.so](https://behold.so/) on the free plan, connect `@gmunc_itb`, and create a **JSON Feed** (`6` posts).
-3. Copy the feed URL (format: `https://feeds.behold.so/<feed-id>`).
-4. In `/admin`, open **Site Details & Gateway**, paste the URL into **Instagram Behold JSON Feed URL**, and click **Save Site Details & Links**.
-   - The website caches the feed at the edge for 6 hours so it stays comfortably inside Behold's free monthly request quota.
+1. **Current Cabinet Photograph:**
+   - Select **Choose New Cabinet Photo** and pick a `.jpg`, `.png`, or `.webp` image.
+   - The browser automatically resizes and compresses the image to WebP (`<= 480 KB`) for free-tier Firestore storage.
+   - Review the preview, then select **Publish Photo Live**.
+2. **Current Cabinet Vision, Summary & Values:**
+   - Edit **Tenure Label** (for example, `2027 / 2028 Administration`), **Headline**, and **Administration Summary**.
+   - Add, edit, or remove up to 6 **Cabinet Commitments & Values** for the active tenure.
+   - Always abbreviate the university name as **`ITB`** (full spelling belongs only in the Location section).
+   - Select **Save Administration Details**.
+3. **Previous Years' Cabinets Archive (`/about#cabinets`):**
+   - Select **Add Previous Cabinet** to archive an older tenure (up to 10 entries).
+   - Upload that cabinet's portrait, enter its tenure label, vision headline, summary, and optional **Values / Commitments for This Tenure**.
+   - Select **Save Administration Details** above to publish text updates.
 
 ---
 
-## 5. Editing Site Details & Member Gateway
+## 3. Manage Delegation Honours (`Awards Cabinet`)
 
-Open the **Site Details & Gateway** tab:
+All award records live exclusively in Cloud Firestore.
 
-- **Hero, Location & Contacts:** Edit the Hero title/subtitle, ITB Campus address and Google Maps URL, B2O partnership summary, public contact email, and Instagram/LinkedIn URLs, then click **Save Site Details & Links**.
-- **Active Member Gateway Links:** Add, edit, or remove quick links (Notion Executive Hub, Delegation Forms, Club Asset Repository) shown in the site footer.
-
----
-
-## 6. Official Letters Queue, Signatories & Google Drive Integration (`/letters` & `/admin`)
-
-Open the **Letters & Signatories** tab (`?tab=letters`) or click a notification email link (`/letters/review?id=...`):
-
-1. **Review & Issue Official Letters:**
-   - All requests from `/letters` (`Surat Keterangan Aktif Organisasi`, `SKPI`, and `Surat Permohonan Izin Tidak Mengikuti Kegiatan`) arrive as `pending`.
-   - Clicking **Approve & Send PDF** atomically issues the next external sequence number starting from `246` (`[Num]/[RomanMonth]/EXT/GMUNC/[YEAR]`), fills the matching Google Doc template, appends any `Lampiran` rundown to Page 2+, archives the PDF flat inside your configured Google Drive folder, and emails the PDF directly to the requester via `gmunc_itb@km.itb.ac.id`.
-2. **Changing Officers, Signatures & GMUNC Stamp (No Code Needed):**
-   - Update **Secretary General Name / NIM**, **Kadiv Academics Name / NIM**, or upload transparent PNGs for their signatures and the official GMUNC stamp in **Signatories, Stamp & Google Drive Configuration**.
-   - Paste the 3 Google Doc template URLs/IDs and the flat target Google Drive folder URL/ID directly in the dashboard (or configure them as Worker secrets alongside `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REFRESH_TOKEN`).
+1. **Add a Single Award:** Enter full name, award rank, country/role, council, MUN conference, and sorting date (`YYYY-MM-DD` or `YYYY-MM`). If a similar delegate, council, and date already exist, review the duplicate warning before confirming.
+2. **Bulk Import (`.csv` / `.xlsx`):** Select **Import .CSV / .XLSX**, review flagged duplicate matches, and select **Upload Selected to Firebase**.
+3. **Export Backup:** Select **Export .CSV** or **Export .XLSX** to download a complete backup of all stored awards.
+4. **Edit or Delete:** Use the search box to locate any certificate, then select **Edit** or **Delete**.
 
 ---
 
-## 7. Signing Out
+## 4. Manage Official Letters & Signatories (`Letters & Signatories`)
 
-Always click **Sign Out** in the top-right header or dashboard bar when finishing edits on a shared device.
+1. **Approve or Reject Requests:**
+   - Member requests from `/letters` (`Surat Keterangan Aktif`, `SKPI`, `Surat Izin Kegiatan`) appear as `pending` in `/admin?tab=letters` and via direct email review links (`/letters/review?id=...`).
+   - Selecting **Approve & Send PDF** issues the next external letter number, renders the signed PDF from the configured Google Doc template, saves the PDF to Google Drive, and emails it to the requester.
+2. **Annual Officer Transition (Signatures & Templates):**
+   - Update **Secretary General Name / NIM** and **Kadiv Academics Name / NIM**.
+   - Upload transparent PNGs for both signatures and the GMUNC stamp.
+   - Update the 3 Google Doc template URLs/IDs and the target Google Drive folder URL/ID as needed.
+
+---
+
+## 5. Update Site Details & Instagram Feed (`Site Details`)
+
+- Edit Hero title/subtitle, ITB Campus address and Google Maps URL, B2O summary, public contact email, Instagram/LinkedIn URLs, and the optional **Behold.so JSON Feed URL** (`https://feeds.behold.so/<feed-id>`), then select **Save Site Details**.
+- Always select **Sign Out** when finished on a shared computer.
