@@ -91,15 +91,19 @@ interface SiteContentContextValue {
   syncError: string | null;
   refreshContent: () => Promise<void>;
   updateAdministration: (profile: CabinetProfile) => Promise<void>;
-  uploadCabinetPhoto: (media: CabinetMediaAsset) => Promise<void>;
-  uploadPastCabinetPhoto: (cabinetId: string, media: CabinetMediaAsset) => Promise<void>;
-  restoreDefaultCabinetPhoto: () => Promise<void>;
+  uploadCabinetPhoto: (media: CabinetMediaAsset, draftProfile?: CabinetProfile) => Promise<void>;
+  uploadPastCabinetPhoto: (
+    cabinetId: string,
+    media: CabinetMediaAsset,
+    draftProfile?: CabinetProfile
+  ) => Promise<void>;
+  restoreDefaultCabinetPhoto: (draftProfile?: CabinetProfile) => Promise<void>;
   upsertAward: (award: Award) => Promise<Award>;
   removeAward: (awardId: string) => Promise<void>;
   importAwardsBatch: (items: Award[]) => Promise<void>;
   updateSiteSettings: (settings: SiteSettings) => Promise<void>;
-  uploadLocationPhoto: (media: CabinetMediaAsset) => Promise<void>;
-  restoreDefaultLocationPhoto: () => Promise<void>;
+  uploadLocationPhoto: (media: CabinetMediaAsset, draftSettings?: SiteSettings) => Promise<void>;
+  restoreDefaultLocationPhoto: (draftSettings?: SiteSettings) => Promise<void>;
   updateFaqs: (faqs: FaqItem[]) => Promise<void>;
   initializeFirestoreDefaults: () => Promise<void>;
 }
@@ -156,24 +160,31 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
     setHasFirestoreDocs(true);
   }
 
-  async function uploadCabinetPhoto(media: CabinetMediaAsset) {
-    const nextProfile = await saveCabinetPhotoToFirestore(media, administration);
+  async function uploadCabinetPhoto(media: CabinetMediaAsset, draftProfile?: CabinetProfile) {
+    const baseProfile = draftProfile ?? administration;
+    const nextProfile = await saveCabinetPhotoToFirestore(media, baseProfile);
     clearCachedSnapshot();
     setAdministration(nextProfile);
     setSource('firestore');
     setHasFirestoreDocs(true);
   }
 
-  async function uploadPastCabinetPhoto(cabinetId: string, media: CabinetMediaAsset) {
-    const nextProfile = await savePastCabinetPhotoToFirestore(cabinetId, media, administration);
+  async function uploadPastCabinetPhoto(
+    cabinetId: string,
+    media: CabinetMediaAsset,
+    draftProfile?: CabinetProfile
+  ) {
+    const baseProfile = draftProfile ?? administration;
+    const nextProfile = await savePastCabinetPhotoToFirestore(cabinetId, media, baseProfile);
     clearCachedSnapshot();
     setAdministration(nextProfile);
     setSource('firestore');
     setHasFirestoreDocs(true);
   }
 
-  async function restoreDefaultCabinetPhoto() {
-    const nextProfile = await resetCabinetPhotoToDefault(administration);
+  async function restoreDefaultCabinetPhoto(draftProfile?: CabinetProfile) {
+    const baseProfile = draftProfile ?? administration;
+    const nextProfile = await resetCabinetPhotoToDefault(baseProfile);
     clearCachedSnapshot();
     setAdministration(nextProfile);
     setSource('firestore');
@@ -214,16 +225,18 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
     setHasFirestoreDocs(true);
   }
 
-  async function uploadLocationPhoto(media: CabinetMediaAsset) {
-    const nextSettings = await saveLocationPhotoToFirestore(media, settings);
+  async function uploadLocationPhoto(media: CabinetMediaAsset, draftSettings?: SiteSettings) {
+    const baseSettings = draftSettings ?? settings;
+    const nextSettings = await saveLocationPhotoToFirestore(media, baseSettings);
     clearCachedSnapshot();
     setSettings(nextSettings);
     setSource('firestore');
     setHasFirestoreDocs(true);
   }
 
-  async function restoreDefaultLocationPhoto() {
-    const nextSettings = await resetLocationPhotoToDefault(settings);
+  async function restoreDefaultLocationPhoto(draftSettings?: SiteSettings) {
+    const baseSettings = draftSettings ?? settings;
+    const nextSettings = await resetLocationPhotoToDefault(baseSettings);
     clearCachedSnapshot();
     setSettings(nextSettings);
     setSource('firestore');

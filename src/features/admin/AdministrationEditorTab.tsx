@@ -6,9 +6,13 @@ import type { CabinetMediaAsset, CabinetProfile, PastCabinetEntry } from '../../
 interface AdministrationEditorTabProps {
   profile: CabinetProfile;
   onSaveProfile: (next: CabinetProfile) => Promise<void>;
-  onUploadPhoto: (media: CabinetMediaAsset) => Promise<void>;
-  onUploadPastCabinetPhoto: (cabinetId: string, media: CabinetMediaAsset) => Promise<void>;
-  onRestoreDefaultPhoto: () => Promise<void>;
+  onUploadPhoto: (media: CabinetMediaAsset, draftProfile?: CabinetProfile) => Promise<void>;
+  onUploadPastCabinetPhoto: (
+    cabinetId: string,
+    media: CabinetMediaAsset,
+    draftProfile?: CabinetProfile
+  ) => Promise<void>;
+  onRestoreDefaultPhoto: (draftProfile?: CabinetProfile) => Promise<void>;
   onNotify: (type: 'success' | 'error', message: string) => void;
 }
 
@@ -54,11 +58,11 @@ export function AdministrationEditorTab({
     if (!pendingMedia) return;
     setUploadingPhoto(true);
     try {
-      await onUploadPhoto(pendingMedia);
+      await onUploadPhoto(pendingMedia, draft);
       setPendingMedia(null);
       onNotify(
         'success',
-        'Administration cabinet photograph updated in Firestore (Spark Free Tier).'
+        'Administration cabinet photograph and current edits saved to Firestore.'
       );
     } catch (err) {
       onNotify(
@@ -73,7 +77,7 @@ export function AdministrationEditorTab({
   async function handleRestoreDefault() {
     setUploadingPhoto(true);
     try {
-      await onRestoreDefaultPhoto();
+      await onRestoreDefaultPhoto(draft);
       setPendingMedia(null);
       onNotify('success', 'Restored default repository cabinet photograph.');
     } catch (err) {
@@ -110,8 +114,8 @@ export function AdministrationEditorTab({
     setUploadingPastId(cabinetId);
     try {
       const compressed = await compressImageForFirestore(file);
-      await onUploadPastCabinetPhoto(cabinetId, compressed);
-      onNotify('success', 'Previous cabinet photograph compressed and saved to Firestore.');
+      await onUploadPastCabinetPhoto(cabinetId, compressed, draft);
+      onNotify('success', 'Previous cabinet photograph and edits saved to Firestore.');
     } catch (err) {
       onNotify(
         'error',

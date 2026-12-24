@@ -6,8 +6,8 @@ import type { CabinetMediaAsset, SiteSettings } from '../../types/domain';
 interface SiteDetailsTabProps {
   settings: SiteSettings;
   onSaveSettings: (next: SiteSettings) => Promise<void>;
-  onUploadLocationPhoto: (media: CabinetMediaAsset) => Promise<void>;
-  onRestoreDefaultLocationPhoto: () => Promise<void>;
+  onUploadLocationPhoto: (media: CabinetMediaAsset, draftSettings?: SiteSettings) => Promise<void>;
+  onRestoreDefaultLocationPhoto: (draftSettings?: SiteSettings) => Promise<void>;
   onNotify: (type: 'success' | 'error', message: string) => void;
 }
 
@@ -67,9 +67,9 @@ export function SiteDetailsTab({
     if (!pendingMedia) return;
     setUploadingPhoto(true);
     try {
-      await onUploadLocationPhoto(pendingMedia);
+      await onUploadLocationPhoto(pendingMedia, draftSettings);
       setPendingMedia(null);
-      onNotify('success', 'Campus location photograph updated in Firestore.');
+      onNotify('success', 'Campus location photograph and current edits saved to Firestore.');
     } catch (err) {
       onNotify(
         'error',
@@ -83,7 +83,7 @@ export function SiteDetailsTab({
   async function handleRestoreDefaultPhoto() {
     setUploadingPhoto(true);
     try {
-      await onRestoreDefaultLocationPhoto();
+      await onRestoreDefaultLocationPhoto(draftSettings);
       setPendingMedia(null);
       onNotify('success', 'Restored default ITB Ganesha Campus photograph.');
     } catch (err) {
