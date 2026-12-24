@@ -2,6 +2,11 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ROUTE_SEO_MAP, SITE_ORIGIN, resolveRouteSeo } from '../../src/lib/seo';
+import {
+  buildCrawlableFallbackHtml,
+  buildRouteJsonLd,
+  rewriteHtmlStringForRoute
+} from '../../worker/seoEdge';
 
 describe('SEO configuration, route metadata, and crawl hygiene', () => {
   it('resolves distinct, bounded titles and descriptions for every public route and noindex for private routes', () => {
@@ -20,6 +25,8 @@ describe('SEO configuration, route metadata, and crawl hygiene', () => {
     }
 
     expect(titles.size).toBe(publicPaths.length);
+    expect(resolveRouteSeo('/').title).toContain('ITB MUN');
+    expect(resolveRouteSeo('/about').title).toContain('UKM MUN ITB');
 
     // Trailing slash normalization and unknown fallback
     expect(resolveRouteSeo('/about/')).toEqual(ROUTE_SEO_MAP['/about']);
@@ -44,18 +51,31 @@ describe('SEO configuration, route metadata, and crawl hygiene', () => {
     expect(jsonLdMatch).not.toBeNull();
     const parsed = JSON.parse(jsonLdMatch![1]) as {
       '@context': string;
-      '@graph': Array<{ '@type': string; name?: string; url?: string }>;
+      '@graph': Array<{
+        '@type': string;
+        name?: string;
+        url?: string;
+        foundingDate?: string;
+        alternateName?: string[];
+      }>;
     };
     expect(parsed['@context']).toBe('https://schema.org');
-    expect(parsed['@graph'].some((item) => item['@type'] === 'Organization')).toBe(true);
+    const org = parsed['@graph'].find((item) => item['@type'] === 'Organization');
+    expect(org).toBeDefined();
+    expect(org?.foundingDate).toBe('2011-08-14');
+    expect(org?.alternateName).toContain('ITB MUN');
+    expect(org?.alternateName).toContain('UKM MUN ITB');
     expect(parsed['@graph'].some((item) => item['@type'] === 'WebSite')).toBe(true);
   });
 
-  it('exposes only public canonical URLs in sitemap.xml and blocks private routes in robots.txt and _headers', () => {
+  it('exposes only public canonical URLs in sitemap.xml, AI discovery in llms.txt, and explicit headers', () => {
     const robots = readFileSync(resolve(process.cwd(), 'public/robots.txt'), 'utf8');
     expect(robots).toContain('Disallow: /admin');
     expect(robots).toContain('Disallow: /letters/review');
     expect(robots).toContain('Disallow: /api/');
+    expect(robots).toContain('User-agent: OAI-SearchBot');
+    expect(robots).toContain('User-agent: PerplexityBot');
+    expect(robots).toContain('User-agent: ClaudeBot');
     expect(robots).toContain('Sitemap: https://gmuncitb.org/sitemap.xml');
 
     const sitemap = readFileSync(resolve(process.cwd(), 'public/sitemap.xml'), 'utf8');
@@ -67,9 +87,39 @@ describe('SEO configuration, route metadata, and crawl hygiene', () => {
     expect(sitemap).not.toContain('/admin');
     expect(sitemap).not.toContain('/letters/review');
 
+    const llmsTxt = readFileSync(resolve(process.cwd(), 'public/llms.txt'), 'utf8');
+    expect(llmsTxt).toContain('August 14, 2011');
+    expect(llmsTxt).toContain('ITB MUN');
+    expect(llmsTxt).toContain('UKM MUN ITB');
+    expect(llmsTxt).toContain('Bridging');
+    expect(llmsTxt).toContain('https://km.itb.ac.id/');
+    expect(llmsTxt).toContain('https://kemahasiswaan.itb.ac.id/');
+
     const headers = readFileSync(resolve(process.cwd(), 'public/_headers'), 'utf8');
+    expect(headers).toContain('/sitemap.xml\n  Content-Type: application/xml; charset=utf-8');
+    expect(headers).toContain('/llms.txt\n  Content-Type: text/plain; charset=utf-8');
     expect(headers).toContain('/admin\n  X-Robots-Tag: noindex, nofollow');
     expect(headers).toContain('/letters/review\n  X-Robots-Tag: noindex, nofollow');
     expect(headers).toContain('/api/*\n  X-Robots-Tag: noindex, nofollow');
+  });
+
+  it('rewrites edge HTML per route with bilingual FAQPage JSON-LD and crawlable semantic fallback', () => {
+    const rawHtml = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
+
+    const aboutJsonLd = buildRouteJsonLd('/about');
+    expect(aboutJsonLd).not.toBeNull();
+    expect(aboutJsonLd).toContain('FAQPage');
+    expect(aboutJsonLd).toContain('BreadcrumbList');
+    expect(aboutJsonLd).toContain('Apakah GMUNC ITB merupakan UKM resmi di ITB?');
+
+    const aboutHtml = rewriteHtmlStringForRoute(rawHtml, '/about');
+    expect(aboutHtml).toContain('<link rel="canonical" href="https://gmuncitb.org/about" />');
+    expect(aboutHtml).toContain('About GMUNC ITB — UKM MUN ITB, Bridging, Crest &amp; Cabinet');
+    expect(aboutHtml).toContain('lang="id"');
+    expect(aboutHtml).toContain('Bridging');
+
+    const adminHtml = rewriteHtmlStringForRoute(rawHtml, '/admin');
+    expect(adminHtml).toContain('<meta name="robots" content="noindex, nofollow" />');
+    expect(buildCrawlableFallbackHtml('/admin')).toBe('');
   });
 });

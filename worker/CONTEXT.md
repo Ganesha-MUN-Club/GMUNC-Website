@@ -1,9 +1,10 @@
 # `worker/` Context Contract
 
 ## Role
-Cloudflare Worker entrypoint (`worker/index.ts`) using Hono to serve `/api/*` endpoints alongside the Vite SPA static bundle configured in `wrangler.jsonc`.
+Cloudflare Worker entrypoint (`worker/index.ts`) using Hono to serve `/api/*` endpoints and edge-rewritten per-route SEO HTML (`worker/seoEdge.ts`) alongside the Vite SPA static bundle configured in `wrangler.jsonc`.
 
 ## Endpoints
+- `GET /, /about, /awards, /contact, /letters, /admin, /letters/review` — Edge `HTMLRewriter` (`worker/seoEdge.ts`) injecting route-specific `<title>`, `<meta>`, canonical, JSON-LD (`FAQPage`, `BreadcrumbList`), and non-JS crawlable fallback content while letting static assets (`/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/assets/*`, `/images/*`) bypass the Worker.
 - `GET /api/health` — Public service status check.
 - `GET /api/instagram` — Proxies and edge-caches (`s-maxage=21600`) a validated Behold.so JSON feed URL.
 - `GET /api/letters/status` — Reports non-sensitive boolean readiness flags (never exposes secret values).

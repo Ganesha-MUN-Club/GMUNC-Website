@@ -1,10 +1,17 @@
 import { Hono } from 'hono';
 import { applySecurityHeaders, instagramRoutes, type NormalizedInstagramPost } from './instagramRoutes';
 import { lettersRoutes } from './lettersApi';
+import { rewriteHtmlForRoute } from './seoEdge';
 
 export type { NormalizedInstagramPost };
 
-const app = new Hono<{ Bindings: Env }>();
+type WorkerBindings = Env & {
+  ASSETS?: {
+    fetch: (input: RequestInfo | URL) => Promise<Response>;
+  };
+};
+
+const app = new Hono<{ Bindings: WorkerBindings }>();
 
 app.use('*', async (c, next) => {
   const start = Date.now();
@@ -51,5 +58,22 @@ app.route('/api/letters', lettersRoutes);
 app.all('/api/*', (c) => {
   return c.json({ error: 'Not found' }, 404);
 });
+
+const SPA_HTML_PATHS = ['/', '/about', '/awards', '/contact', '/letters', '/admin', '/letters/review'];
+
+for (const routePath of SPA_HTML_PATHS) {
+  app.get(routePath, async (c) => {
+    if (!c.env?.ASSETS) {
+      return c.text('Assets binding unavailable', 503);
+    }
+    const indexUrl = new URL('/', c.req.url);
+    const assetRes = await c.env.ASSETS.fetch(new Request(indexUrl, { method: 'GET' }));
+    const contentType = assetRes.headers.get('Content-Type') ?? '';
+    if (!assetRes.ok || !contentType.includes('text/html')) {
+      return assetRes;
+    }
+    return rewriteHtmlForRoute(assetRes, c.req.path);
+  });
+}
 
 export default app;

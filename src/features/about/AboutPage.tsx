@@ -86,17 +86,33 @@ export function AboutPage() {
 
   const faqSchemaJson = useMemo(() => {
     if (faqs.length === 0) return null;
+    const entities = faqs.flatMap((item) => {
+      const pair = [
+        {
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.answer
+          }
+        }
+      ];
+      if (item.questionId && item.answerId) {
+        pair.push({
+          '@type': 'Question',
+          name: item.questionId,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.answerId
+          }
+        });
+      }
+      return pair;
+    });
     const schema = {
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
-      mainEntity: faqs.map((item) => ({
-        '@type': 'Question',
-        name: item.question,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: item.answer
-        }
-      }))
+      mainEntity: entities
     };
     return JSON.stringify(schema).replace(/</g, '\\u003c');
   }, [faqs]);
@@ -135,7 +151,7 @@ export function AboutPage() {
               <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-4 text-sm lg:grid-cols-1 lg:gap-y-3.5">
                 <div className="flex flex-col gap-0.5 lg:flex-row lg:items-baseline lg:justify-between lg:gap-4">
                   <dt className="text-xs font-medium text-ink-muted">Founded</dt>
-                  <dd className="m-0 font-medium text-ink tabular-nums">2011</dd>
+                  <dd className="m-0 font-medium text-ink tabular-nums">August 14, 2011</dd>
                 </div>
                 <div className="flex flex-col gap-0.5 lg:flex-row lg:items-baseline lg:justify-between lg:gap-4">
                   <dt className="text-xs font-medium text-ink-muted">Short forms</dt>
@@ -552,20 +568,40 @@ export function AboutPage() {
                         type="button"
                         aria-expanded={isOpen}
                         onClick={() => setOpenFaqId((prev) => (prev === faq.id ? null : faq.id))}
-                        className="flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-4 py-4 text-left text-[15px] font-semibold text-ink transition-colors hover:text-navy"
+                        className="flex min-h-[52px] w-full cursor-pointer items-start justify-between gap-4 py-4 text-left transition-colors hover:text-navy"
                       >
-                        <span>{faq.question}</span>
+                        <span className="flex flex-col gap-1">
+                          <span className="text-[15px] leading-snug font-semibold text-ink">
+                            {faq.question}
+                          </span>
+                          {faq.questionId && (
+                            <span
+                              lang="id"
+                              className="text-xs leading-snug font-normal text-ink/55"
+                            >
+                              {faq.questionId}
+                            </span>
+                          )}
+                        </span>
                         <ChevronDown
                           aria-hidden="true"
-                          className={`h-4 w-4 shrink-0 stroke-[1.5] text-navy transition-transform duration-200 ${
+                          className={`mt-1 h-4 w-4 shrink-0 stroke-[1.5] text-navy transition-transform duration-200 ${
                             isOpen ? 'rotate-180' : ''
                           }`}
                         />
                       </button>
                       {isOpen && (
-                        <p className="mt-0 pb-4 text-sm leading-[1.68] text-ink-muted">
-                          {faq.answer}
-                        </p>
+                        <div className="space-y-2 pb-4">
+                          <p className="m-0 text-sm leading-[1.68] text-ink-muted">{faq.answer}</p>
+                          {faq.answerId && (
+                            <p
+                              lang="id"
+                              className="m-0 text-[13px] leading-[1.65] text-ink-muted/70"
+                            >
+                              {faq.answerId}
+                            </p>
+                          )}
+                        </div>
                       )}
                     </div>
                   );

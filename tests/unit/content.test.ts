@@ -189,12 +189,20 @@ describe('contentRepo', () => {
     expect(hydratedLegacy.socialLinks.instagram).toBe('https://www.instagram.com/gmunc_itb/');
   });
 
-  it('documents Bridging as the semester-long orientation required before inauguration', () => {
+  it('documents Bridging and includes bilingual Indonesian translations for every default FAQ', () => {
     const faqs = getFaqItems();
     const recruitmentFaq = faqs.find((f) => f.id === 'recruitment');
     const trainingFaq = faqs.find((f) => f.id === 'training');
     expect(recruitmentFaq?.answer).toContain('Bridging');
     expect(recruitmentFaq?.answer).toContain('inaugurated');
     expect(trainingFaq?.answer).toContain('Bridging');
+
+    for (const faq of faqs) {
+      expect(faq.questionId?.trim().length).toBeGreaterThan(10);
+      expect(faq.answerId?.trim().length).toBeGreaterThan(20);
+      expect(`${faq.questionId} ${faq.answerId}`.toLowerCase()).not.toContain(
+        'institut teknologi bandung'
+      );
+    }
   });
 });

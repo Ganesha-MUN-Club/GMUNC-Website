@@ -80,6 +80,8 @@ export interface FaqItem {
   id: string;
   question: string;
   answer: string;
+  questionId?: string;
+  answerId?: string;
   orderWeight?: number;
 }
 
