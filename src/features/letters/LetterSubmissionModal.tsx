@@ -1,4 +1,4 @@
-import { CheckCircle2, MessageSquareText, Send, X } from 'lucide-react';
+import { MessageSquareText, Send, X } from 'lucide-react';
 import { MascotPose } from '../../components/ui/MascotPose';
 import { formatNeededByDateForEmail } from '../../lib/lettersModel';
 
@@ -131,18 +131,12 @@ export function LetterSubmissionModal({
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <MascotPose pose="passed-celebrate" className="h-14 w-auto shrink-0" />
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
-                    <span className="text-xs font-semibold text-emerald-800">Submitted</span>
-                  </div>
-                  <h2
-                    id="letter-modal-title"
-                    className="m-0 font-serif text-[26px] leading-tight font-medium text-ink"
-                  >
-                    Letter Request Submitted
-                  </h2>
-                </div>
+                <h2
+                  id="letter-modal-title"
+                  className="m-0 font-serif text-[26px] leading-tight font-medium text-ink"
+                >
+                  Letter Request Submitted
+                </h2>
               </div>
               <button
                 type="button"

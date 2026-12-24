@@ -12,13 +12,12 @@ export function mountHeroDiorama(
   container: HTMLElement,
   variant: HeroLayoutVariant = 'axis-boulevard'
 ): HeroDioramaHandle | null {
-  const isMobile = window.innerWidth < 768;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let renderer: THREE.WebGLRenderer;
   try {
     renderer = new THREE.WebGLRenderer({
-      antialias: !isMobile,
+      antialias: true,
       alpha: false,
       powerPreference: 'default'
     });
@@ -36,7 +35,7 @@ export function mountHeroDiorama(
   canvas.style.cssText = 'display:block;width:100%;height:100%;pointer-events:none;';
   container.appendChild(canvas);
 
-  const world = buildHeroWorld(variant, isMobile ? 1024 : 1536);
+  const world = buildHeroWorld(variant, 1536);
   const cam = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.5, 130);
   const tmpPos = new THREE.Vector3();
   const tmpLook = new THREE.Vector3();
@@ -68,7 +67,7 @@ export function mountHeroDiorama(
     const w = Math.max(280, container.clientWidth || window.innerWidth);
     const h = Math.max(240, container.clientHeight || 560);
     const aspect = w / h;
-    const maxDpr = w < 768 ? 1.25 : 1.5;
+    const maxDpr = w < 768 ? 1.85 : 1.5;
     const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     const rw = Math.max(1, Math.round(w * dpr));
     const rh = Math.max(1, Math.round(h * dpr));

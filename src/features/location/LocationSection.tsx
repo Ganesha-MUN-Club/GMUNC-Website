@@ -129,12 +129,6 @@ export function LocationSection({ settings }: LocationSectionProps) {
                 className="h-full w-full object-cover object-center"
               />
             )}
-
-            <div className="pointer-events-none absolute bottom-3 left-3">
-              <span className="inline-block rounded-[4px] border border-navy/20 bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-navy shadow-xs">
-                GMUNC, {settings.locationName}
-              </span>
-            </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-navy/12 bg-white px-5 py-4 text-[13px]">

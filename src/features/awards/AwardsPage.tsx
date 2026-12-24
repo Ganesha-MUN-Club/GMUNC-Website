@@ -50,7 +50,7 @@ export function AwardsPage() {
             </div>
             <MascotPose
               pose="chair-gavel"
-              className="hidden h-20 w-auto shrink-0 sm:block md:h-24"
+              className="h-16 w-auto shrink-0 sm:h-20 md:h-24"
             />
           </div>
 

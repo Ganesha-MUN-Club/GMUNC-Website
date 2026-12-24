@@ -49,20 +49,12 @@ export function MemberJourneySection() {
 
   return (
     <div className="pt-4">
-      <span aria-hidden="true" className="mb-4 block h-[2px] w-10 bg-navy" />
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div className="flex items-end gap-3.5">
-          <div>
-            <p className="m-0 text-xs font-semibold text-navy">Member pathway</p>
-            <h3 className="mt-1 mb-0 font-serif text-[26px] leading-snug font-medium text-ink md:text-[30px]">
-              From Registration to Inauguration &amp; Delegations
-            </h3>
-          </div>
-          <MascotPose pose="passed-celebrate" className="hidden h-16 w-auto shrink-0 sm:block" />
-        </div>
-        <span className="font-mono text-xs text-ink-muted tabular-nums">
-          4 Stages, 1 Orientation Semester
-        </span>
+      <span aria-hidden="true" className="mb-3 block h-[2px] w-8 bg-navy" />
+      <div className="mb-8 flex items-end justify-between gap-4">
+        <h3 className="m-0 font-serif text-[24px] leading-snug font-medium text-ink sm:text-[26px] md:text-[30px]">
+          From Registration to Inauguration &amp; Delegations
+        </h3>
+        <MascotPose pose="passed-celebrate" className="h-14 w-auto shrink-0 sm:h-16" />
       </div>
 
       <ol

@@ -10,19 +10,14 @@ export function ClubIdentityStrip() {
     <section aria-label="About GMUNC ITB Overview" className="pt-4 pb-10 sm:py-12 md:py-16">
       <div className="page-container">
         <div className="flex flex-col justify-between gap-6 border-t border-navy/18 pt-6 sm:pt-8 lg:flex-row lg:items-end">
-          <div className="flex items-start gap-4 sm:gap-5">
+          <div className="flex items-start gap-3.5 sm:gap-5">
             <MascotPose
               pose="wave-hello"
-              className="mt-1 hidden h-20 w-auto shrink-0 sm:block md:h-24"
+              className="mt-1 h-16 w-auto shrink-0 sm:h-20 md:h-24"
             />
             <div className="max-w-[66ch]">
-              <div className="flex items-center gap-2.5">
-                <span aria-hidden="true" className="block h-[2px] w-6 bg-navy" />
-                <p className="m-0 text-xs font-semibold text-navy">
-                  Model United Nations at ITB
-                </p>
-              </div>
-              <p className="mt-3 mb-0 font-serif text-[21px] leading-[1.35] font-medium text-ink sm:text-[23px] md:text-[28px]">
+              <span aria-hidden="true" className="mb-3 block h-[2px] w-8 bg-navy" />
+              <p className="m-0 font-serif text-[20px] leading-[1.35] font-medium text-ink sm:text-[23px] md:text-[28px]">
                 ITB&apos;s official Model United Nations and diplomacy club brings together students
                 from engineering, science, art, and business, with no prior experience required.
                 Members practice global policy research, public speaking, and negotiation under

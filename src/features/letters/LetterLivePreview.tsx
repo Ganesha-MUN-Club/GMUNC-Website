@@ -49,7 +49,6 @@ export function LetterLivePreview({
     >
       <div className="mb-3 flex items-center justify-between text-xs font-semibold text-navy">
         <span>Live Document Preview</span>
-        <span className="font-mono text-[11px] font-medium text-ink-muted">Draft, A4</span>
       </div>
 
       <div className="rounded-[4px] border border-navy/20 bg-white px-5 py-5 font-['Times_New_Roman',Georgia,serif] text-[11.5px] leading-[1.48] text-ink shadow-[0_14px_28px_-18px_rgba(20,35,74,0.28)] sm:px-6 sm:py-6">

@@ -141,13 +141,16 @@ export function AboutPage() {
         <div className="page-container relative z-10">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
             <div>
-              <div className="mb-3 flex items-center gap-2.5">
-                <span aria-hidden="true" className="block h-[2px] w-6 bg-navy" />
-                <p className="m-0 text-xs font-semibold text-navy">ITB Ganesha Campus</p>
+              <span aria-hidden="true" className="mb-3 block h-[2px] w-8 bg-navy" />
+              <div className="flex items-end justify-between gap-4">
+                <h1 className="m-0 font-serif text-[36px] leading-[1.04] font-medium tracking-[-0.02em] text-ink sm:text-[40px] md:text-[56px]">
+                  Ganesha Model United Nations Club ITB
+                </h1>
+                <MascotPose
+                  pose="delegate-placard"
+                  className="h-16 w-auto shrink-0 sm:h-20 lg:hidden"
+                />
               </div>
-              <h1 className="m-0 font-serif text-[40px] leading-[1.04] font-medium tracking-[-0.02em] text-ink md:text-[56px]">
-                Ganesha Model United Nations Club ITB
-              </h1>
               <p className="mt-5 mb-0 max-w-[62ch] text-base leading-[1.7] text-ink-muted md:text-[17px]">
                 Known as <strong className="font-semibold text-ink">GMUNC</strong> or{' '}
                 <strong className="font-semibold text-ink">Ganesha MUN</strong>, we are ITB&apos;s
@@ -373,8 +376,8 @@ export function AboutPage() {
           <div id="cabinets" className="scroll-mt-24 border-t border-navy/18 pt-14">
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="m-0 text-xs font-medium text-navy">Leadership continuity</p>
-                <h2 className="mt-2 mb-0 font-serif text-[32px] leading-[1.1] font-medium text-ink md:text-[38px]">
+                <span aria-hidden="true" className="mb-3 block h-[2px] w-8 bg-navy" />
+                <h2 className="m-0 font-serif text-[32px] leading-[1.1] font-medium text-ink md:text-[38px]">
                   Executive Cabinets Archive
                 </h2>
                 <p className="mt-2 mb-0 max-w-[56ch] text-sm text-ink-muted">
@@ -409,15 +412,6 @@ export function AboutPage() {
                           }`}
                         >
                           <span>{years}</span>
-                          {slide.isCurrent && (
-                            <span
-                              className={`text-[10px] font-medium ${
-                                active ? 'text-white/80' : 'text-navy/75'
-                              }`}
-                            >
-                              Current
-                            </span>
-                          )}
                         </button>
                       );
                     })}
@@ -584,9 +578,15 @@ export function AboutPage() {
               <div className="flex flex-col justify-between gap-6">
                 <div>
                   <span aria-hidden="true" className="mb-3 block h-[2px] w-8 bg-navy" />
-                  <h2 className="m-0 font-serif text-[32px] leading-[1.1] font-medium text-ink md:text-[38px]">
-                    Frequently Asked Questions
-                  </h2>
+                  <div className="flex items-end justify-between gap-4">
+                    <h2 className="m-0 font-serif text-[30px] leading-[1.1] font-medium text-ink sm:text-[32px] md:text-[38px]">
+                      Frequently Asked Questions
+                    </h2>
+                    <MascotPose
+                      pose="thinking"
+                      className="h-16 w-auto shrink-0 sm:h-20 lg:hidden"
+                    />
+                  </div>
                   <p className="mt-3 mb-0 max-w-[44ch] text-sm leading-relaxed text-ink-muted">
                     Common questions from ITB students exploring Model United Nations at OHU ITB and
                     external partners looking to sponsor delegations or ITBMUN.
@@ -655,8 +655,8 @@ export function AboutPage() {
           {/* 7. Dual-Audience Next Steps */}
           <div className="grid grid-cols-1 gap-10 border-t border-navy/18 pt-12 md:grid-cols-2 md:gap-0 md:divide-x md:divide-navy/10">
             <div className="md:pr-10">
-              <p className="m-0 text-xs font-semibold text-navy">For ITB students</p>
-              <h3 className="mt-2 mb-2 font-serif text-[26px] font-medium text-ink">
+              <span aria-hidden="true" className="mb-3 block h-[2px] w-6 bg-navy" />
+              <h3 className="mt-0 mb-2 font-serif text-[26px] font-medium text-ink">
                 Start with Zero Prior MUN Experience
               </h3>
               <p className="m-0 max-w-[46ch] text-sm leading-relaxed text-ink-muted">
@@ -677,8 +677,8 @@ export function AboutPage() {
             </div>
 
             <div className="md:pl-10">
-              <p className="m-0 text-xs font-semibold text-navy">For sponsors &amp; partners</p>
-              <h3 className="mt-2 mb-2 font-serif text-[26px] font-medium text-ink">
+              <span aria-hidden="true" className="mb-3 block h-[2px] w-6 bg-navy" />
+              <h3 className="mt-0 mb-2 font-serif text-[26px] font-medium text-ink">
                 Sponsor Delegations or ITBMUN
               </h3>
               <p className="m-0 max-w-[46ch] text-sm leading-relaxed text-ink-muted">

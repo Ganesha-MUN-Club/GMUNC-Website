@@ -76,10 +76,6 @@ export function AdministrationSection({ profile }: AdministrationSectionProps) {
                 </div>
               )}
             </div>
-            <figcaption className="mt-3 flex items-center justify-between text-xs text-ink-muted">
-              <span>Current Cabinet</span>
-              <span>GMUNC ITB</span>
-            </figcaption>
           </figure>
 
           <div>

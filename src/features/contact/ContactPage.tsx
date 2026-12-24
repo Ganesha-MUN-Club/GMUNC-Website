@@ -84,7 +84,7 @@ export function ContactPage() {
               directly via official email and Instagram.
             </p>
           </div>
-          <MascotPose pose="working-paper" className="hidden h-24 w-auto shrink-0 sm:block" />
+          <MascotPose pose="working-paper" className="h-16 w-auto shrink-0 sm:h-24" />
         </div>
 
         {/* Open Two-Channel Split */}

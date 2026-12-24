@@ -201,7 +201,7 @@ export function LettersPage() {
           </div>
           <MascotPose
             pose="drafting-resolution"
-            className="hidden h-24 w-auto shrink-0 sm:block"
+            className="h-16 w-auto shrink-0 sm:h-24"
           />
         </div>
 
