@@ -119,9 +119,9 @@ export function AdministrationSection({ profile }: AdministrationSectionProps) {
             <p className="m-0 mb-6 text-xs font-semibold text-navy">
               Core commitments &amp; values
             </p>
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-0 md:divide-x md:divide-navy/15">
+            <div className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
               {profile.pillars.map((pillar) => (
-                <div key={pillar.number} className="md:px-6 md:first:pl-0 md:last:pr-0">
+                <div key={pillar.number} className="border-l-[3px] border-navy/25 pl-4">
                   <div className="flex items-center gap-2.5">
                     <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] bg-navy font-mono text-[11px] font-semibold text-cream tabular-nums">
                       {pillar.number}
@@ -130,7 +130,7 @@ export function AdministrationSection({ profile }: AdministrationSectionProps) {
                       {pillar.title}
                     </h3>
                   </div>
-                  <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-muted">
+                  <p className="mt-2.5 mb-0 text-sm leading-relaxed text-ink-muted">
                     {pillar.description}
                   </p>
                 </div>

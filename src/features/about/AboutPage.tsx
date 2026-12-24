@@ -280,7 +280,7 @@ export function AboutPage() {
                     onClick={() => setActiveCrestIdx(idx)}
                     onMouseEnter={() => setActiveCrestIdx(idx)}
                     onFocus={() => setActiveCrestIdx(idx)}
-                    className={`grid w-full cursor-pointer grid-cols-1 items-baseline gap-1.5 border-l-[3px] py-3 pr-3 pl-4 text-left transition-colors duration-150 md:grid-cols-[220px_1fr] md:gap-6 ${
+                    className={`grid w-full cursor-pointer grid-cols-1 items-start gap-2 border-l-[3px] py-3 pr-3 pl-4 text-left transition-colors duration-150 md:grid-cols-[220px_1fr] md:gap-6 ${
                       active
                         ? 'border-l-navy bg-white/90'
                         : 'border-l-navy/20 hover:border-l-navy/50 hover:bg-navy/[0.04]'
@@ -540,12 +540,12 @@ export function AboutPage() {
 
                     {slide.pillars.length > 0 && (
                       <div className="mt-10">
-                        <span aria-hidden="true" className="mb-4 block h-px w-10 bg-navy/35" />
-                        <div className="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-0 md:divide-x md:divide-navy/10">
+                        <span aria-hidden="true" className="mb-5 block h-[2px] w-10 bg-navy" />
+                        <div className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
                           {slide.pillars.map((pillar) => (
                             <div
                               key={pillar.number}
-                              className="md:px-6 md:first:pl-0 md:last:pr-0"
+                              className="border-l-[3px] border-navy/25 pl-4"
                             >
                               <div className="flex items-center gap-2.5">
                                 <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] bg-navy font-mono text-[11px] font-semibold text-cream tabular-nums">
@@ -555,7 +555,7 @@ export function AboutPage() {
                                   {pillar.title}
                                 </h4>
                               </div>
-                              <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-muted">
+                              <p className="mt-2.5 mb-0 text-sm leading-relaxed text-ink-muted">
                                 {pillar.description}
                               </p>
                             </div>
@@ -653,9 +653,8 @@ export function AboutPage() {
           )}
 
           {/* 7. Dual-Audience Next Steps */}
-          <div className="grid grid-cols-1 gap-10 border-t border-navy/18 pt-12 md:grid-cols-2 md:gap-0 md:divide-x md:divide-navy/10">
-            <div className="md:pr-10">
-              <span aria-hidden="true" className="mb-3 block h-[2px] w-6 bg-navy" />
+          <div className="grid grid-cols-1 gap-10 border-t border-navy/18 pt-12 md:grid-cols-2 md:gap-8">
+            <div className="border-l-[3px] border-navy pl-5">
               <h3 className="mt-0 mb-2 font-serif text-[26px] font-medium text-ink">
                 Start with Zero Prior MUN Experience
               </h3>
@@ -676,8 +675,7 @@ export function AboutPage() {
               </a>
             </div>
 
-            <div className="md:pl-10">
-              <span aria-hidden="true" className="mb-3 block h-[2px] w-6 bg-navy" />
+            <div className="border-l-[3px] border-navy pl-5">
               <h3 className="mt-0 mb-2 font-serif text-[26px] font-medium text-ink">
                 Sponsor Delegations or ITBMUN
               </h3>
