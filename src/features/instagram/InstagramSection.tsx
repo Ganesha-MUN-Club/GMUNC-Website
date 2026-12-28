@@ -107,7 +107,7 @@ function MunArtwork({ variant }: { variant: ArtworkKey }) {
   switch (variant) {
     case 'gavel-dais':
       return (
-        <svg viewBox="0 0 240 240" className="h-full w-full" aria-hidden="true">
+        <svg viewBox="0 0 240 240" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
           <rect width="240" height="240" fill="#FFFFFF" />
           <circle cx="120" cy="112" r="72" fill="none" stroke="#E4E4E7" strokeWidth="1.25" />
           <circle cx="120" cy="112" r="48" fill="none" stroke="#E4E4E7" strokeWidth="1.25" />
@@ -124,7 +124,7 @@ function MunArtwork({ variant }: { variant: ArtworkKey }) {
       );
     case 'placard-raised':
       return (
-        <svg viewBox="0 0 240 240" className="h-full w-full" aria-hidden="true">
+        <svg viewBox="0 0 240 240" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
           <rect width="240" height="240" fill="#F4F1EA" />
           <path d="M28 190 H212" stroke="#14234A" strokeWidth="1.5" />
           <path d="M40 170 H200" stroke="#D4D4D8" strokeWidth="1" />
@@ -138,7 +138,7 @@ function MunArtwork({ variant }: { variant: ArtworkKey }) {
       );
     case 'diplomatic-resolution':
       return (
-        <svg viewBox="0 0 240 240" className="h-full w-full" aria-hidden="true">
+        <svg viewBox="0 0 240 240" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
           <rect width="240" height="240" fill="#FFFFFF" />
           <rect x="58" y="38" width="124" height="164" rx="2" fill="#F7F7F8" stroke="#111114" strokeWidth="1.5" />
           <rect x="74" y="58" width="52" height="5" rx="1" fill="#14234A" />
@@ -155,7 +155,7 @@ function MunArtwork({ variant }: { variant: ArtworkKey }) {
       );
     case 'auditorium-semicircle':
       return (
-        <svg viewBox="0 0 240 240" className="h-full w-full" aria-hidden="true">
+        <svg viewBox="0 0 240 240" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
           <rect width="240" height="240" fill="#FFFFFF" />
           <path d="M36 172 A84 84 0 0 1 204 172" fill="none" stroke="#14234A" strokeWidth="2.25" />
           <path d="M56 172 A64 64 0 0 1 184 172" fill="none" stroke="#A1A1AA" strokeWidth="1.5" />
@@ -170,7 +170,7 @@ function MunArtwork({ variant }: { variant: ArtworkKey }) {
       );
     case 'gmunc-blazer-crest':
       return (
-        <svg viewBox="0 0 240 240" className="h-full w-full" aria-hidden="true">
+        <svg viewBox="0 0 240 240" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
           <rect width="240" height="240" fill="#F7F7F8" />
           <path d="M52 212 L68 92 L98 70 H142 L172 92 L188 212 Z" fill="#14234A" />
           <path d="M98 70 L120 112 L142 70 Z" fill="#F4F1EA" />
@@ -183,7 +183,7 @@ function MunArtwork({ variant }: { variant: ArtworkKey }) {
       );
     case 'ganesha-arch':
       return (
-        <svg viewBox="0 0 240 240" className="h-full w-full" aria-hidden="true">
+        <svg viewBox="0 0 240 240" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
           <rect width="240" height="240" fill="#FFFFFF" />
           <line x1="28" y1="184" x2="212" y2="184" stroke="#111114" strokeWidth="1.5" />
           <path d="M44 184 V98 A26 26 0 0 1 96 98 V184" fill="none" stroke="#D4D4D8" strokeWidth="1.5" />
@@ -309,13 +309,13 @@ export function InstagramSection({
                 title={post.caption || `View @${igHandle} post`}
                 className="group flex flex-col"
               >
-                <div className="relative aspect-square w-full overflow-hidden rounded-[6px] bg-white ring-1 ring-navy/12 transition-colors duration-150 group-hover:ring-navy/45">
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[6px] bg-white ring-1 ring-navy/12 transition-colors duration-150 group-hover:ring-navy/45">
                   {showRemoteImage ? (
                     <img
                       src={post.mediaUrl}
                       alt={leadCaption || 'GMUNC ITB Instagram post'}
                       width={400}
-                      height={400}
+                      height={500}
                       loading="lazy"
                       decoding="async"
                       onError={() =>

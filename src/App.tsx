@@ -23,8 +23,17 @@ const AdminPage = lazy(loadAdminPage);
 
 function RouteFallback() {
   return (
-    <div className="flex min-h-[52vh] items-center justify-center bg-white px-6 py-16">
-      <p className="m-0 text-sm text-ink-muted">Loading page...</p>
+    <div className="page-canvas min-h-[60vh] py-12 md:py-16" aria-busy="true" aria-label="Loading page">
+      <div className="page-container">
+        <div className="h-8 w-56 animate-pulse rounded-[6px] bg-navy/10" />
+        <div className="mt-4 h-4 w-full max-w-2xl animate-pulse rounded-[6px] bg-navy/8" />
+        <div className="mt-2 h-4 w-3/4 max-w-xl animate-pulse rounded-[6px] bg-navy/8" />
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="h-44 animate-pulse rounded-[6px] bg-navy/6 ring-1 ring-navy/8" />
+          <div className="h-44 animate-pulse rounded-[6px] bg-navy/6 ring-1 ring-navy/8" />
+          <div className="h-44 animate-pulse rounded-[6px] bg-navy/6 ring-1 ring-navy/8" />
+        </div>
+      </div>
     </div>
   );
 }
